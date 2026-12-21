@@ -1,0 +1,7 @@
+# Optional static-host headers (Cloudflare Pages / Netlify syntax).
+# Upload the whole export together. Revalidate fixed Godot filenames on updates.
+/*
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+/index.wasm
+  Content-Type: application/wasm

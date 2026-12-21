@@ -1,0 +1,1409 @@
+extends CanvasLayer
+## Responsive interface for Saltbound. Inter / Zilla Slab are bundled under OFL.
+signal new_game(profile: Dictionary)
+signal continue_game
+signal choice_selected(id: String)
+signal pause_requested
+signal resume_requested
+signal journal_requested
+signal craft_requested
+signal retry_requested
+signal title_requested
+signal settings_changed(settings: Dictionary)
+signal preview_changed(profile: Dictionary)
+
+const INK := Color("#071c28")
+const PANEL := Color(0.025, 0.085, 0.115, 0.95)
+const PAPER := Color("#f0ead9")
+const GOLD := Color("#d7b776")
+const MUTED := Color("#9bb5b9")
+const TEAL := Color("#79d5c9")
+const CORAL := Color("#df9082")
+const Defaults = preload("res://content/defaults.gd")
+const Story = preload("res://content/story.gd")
+const CHARACTER = preload("res://scripts/character_visual.gd")
+const SKIN_COLORS = CHARACTER.SKINS
+const HAIR_COLORS = CHARACTER.HAIRS
+const CLOAK_COLORS = CHARACTER.CLOAKS
+const BODY_FONT = preload("res://assets/fonts/Inter-Regular.ttf")
+const TITLE_FONT = preload("res://assets/fonts/ZillaSlab-Regular.ttf")
+
+var root: Control
+var screen: Control
+var hud: Control
+var overlay: Control
+var toast_layer: Control
+var toast_label: Label
+var toast_panel: PanelContainer
+var toast_timer: float = 0.0
+var prompt_label: Label
+var prompt_panel: PanelContainer
+var objective_label: Label
+var objective_detail_label: Label
+var location_label: Label
+var supply_label: Label
+var oil_label: Label
+var clue_label: Label
+var health_bar: ProgressBar
+var stamina_bar: ProgressBar
+var focus_bar: ProgressBar
+var health_value: Label
+var boss_panel: VBoxContainer
+var boss_name_label: Label
+var boss_bar: ProgressBar
+var current_screen := ""
+var current_profile: Dictionary = Defaults.PROFILE.duplicate(true)
+var settings: Dictionary = Defaults.SETTINGS.duplicate(true)
+var gift_buttons: Array[Button] = []
+var gift_description: Label
+var preview_name: Label
+var preview_gift: Label
+var name_input: LineEdit
+var pronoun_input: LineEdit
+var last_hud_data: Dictionary = {}
+var _toast_tween: Tween
+var _dialogue_choices: Array = []
+var _title_has_save: bool = false
+var _feedback_layer: Control
+var _impact_border: Panel
+var _impact_tween: Tween
+var _health_tween: Tween
+var _focus_tween: Tween
+var _impact_cooldown: float = 0.0
+var _chapter_panel: PanelContainer
+var _chapter_kicker: Label
+var _chapter_title: Label
+var _chapter_tween: Tween
+var controller_active := false
+var _controls_label: Label
+var _raw_prompt := ""
+var _scroll_panes: Array[ScrollContainer] = []
+var _scroll_axis := 0.0
+var _scroll_remainder := 0.0
+var _creator_focus: Control
+var _pending_profile: Dictionary = {}
+var _modal_focus_memory: Dictionary = {}
+var _last_dialogue_key := ""
+var _journal_scroll := 0
+var _dialogue_panel: PanelContainer
+
+class Sigil extends Control:
+	var color: Color = Color("#d7b776")
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.36
+		draw_arc(c, r, 0.0, TAU, 80, Color(color, 0.50), 1.0, true)
+		draw_arc(c, r * 0.78, 0.14, PI - 0.14, 35, color, 1.2, true)
+		draw_arc(c, r * 0.78, PI + 0.14, TAU - 0.14, 35, color, 1.2, true)
+		draw_line(c + Vector2(0, -r * 1.2), c + Vector2(0, r * 1.2), color, 1.2, true)
+		for i in range(3):
+			var yy: float = c.y - r * 0.30 + float(i) * r * 0.30
+			var pts := PackedVector2Array()
+			for k in range(25):
+				var xx: float = -r * 0.53 + float(k) / 24.0 * r * 1.06
+				pts.append(Vector2(c.x + xx, yy + sin(float(k) / 24.0 * TAU) * r * 0.1))
+			draw_polyline(pts, color, 1.5, true)
+		draw_circle(c + Vector2(0, -r * 1.2), 2.5, color)
+		draw_circle(c + Vector2(0, r * 1.2), 2.5, color)
+
+class RouteMap extends Control:
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var land := PackedVector2Array([
+			Vector2(w * .43, h * .04), Vector2(w * .68, h * .15),
+			Vector2(w * .72, h * .35), Vector2(w * .9, h * .53),
+			Vector2(w * .7, h * .75), Vector2(w * .58, h * .98),
+			Vector2(w * .26, h * .9), Vector2(w * .12, h * .66),
+			Vector2(w * .3, h * .4), Vector2(w * .28, h * .18)])
+		draw_colored_polygon(land, Color("#163b43"))
+		var outline := land.duplicate()
+		outline.append(land[0])
+		draw_polyline(outline, Color("#40656a"), 1.0, true)
+		var p := PackedVector2Array([Vector2(w*.48,h*.86),Vector2(w*.42,h*.67),Vector2(w*.39,h*.49),Vector2(w*.59,h*.39),Vector2(w*.46,h*.25),Vector2(w*.5,h*.13)])
+		draw_polyline(p, Color("#7f805e"), 1.5, true)
+		for i in range(p.size()):
+			draw_circle(p[i], 3.5, Color("#d7b776"))
+			draw_arc(p[i], 7.0, 0.0, TAU, 24, Color(0.84,0.72,0.46,0.32), 1.0, true)
+
+func _ready() -> void:
+	layer = 10
+	root = Control.new()
+	root.name = "SaltboundUI"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	root.resized.connect(_layout_dialogue)
+	var theme := Theme.new()
+	theme.default_font = BODY_FONT
+	theme.default_font_size = 18
+	root.theme = theme
+	_build_toast()
+	_build_feedback()
+
+func _input(event: InputEvent) -> void:
+	# Reading panes have a dedicated scroll route; left stick/D-pad still navigate.
+	if current_screen in ["creator", "dialogue", "journal", "settings", "pause", "ending"]:
+		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_RIGHT_Y:
+			_scroll_axis = event.axis_value if absf(event.axis_value) > 0.22 else 0.0
+			if not _scroll_panes.is_empty():
+				get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("ui_page_down") or event.is_action_pressed("ui_page_up"):
+			_scroll_reading(1.0 if event.is_action_pressed("ui_page_down") else -1.0, true)
+			get_viewport().set_input_as_handled()
+			return
+	if current_screen == "journal" and InputMap.has_action("journal") and event.is_action_pressed("journal"):
+		get_viewport().set_input_as_handled()
+		resume_requested.emit()
+		return
+	if not event is InputEventKey:
+		return
+	var key := event as InputEventKey
+	if not key.pressed or key.echo:
+		return
+	if current_screen == "dialogue" and key.keycode >= KEY_1 and key.keycode <= KEY_9:
+		var index: int = int(key.keycode - KEY_1)
+		if index < _dialogue_choices.size():
+			get_viewport().set_input_as_handled()
+			choice_selected.emit(str(_dialogue_choices[index].get("id", "leave")))
+	elif current_screen == "journal" and key.keycode in [KEY_TAB, KEY_I]:
+		get_viewport().set_input_as_handled()
+		resume_requested.emit()
+	elif current_screen in ["settings", "creator", "overwrite"] and key.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		handle_cancel()
+
+func handle_cancel() -> bool:
+	match current_screen:
+		"overwrite":
+			_cancel_new_game()
+		"settings":
+			show_title(_title_has_save)
+		"creator":
+			title_requested.emit()
+		_:
+			return false
+	return true
+
+func set_input_device(controller: bool) -> void:
+	if controller_active == controller:
+		return
+	controller_active = controller
+	if not controller:
+		_scroll_axis = 0.0
+	if is_instance_valid(hud):
+		update_hud(last_hud_data)
+	if is_instance_valid(_controls_label):
+		_controls_label.text = _control_hint()
+	set_prompt(_raw_prompt)
+	_refresh_device_labels(root)
+
+func device_text(text: String) -> String:
+	if not controller_active:
+		return text
+	for pair in [["WASD", "Left stick"], ["Tab / Esc", "View / Menu"], ["[Esc]", "[B]"], ["[Tab", "[View"], ["Tab", "View"], ["[Q]", "[LB]"], ["[E]", "[B]"], ["E  ·", "B  ·"], ["Q  ·", "LB  ·"], ["E talk", "B talk"], ["Q divine sight", "LB divine sight"], ["Q reveals", "LB reveals"], ["E investigates", "B investigates"], ["press E", "press B"]]:
+		text = text.replace(pair[0], pair[1])
+	return text
+
+func _device_label(text: String, size_px: int = 12, color: Color = MUTED) -> Label:
+	var label := _body(device_text(text), size_px, color)
+	label.set_meta("device_text", text)
+	return label
+
+func _refresh_device_labels(node: Node) -> void:
+	if node is Label and node.has_meta("controls_help"):
+		node.text = _controls_help()
+	elif node is Label and node.has_meta("reading_hint"):
+		node.text = "Right stick  ·  Scroll text" if controller_active else "Page Up / Down  ·  Scroll text"
+	elif (node is Label or node is Button) and node.has_meta("device_text"):
+		node.text = device_text(str(node.get_meta("device_text")))
+	for child in node.get_children():
+		_refresh_device_labels(child)
+
+func _controls_help() -> String:
+	if controller_active:
+		return "Left stick  Move · Right stick  Look · L3  Sprint\nX  Strike · A  Dodge · Y  Gift · D-pad ↑  Ambrosia\nB  Interact / Return · LB  Divine sight · View  Journal · Menu  Pause\nMenus: D-pad  Select · A  Confirm · Right stick  Scroll text"
+	return "Mouse  Look · Wheel  Camera distance\nWASD  Move · V  Walk / jog · Shift  Sprint\nSpace  Dodge · Click / J / F  Sword · R / right click  Gift\nC  Ambrosia · E  Interact · Q  Sight · Tab / I  Journal · Esc  Pause\nMenus: arrows / Tab  Select · Enter  Confirm · Page Up / Down  Read"
+
+func _control_hint() -> String:
+	return "Left stick  Move   L3  Sprint   X  Strike   A  Dodge   Y  Gift   LB  Sight   Menu  Pause" if controller_active else "WASD  Move   V  Walk / jog   Shift  Sprint   Click  Strike   Space  Dodge   R  Gift   Q  Sight   Esc  Pause"
+
+func _register_scroll(scroll: ScrollContainer) -> void:
+	scroll.follow_focus = true
+	scroll.focus_mode = Control.FOCUS_ALL
+	scroll.get_v_scroll_bar().focus_mode = Control.FOCUS_ALL
+	scroll.add_theme_stylebox_override("focus", _style(Color.TRANSPARENT, GOLD, 3, 2))
+	_scroll_panes.append(scroll)
+
+func _scroll_reading(amount: float, page: bool = false) -> void:
+	for scroll in _scroll_panes:
+		if is_instance_valid(scroll) and scroll.is_visible_in_tree():
+			var pixels := maxf(60.0, scroll.size.y * 0.8) if page else 400.0
+			_scroll_remainder += amount * pixels
+			var whole_pixels := int(_scroll_remainder)
+			_scroll_remainder -= whole_pixels
+			scroll.scroll_vertical += whole_pixels
+			return
+
+func _reading_hint(parent: Node) -> void:
+	parent.add_child(_device_label("Page Up / Down  ·  Scroll text", 11, MUTED))
+	var label := parent.get_child(parent.get_child_count() - 1)
+	label.set_meta("reading_hint", true)
+	if controller_active:
+		label.text = "Right stick  ·  Scroll text"
+
+func _remember_focus() -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	if is_instance_valid(focused) and not current_screen.is_empty():
+		_modal_focus_memory[current_screen] = str(focused.get_meta("focus_key", ""))
+
+
+func _ignore_mouse(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_ignore_mouse(child)
+
+func _process(delta: float) -> void:
+	if absf(_scroll_axis) > 0.22:
+		_scroll_reading(_scroll_axis * delta)
+	_impact_cooldown = maxf(0.0, _impact_cooldown - delta)
+	if toast_timer > 0.0:
+		toast_timer -= delta
+		if toast_timer <= 0.0 and is_instance_valid(toast_panel):
+			if bool(settings.get("reduced_motion", false)):
+				toast_panel.visible = false
+			else:
+				_toast_tween = create_tween()
+				_toast_tween.tween_property(toast_panel, "modulate:a", 0.0, 0.3)
+				_toast_tween.tween_callback(func() -> void: toast_panel.visible = false)
+
+func _full(parent: Node, mouse: int = Control.MOUSE_FILTER_IGNORE) -> Control:
+	var c := Control.new()
+	parent.add_child(c)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = mouse
+	return c
+
+func _reset_screen(kind: String, keep_hud: bool = false) -> void:
+	_remember_focus()
+	_scroll_panes.clear()
+	_scroll_axis = 0.0
+	_dismiss_transients()
+	current_screen = kind
+	if is_instance_valid(screen):
+		root.remove_child(screen)
+		screen.queue_free()
+	if is_instance_valid(overlay):
+		root.remove_child(overlay)
+		overlay.queue_free()
+		overlay = null
+	if not keep_hud and is_instance_valid(hud):
+		root.remove_child(hud)
+		hud.queue_free()
+		hud = null
+	screen = _full(root)
+	root.move_child(toast_layer, root.get_child_count() - 1)
+
+func _label(text: String, size_px: int = 18, color: Color = PAPER, serif: bool = false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", TITLE_FONT if serif else BODY_FONT)
+	_text_size(l, size_px)
+	l.add_theme_color_override("font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _body(text: String, size_px: int = 18, color: Color = PAPER) -> Label:
+	var l := _label(text, size_px, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+func _eyebrow(text: String) -> Label:
+	return _label(text.to_upper(), 12, GOLD)
+
+func _style(bg: Color, border: Color = Color.TRANSPARENT, radius: int = 3, pad: int = 16) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(1 if border.a > 0.0 else 0)
+	s.set_corner_radius_all(radius)
+	s.content_margin_left = pad
+	s.content_margin_right = pad
+	s.content_margin_top = pad
+	s.content_margin_bottom = pad
+	return s
+
+func _panel(parent: Node, background: Color = PANEL, padding: int = 24, border: Color = Color(0.7,0.63,0.43,0.35)) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _style(background, border, 3, padding))
+	parent.add_child(p)
+	return p
+
+func _hud_plate(parent: Node, padding: int = 16) -> PanelContainer:
+	var p := PanelContainer.new()
+	var plate := _style(Color(0.022, 0.065, 0.09, 0.88), Color(0.67, 0.64, 0.49, 0.30), 8, padding)
+	plate.shadow_color = Color(0.0, 0.015, 0.025, 0.20)
+	plate.shadow_size = 5
+	p.add_theme_stylebox_override("panel", plate)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(p)
+	return p
+
+func _vbox(parent: Node, spacing: int = 12) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", spacing)
+	parent.add_child(v)
+	return v
+
+func _hbox(parent: Node, spacing: int = 12) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", spacing)
+	parent.add_child(h)
+	return h
+
+func _spacer(parent: Node, height: float = 12.0, expand: bool = false) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size.y = height
+	if expand:
+		c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(c)
+	return c
+
+func _line(parent: Node) -> void:
+	var l := HSeparator.new()
+	var s := StyleBoxLine.new()
+	s.color = Color(0.84,0.72,0.46,0.28)
+	s.thickness = 1
+	l.add_theme_stylebox_override("separator", s)
+	parent.add_child(l)
+
+func _button(text: String, callback: Callable, primary: bool = false) -> Button:
+	var b := Button.new()
+	b.text = device_text(text)
+	b.set_meta("device_text", text)
+	b.custom_minimum_size.y = 47
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_text_size(b, 17)
+	b.add_theme_color_override("font_color", INK if primary else PAPER)
+	b.add_theme_color_override("font_hover_color", INK if primary else Color.WHITE)
+	b.add_theme_color_override("font_pressed_color", INK if primary else TEAL)
+	b.add_theme_color_override("font_disabled_color", Color("#647779"))
+	b.add_theme_stylebox_override("normal", _style(GOLD if primary else Color(0.10,0.19,0.23,0.75), GOLD if primary else Color(0.52,0.63,0.63,0.28), 3, 13))
+	b.add_theme_stylebox_override("hover", _style(Color("#edd29a") if primary else Color("#173d46"), Color("#e9d6ac"), 3, 13))
+	b.add_theme_stylebox_override("pressed", _style(Color("#ac925e") if primary else Color("#0a292f"), GOLD, 3, 13))
+	b.add_theme_stylebox_override("disabled", _style(Color("#12272f"), Color("#31444a"), 3, 13))
+	b.add_theme_stylebox_override("focus", _style(Color.TRANSPARENT, PAPER, 3, 2))
+	b.pressed.connect(callback)
+	return b
+
+func _gradient(parent: Node, left_color: Color, right_color: Color) -> void:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([left_color, right_color])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.width = 512
+	tex.height = 4
+	tex.fill_from = Vector2(0,0)
+	tex.fill_to = Vector2(1,0)
+	var rect := TextureRect.new()
+	rect.texture = tex
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(rect)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _fade_in(c: Control) -> void:
+	if bool(settings.get("reduced_motion", false)):
+		return
+	c.modulate.a = 0.0
+	create_tween().tween_property(c, "modulate:a", 1.0, 0.38)
+
+func show_title(has_save: bool) -> void:
+	_title_has_save = has_save
+	_reset_screen("title")
+	_gradient(screen, Color(0.015,0.045,0.070,0.98), Color(0.015,0.06,0.08,0.0))
+	var margin := MarginContainer.new()
+	screen.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 72)
+	margin.add_theme_constant_override("margin_right", 56)
+	margin.add_theme_constant_override("margin_top", 40)
+	margin.add_theme_constant_override("margin_bottom", 32)
+	var column := _vbox(margin, 8)
+	var brand := _hbox(column)
+	var sigil := Sigil.new()
+	sigil.custom_minimum_size = Vector2(68,68)
+	brand.add_child(sigil)
+	var brand_words := _vbox(brand, 4)
+	brand_words.alignment = BoxContainer.ALIGNMENT_CENTER
+	brand_words.add_child(_eyebrow("An unofficial Camp Half-Blood adventure"))
+	brand_words.add_child(_label("A promise beneath the water.", 16, MUTED))
+	_spacer(column, 12, true)
+	column.add_child(_label("SALTBOUND", 74, PAPER, true))
+	column.add_child(_label("T H E   N I N T H   T I D E", 19, GOLD))
+	_spacer(column, 12)
+	var premise := _body("The sea has kept its promise.\nSomeone else has broken theirs.", 22, PAPER)
+	premise.custom_minimum_size.x = 500
+	column.add_child(premise)
+	_spacer(column, 16)
+	var actions := _vbox(column, 10)
+	actions.custom_minimum_size.x = 300
+	actions.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var first_button: Button
+	if has_save:
+		first_button = _button("Continue your story  →", func() -> void: continue_game.emit(), true)
+		actions.add_child(first_button)
+		actions.add_child(_button("Begin a new journey", show_creator))
+	else:
+		first_button = _button("Begin your journey  →", show_creator, true)
+		actions.add_child(first_button)
+	actions.add_child(_button("Settings & controls", func() -> void: _show_title_settings(has_save)))
+	_spacer(column, 20, true)
+	column.add_child(_label("EXPLORE  /  INVESTIGATE  /  CHOOSE", 12, MUTED))
+	column.add_child(_label("A complete short adventure · Headphones recommended", 13, MUTED))
+	var stamp := _label("NACRE\n38° 09′ N   ·   24° 01′ E", 12, Color(0.85,0.87,0.8,0.65))
+	stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	screen.add_child(stamp)
+	stamp.anchor_left = 1.0
+	stamp.anchor_right = 1.0
+	stamp.anchor_top = 1.0
+	stamp.anchor_bottom = 1.0
+	stamp.offset_left = -340
+	stamp.offset_right = -56
+	stamp.offset_top = -74
+	stamp.offset_bottom = -28
+	_fade_in(column)
+	first_button.grab_focus()
+
+func show_creator() -> void:
+	current_profile["body"] = clampi(int(current_profile.get("body",0)),0,1)
+	_reset_screen("creator")
+	_gradient(screen, Color(0.015,0.055,0.075,0.99), Color(0.015,0.055,0.075,0.0))
+	var frame := MarginContainer.new()
+	screen.add_child(frame)
+	frame.anchor_right = 0.48
+	frame.anchor_bottom = 1.0
+	frame.offset_left = 44
+	frame.offset_top = 26
+	frame.offset_right = -12
+	frame.offset_bottom = -24
+	var column := _vbox(frame, 10)
+	column.add_child(_eyebrow("Your divine legacy"))
+	var creator_heading := _label("Who will you become?", 38, PAPER, true)
+	creator_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(creator_heading)
+	column.add_child(_body("Camp Half-Blood taught you what you are.\nNow choose who you become.", 15, MUTED))
+	_reading_hint(column)
+	var scroll := ScrollContainer.new()
+	_register_scroll(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+	var form := _vbox(scroll, 11)
+	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_spacer(form, 5)
+	var row := _hbox(form, 12)
+	var name_col := _vbox(row, 5)
+	name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_col.add_child(_eyebrow("Your name"))
+	name_input = _text_input(str(current_profile["name"]))
+	name_input.max_length = 24
+	name_col.add_child(name_input)
+	name_input.text_changed.connect(func(value: String) -> void:
+		current_profile["name"] = value.strip_edges()
+		_update_preview())
+	var pronoun_col := _vbox(row, 5)
+	pronoun_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pronoun_col.add_child(_eyebrow("Your pronouns"))
+	pronoun_input = _text_input(str(current_profile["pronouns"]))
+	pronoun_input.max_length = 32
+	pronoun_input.placeholder_text = "Any pronouns"
+	pronoun_col.add_child(pronoun_input)
+	pronoun_input.text_changed.connect(func(value: String) -> void:
+		current_profile["pronouns"] = value.strip_edges()
+		_update_preview())
+	var pronoun_choices := _hbox(form, 7)
+	for pronouns in ["they/them", "she/her", "he/him"]:
+		var p: String = pronouns
+		var b := _button(p, func() -> void:
+			current_profile["pronouns"] = p
+			pronoun_input.text = p
+			_update_preview())
+		b.custom_minimum_size.y = 32
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_text_size(b, 13)
+		pronoun_choices.add_child(b)
+	_line(form)
+	_swatch_row(form, "Complexion", "skin", SKIN_COLORS)
+	_swatch_row(form, "Hair", "hair", HAIR_COLORS)
+	_swatch_row(form, "Clothing", "cloak", CLOAK_COLORS)
+	var hair_row := _hbox(form, 12)
+	var style_label := _eyebrow("Hair style")
+	style_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hair_row.add_child(style_label)
+	var styles := OptionButton.new()
+	_text_size(styles, 18)
+	styles.custom_minimum_size = Vector2(190, 38)
+	styles.add_item("Side part")
+	styles.add_item("Long")
+	styles.add_item("Buns")
+	styles.add_item("Cropped")
+	styles.selected = int(current_profile["style"])
+	styles.add_theme_stylebox_override("normal", _style(Color("#14313c"), Color("#476168"), 3, 8))
+	styles.add_theme_color_override("font_color", PAPER)
+	styles.item_selected.connect(func(index: int) -> void:
+		current_profile["style"] = index
+		_update_preview())
+	hair_row.add_child(styles)
+	var body_row := _hbox(form,12)
+	var body_label := _eyebrow("Body shape")
+	body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_row.add_child(body_label)
+	var body_shapes := OptionButton.new()
+	_text_size(body_shapes, 18)
+	body_shapes.custom_minimum_size = Vector2(190,38)
+	body_shapes.add_item("Broad")
+	body_shapes.add_item("Slender")
+	body_shapes.selected = int(current_profile["body"])
+	body_shapes.add_theme_stylebox_override("normal",_style(Color("#14313c"),Color("#476168"),3,8))
+	body_shapes.add_theme_color_override("font_color",PAPER)
+	body_shapes.item_selected.connect(func(index: int) -> void:
+		current_profile["body"] = index
+		_update_preview())
+	body_row.add_child(body_shapes)
+	_line(form)
+	form.add_child(_eyebrow("Choose your divine gift"))
+	var gifts := _hbox(form, 8)
+	gift_buttons.clear()
+	for i in range(3):
+		var index: int = i
+		var b := _button(str(Story.gift(i).parentage) + "\n" + str(Story.gift(i).name), func() -> void:
+			current_profile["affinity"] = index
+			_update_gift()
+			_update_preview())
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gifts.add_child(b)
+		gift_buttons.append(b)
+	gift_description = _body("", 15, MUTED)
+	gift_description.custom_minimum_size.y = 61
+	form.add_child(gift_description)
+	_update_gift()
+	_spacer(form, 4)
+	form.add_child(_body("Appearance and identity never limit your abilities, relationships, or choices.", 12, MUTED))
+	var begin := _button("Step into the story  →", _request_new_game, true)
+	begin.name = "BeginAdventure"
+	column.add_child(begin)
+	column.add_child(_button("←  Return to title", func() -> void: title_requested.emit()))
+	var preview_plate := _hud_plate(screen, 16)
+	preview_plate.anchor_left = 0.55
+	preview_plate.anchor_right = 0.94
+	preview_plate.anchor_top = 0.79
+	preview_plate.anchor_bottom = 0.95
+	var preview_info := _vbox(preview_plate, 6)
+	_ignore_mouse(preview_plate)
+	preview_name = _label("", 39, PAPER, true)
+	preview_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	preview_info.add_child(preview_name)
+	preview_gift = _body("", 15, GOLD)
+	preview_gift.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_info.add_child(preview_gift)
+	var welcome := _label("Every shore is a beginning.", 14, MUTED)
+	welcome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_info.add_child(welcome)
+	_update_preview()
+	_fade_in(column)
+	name_input.grab_focus()
+
+func _request_new_game() -> void:
+	if str(current_profile["name"]).strip_edges().is_empty():
+		current_profile["name"] = "Rowan"
+	if str(current_profile["pronouns"]).strip_edges().is_empty():
+		current_profile["pronouns"] = "any pronouns"
+	if not _title_has_save:
+		new_game.emit(current_profile.duplicate(true))
+		return
+	_pending_profile = current_profile.duplicate(true)
+	_creator_focus = get_viewport().gui_get_focus_owner()
+	current_screen = "overwrite"
+	var c := _center_panel(530, .70)
+	c.add_child(_eyebrow("One adventure at a time"))
+	c.add_child(_label("Begin a new story?", 32, PAPER, true))
+	c.add_child(_body("Starting this journey replaces your saved adventure. Your character is ready; you can also return and continue your existing story.", 17, PAPER))
+	var keep := _button("Keep my saved adventure", _cancel_new_game, true)
+	c.add_child(keep)
+	var replace := _button("Replace save and begin", func() -> void:
+		_title_has_save = false
+		new_game.emit(_pending_profile.duplicate(true))
+		_pending_profile.clear())
+	c.add_child(replace)
+	_focus_column([keep, replace])
+	keep.grab_focus()
+
+func _cancel_new_game() -> void:
+	_background_focus(screen, false)
+	_pending_profile.clear()
+	if is_instance_valid(overlay):
+		root.remove_child(overlay)
+		overlay.queue_free()
+		overlay = null
+	current_screen = "creator"
+	_scroll_panes.clear()
+	_find_reading_panes(screen)
+	if is_instance_valid(_creator_focus):
+		_creator_focus.grab_focus()
+	else:
+		name_input.grab_focus()
+
+func _focus_column(buttons: Array[Button]) -> void:
+	for i in range(buttons.size()):
+		buttons[i].focus_neighbor_top = buttons[i].get_path_to(buttons[posmod(i - 1, buttons.size())])
+		buttons[i].focus_neighbor_bottom = buttons[i].get_path_to(buttons[(i + 1) % buttons.size()])
+
+func _background_focus(node: Node, blocked: bool) -> void:
+	if node is Control:
+		if blocked and not node.has_meta("modal_focus_mode"):
+			node.set_meta("modal_focus_mode", node.focus_mode)
+			node.focus_mode = Control.FOCUS_NONE
+		elif not blocked and node.has_meta("modal_focus_mode"):
+			node.focus_mode = int(node.get_meta("modal_focus_mode"))
+			node.remove_meta("modal_focus_mode")
+	for child in node.get_children():
+		_background_focus(child, blocked)
+
+func _find_reading_panes(node: Node) -> void:
+	if node is ScrollContainer:
+		_scroll_panes.append(node)
+	for child in node.get_children():
+		_find_reading_panes(child)
+
+func _text_size(control: Control, base_size: int) -> void:
+	control.set_meta("base_size", base_size)
+	control.add_theme_font_size_override("font_size", roundi(base_size * (1.2 if bool(settings.get("large_text", false)) else 1.0)))
+
+func _text_input(value: String) -> LineEdit:
+	var f := LineEdit.new()
+	f.text = value
+	_text_size(f, 18)
+	f.custom_minimum_size.y = 43
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.add_theme_stylebox_override("normal", _style(Color("#0e2a36"), Color("#38555b"), 3, 10))
+	f.add_theme_stylebox_override("focus", _style(Color("#123440"), GOLD, 3, 10))
+	f.add_theme_color_override("font_color", PAPER)
+	f.add_theme_color_override("caret_color", GOLD)
+	return f
+
+func _swatch_row(parent: Node, label_text: String, key: String, colors: Array) -> void:
+	var row := _hbox(parent, 7)
+	var caption := _eyebrow(label_text)
+	caption.custom_minimum_size.x = 103
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(caption)
+	var buttons: Array[Button] = []
+	for i in range(colors.size()):
+		var index: int = i
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(33, 29)
+		b.tooltip_text = "%s %d" % [label_text, i + 1]
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var color: Color = colors[i]
+		b.add_theme_stylebox_override("normal", _style(color, GOLD if i == int(current_profile[key]) else Color(0.7,0.8,0.8,0.25), 3, 4))
+		b.add_theme_stylebox_override("hover", _style(color.lightened(0.15), PAPER, 3, 4))
+		b.add_theme_stylebox_override("focus", _style(Color.TRANSPARENT, PAPER, 3, 1))
+		row.add_child(b)
+		buttons.append(b)
+		b.pressed.connect(func() -> void:
+			current_profile[key] = index
+			for j in range(buttons.size()):
+				buttons[j].add_theme_stylebox_override("normal", _style(colors[j], GOLD if j == index else Color(0.7,0.8,0.8,0.25), 3, 4))
+			_update_preview())
+
+func _update_gift() -> void:
+	var index: int = int(current_profile.get("affinity", 0))
+	for i in range(gift_buttons.size()):
+		var b: Button = gift_buttons[i]
+		var selected: bool = i == index
+		b.add_theme_stylebox_override("normal", _style(Color("#244c51") if selected else Color("#102833"), GOLD if selected else Color("#375059"), 3, 12))
+		b.add_theme_color_override("font_color", GOLD if selected else PAPER)
+	if is_instance_valid(gift_description):
+		gift_description.text = str(Story.gift(index).description)
+
+func _update_preview() -> void:
+	if is_instance_valid(preview_name):
+		preview_name.text = str(current_profile["name"]) if not str(current_profile["name"]).is_empty() else "Your story"
+	if is_instance_valid(preview_gift):
+		preview_gift.text = "Child of %s  ·  %s" % [str(Story.gift(int(current_profile["affinity"])).parentage), str(current_profile["pronouns"])]
+	preview_changed.emit(current_profile.duplicate(true))
+
+class NavigationMap extends Control:
+	var player := Vector3.ZERO
+	var target := Vector3.ZERO
+	var points: Array = []
+	func _point(v: Vector3) -> Vector2:
+		return Vector2(15.0 + (v.x + 31.0) / 62.0 * (size.x - 30.0), 12.0 + (v.z + 57.0) / 88.0 * (size.y - 24.0))
+	func _draw() -> void:
+		var c := size * 0.5
+		draw_circle(c, minf(size.x,size.y) * .49, Color(0.025,0.08,0.105,0.85))
+		draw_arc(c, minf(size.x,size.y) * .48, 0.0, TAU, 64, Color(0.84,0.72,0.46,.42),1.0,true)
+		var land := PackedVector2Array()
+		for p in [Vector3(-8,0,-54),Vector3(13,0,-50),Vector3(18,0,-34),Vector3(24,0,-10),Vector3(25,0,12),Vector3(10,0,27),Vector3(-15,0,25),Vector3(-26,0,5),Vector3(-21,0,-20),Vector3(-17,0,-39)]:
+			land.append(_point(p))
+		draw_colored_polygon(land,Color("#21434b"))
+		var edge := land.duplicate()
+		edge.append(land[0])
+		draw_polyline(edge,Color("#47616a"),1.0,true)
+		for point in points:
+			var d: Dictionary = point
+			if bool(d.get("done",false)):
+				continue
+			var pos: Vector3 = d.get("position",Vector3.ZERO)
+			var col := Color("#80cebd") if str(d.get("kind","")) == "clue" else Color("#baab83")
+			draw_circle(_point(pos),2.0,col)
+		var t := _point(target)
+		draw_colored_polygon(PackedVector2Array([t+Vector2(0,-5),t+Vector2(4,0),t+Vector2(0,5),t+Vector2(-4,0)]),Color("#e8c686"))
+		var p := _point(player)
+		draw_circle(p,5.0,Color("#071c28"))
+		draw_circle(p,3.2,Color("#fff9dc"))
+		draw_arc(p,7.0,0,TAU,24,Color(1,1,1,.35),1.0,true)
+
+var navigation_map: NavigationMap
+
+func show_hud(profile: Dictionary) -> void:
+	current_profile = profile.duplicate(true)
+	_reset_screen("hud")
+	hud = _full(root)
+	root.move_child(toast_layer, root.get_child_count() - 1)
+	var left_plate := _hud_plate(hud, 16)
+	left_plate.position = Vector2(20,20)
+	left_plate.custom_minimum_size.x = 300
+	var left := _vbox(left_plate, 5)
+	left.add_child(_label(str(profile.get("name","Rowan")).to_upper(),14,PAPER))
+	var health_row := _hbox(left,9)
+	health_bar = _bar(Color("#d89a83"),230,9)
+	health_row.add_child(health_bar)
+	health_value = _label("100",12,PAPER)
+	health_row.add_child(health_value)
+	stamina_bar = _bar(Color("#c7b878"),230,5)
+	left.add_child(stamina_bar)
+	focus_bar = _bar(TEAL,230,5)
+	left.add_child(focus_bar)
+	supply_label = _label("C  Ambrosia × 3     R  " + Story.gift_label(int(profile.get("affinity",0))),12,PAPER)
+	left.add_child(supply_label)
+	oil_label = _label("",12,GOLD)
+	left.add_child(oil_label)
+	var right := VBoxContainer.new()
+	hud.add_child(right)
+	right.anchor_left = 1.0
+	right.anchor_right = 1.0
+	right.offset_left = -366
+	right.offset_right = -20
+	right.offset_top = 20
+	right.add_theme_constant_override("separation",7)
+	var objective_plate := _hud_plate(right, 16)
+	var objective_content := _vbox(objective_plate, 5)
+	location_label = _eyebrow("Nacre · The salt harbor")
+	location_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	objective_content.add_child(location_label)
+	_line(objective_content)
+	objective_label = _label("The Ninth Tide",24,PAPER,true)
+	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	objective_content.add_child(objective_label)
+	objective_detail_label = _body("Find the lighthouse keeper.",14,PAPER)
+	objective_detail_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	objective_content.add_child(objective_detail_label)
+	clue_label = _label("Tab  Journal     Esc  Pause",12,MUTED)
+	clue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	objective_content.add_child(clue_label)
+	_spacer(right,0)
+	var map_stack := _vbox(right,1)
+	map_stack.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var north := _label("N",10,GOLD)
+	north.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	map_stack.add_child(north)
+	navigation_map = NavigationMap.new()
+	navigation_map.custom_minimum_size = Vector2(148,160)
+	navigation_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_stack.add_child(navigation_map)
+	var top_center := CenterContainer.new()
+	hud.add_child(top_center)
+	top_center.anchor_left = .28
+	top_center.anchor_right = .72
+	top_center.offset_top = 27
+	top_center.offset_bottom = 90
+	boss_panel = _vbox(top_center,6)
+	boss_panel.custom_minimum_size.x = 390
+	var boss_plate := _hud_plate(boss_panel, 12)
+	var boss_content := _vbox(boss_plate, 6)
+	boss_name_label = _label("",21,PAPER,true)
+	boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_content.add_child(boss_name_label)
+	boss_bar = _bar(CORAL,390,7)
+	boss_content.add_child(boss_bar)
+	boss_panel.visible = false
+	var bottom := CenterContainer.new()
+	hud.add_child(bottom)
+	bottom.anchor_left = .2
+	bottom.anchor_right = .8
+	bottom.anchor_top = 1.0
+	bottom.anchor_bottom = 1.0
+	bottom.offset_top = -115
+	bottom.offset_bottom = -58
+	prompt_panel = _panel(bottom,Color(0.025,.08,.105,.90),12)
+	prompt_label = _label("",17,PAPER)
+	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt_panel.add_child(prompt_label)
+	prompt_panel.visible = false
+	var controls_center := CenterContainer.new()
+	hud.add_child(controls_center)
+	controls_center.anchor_top = 1.0
+	controls_center.anchor_bottom = 1.0
+	controls_center.anchor_right = 1.0
+	controls_center.offset_top = -54
+	controls_center.offset_bottom = -14
+	var controls_plate := _hud_plate(controls_center, 10)
+	var controls := _label(_control_hint(),12,PAPER)
+	_controls_label = controls
+	controls_plate.add_child(controls)
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls.add_theme_color_override("font_shadow_color",Color.BLACK)
+	controls.add_theme_constant_override("shadow_offset_x",1)
+	controls.add_theme_constant_override("shadow_offset_y",1)
+	if not last_hud_data.is_empty():
+		update_hud(last_hud_data)
+	_ignore_mouse(hud)
+	_fade_in(hud)
+
+func _bar(color: Color, width: float, height: float) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.custom_minimum_size = Vector2(width,height)
+	b.show_percentage = false
+	b.value = 100.0
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_theme_stylebox_override("background",_style(Color(.025,.08,.1,.86),Color(.7,.75,.68,.20),2,0))
+	b.add_theme_stylebox_override("fill",_style(color,Color.TRANSPARENT,2,0))
+	return b
+
+func update_hud(data: Dictionary) -> void:
+	last_hud_data = data.duplicate()
+	if not is_instance_valid(hud):
+		return
+	health_bar.value = float(data.get("health",100.0))
+	stamina_bar.value = float(data.get("stamina",100.0))
+	focus_bar.value = float(data.get("focus",100.0))
+	health_value.text = str(ceili(float(data.get("health",100.0))))
+	objective_label.text = str(data.get("objective","The Ninth Tide"))
+	objective_detail_label.text = device_text(str(data.get("objective_detail","")))
+	location_label.text = str(data.get("location","Nacre")).to_upper()
+	supply_label.text = "%s  Ambrosia × %d     %s  %s" % ["D-pad ↑" if controller_active else "C", int(data.get("potions",3)), "Y" if controller_active else "R", Story.gift_label(int(current_profile.get("affinity",0)))]
+	oil_label.text = "✦  SALT-OIL APPLIED" if bool(data.get("oil",false)) else ""
+	clue_label.text = "%d / 3 traces  ·  %s  Journal  ·  %s  Pause" % [int(data.get("clues",0)), "View" if controller_active else "Tab", "Menu" if controller_active else "Esc"]
+	navigation_map.player = data.get("player_position",Vector3.ZERO)
+	navigation_map.target = data.get("target_position",Vector3.ZERO)
+	navigation_map.points = data.get("map_points",[])
+	navigation_map.queue_redraw()
+	var boss: String = str(data.get("boss_name",""))
+	boss_panel.visible = not boss.is_empty() and float(data.get("boss_health",0.0)) > 0.0
+	if boss_panel.visible:
+		boss_name_label.text = boss
+		boss_bar.max_value = float(data.get("boss_max",100.0))
+		boss_bar.value = float(data.get("boss_health",100.0))
+
+func set_prompt(text: String) -> void:
+	_raw_prompt = text
+	if is_instance_valid(prompt_label):
+		prompt_label.text = device_text(text)
+		prompt_panel.visible = not text.is_empty() and current_screen == "hud"
+
+func _overlay(darken: float = .38) -> Control:
+	if is_instance_valid(screen):
+		_background_focus(screen, true)
+	_scroll_panes.clear()
+	_scroll_axis = 0.0
+	_dismiss_transients()
+	if is_instance_valid(overlay):
+		root.remove_child(overlay)
+		overlay.queue_free()
+	overlay = _full(root,Control.MOUSE_FILTER_STOP)
+	var tint := ColorRect.new()
+	tint.color = Color(.005,.02,.03,darken)
+	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(tint)
+	tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.move_child(toast_layer,root.get_child_count()-1)
+	if is_instance_valid(prompt_panel):
+		prompt_panel.visible = false
+	return overlay
+
+func show_dialogue(speaker: String, body: String, choices: Array) -> void:
+	_remember_focus()
+	var dialogue_key := speaker + body
+	if dialogue_key != _last_dialogue_key:
+		_modal_focus_memory.erase("dialogue")
+	_last_dialogue_key = dialogue_key
+	current_screen = "dialogue"
+	_dialogue_choices = choices.duplicate(true)
+	var layer_control := _overlay(.18)
+	var p := _panel(layer_control,Color(.025,.08,.105,.98),26,Color(.84,.72,.46,.65))
+	_dialogue_panel = p
+	p.anchor_left = .12
+	p.anchor_right = .88
+	p.anchor_top = 1.0
+	p.anchor_bottom = 1.0
+	p.set_meta("desired_height", clampf(360.0 + float(body.length()) * .25 + choices.size() * 30.0, 480.0, 650.0))
+	_layout_dialogue()
+	var column := _vbox(p,9)
+	column.add_child(_eyebrow(speaker))
+	var prose_scroll := ScrollContainer.new()
+	_register_scroll(prose_scroll)
+	prose_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	prose_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	prose_scroll.custom_minimum_size.y = 80
+	column.add_child(prose_scroll)
+	prose_scroll.add_child(_body(body,18,PAPER))
+	_reading_hint(column)
+	_line(column)
+	var buttons := _vbox(column,5)
+	var choice_controls: Array[Button] = []
+	var first: Button
+	for i in range(choices.size()):
+		var choice: Dictionary = choices[i]
+		var id: String = str(choice.get("id","leave"))
+		var text: String = str(choice.get("text","Continue"))
+		var detail: String = str(choice.get("detail",""))
+		var b := _button("%d  ·  %s" % [i+1,text],func() -> void: choice_selected.emit(id))
+		b.set_meta("focus_key", "choice:" + id)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size.y = 38
+		_text_size(b,16)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.add_theme_stylebox_override("normal",_style(Color(.1,.19,.23,.75),Color(.52,.63,.63,.28),3,9))
+		if not detail.is_empty():
+			b.tooltip_text = detail
+		buttons.add_child(b)
+		choice_controls.append(b)
+		if not detail.is_empty():
+			buttons.add_child(_device_label(detail, 12, MUTED))
+		if i == 0 or str(b.get_meta("focus_key")) == str(_modal_focus_memory.get("dialogue", "")):
+			first = b
+	_focus_column(choice_controls)
+	_fade_in(p)
+	if first != null:
+		first.grab_focus()
+
+func _layout_dialogue() -> void:
+	if is_instance_valid(_dialogue_panel) and is_instance_valid(root):
+		_dialogue_panel.offset_top = -minf(float(_dialogue_panel.get_meta("desired_height", 560.0)), maxf(400.0, root.size.y - 70.0))
+		_dialogue_panel.offset_bottom = -26.0
+
+func close_dialogue() -> void:
+	_scroll_panes.clear()
+	_scroll_axis = 0.0
+	if is_instance_valid(overlay):
+		root.remove_child(overlay)
+		overlay.queue_free()
+		overlay = null
+	current_screen = "hud"
+
+func _center_panel(width: float = 480, darken: float = .58) -> VBoxContainer:
+	var o := _overlay(darken)
+	var center := CenterContainer.new()
+	o.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var p := _panel(center,PANEL,30)
+	p.custom_minimum_size.x = width
+	return _vbox(p,12)
+
+func _bounded_modal(width: float = 610.0) -> VBoxContainer:
+	var o := _overlay(0.58)
+	var p := _panel(o, PANEL, 26)
+	p.name = "BoundedModal"
+	p.anchor_left = 0.5
+	p.anchor_right = 0.5
+	p.anchor_top = 0.055
+	p.anchor_bottom = 0.945
+	p.offset_left = -width * 0.5
+	p.offset_right = width * 0.5
+	return _vbox(p, 12)
+
+func _settings_scroll(parent: Node) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	_register_scroll(scroll)
+	scroll.name = "SettingsScroll"
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	parent.add_child(scroll)
+	var content := _vbox(scroll, 14)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return content
+
+func show_pause() -> void:
+	current_screen = "pause"
+	var c := _bounded_modal(550)
+	c.add_child(_eyebrow("A moment between waves"))
+	c.add_child(_label("The tide can wait.",38,PAPER,true))
+	c.add_child(_body("Your journey is safe. Take your time.",15,MUTED))
+	var resume := _button("Return to the shore  [Esc]",func() -> void: resume_requested.emit(),true)
+	c.add_child(resume)
+	c.add_child(_button("Open your journal",func() -> void: journal_requested.emit()))
+	_line(c)
+	var settings_content := _settings_scroll(c)
+	_add_settings(settings_content)
+	_line(settings_content)
+	settings_content.add_child(_eyebrow("A hunter’s rhythm"))
+	settings_content.add_child(_body("Read the warning. Dodge, then strike during recovery. Tap again during a swing to queue one follow-up.\nGold is stamina: sprinting, dodging and striking spend it. Teal is divine focus: gifts spend it; blade hits restore it.", 14, MUTED))
+	_reading_hint(c)
+	_line(c)
+	c.add_child(_button("Return to title",func() -> void: title_requested.emit()))
+	c.add_child(_label("Milestones save automatically.",12,MUTED))
+	resume.grab_focus()
+	_fade_in(c)
+
+func _show_title_settings(has_save: bool) -> void:
+	current_screen = "settings"
+	var c := _bounded_modal(650)
+	c.add_child(_eyebrow("Make yourself at home"))
+	c.add_child(_label("Settings & controls",37,PAPER,true))
+	_line(c)
+	var content := _settings_scroll(c)
+	_add_settings(content)
+	_line(content)
+	content.add_child(_eyebrow("Explore the shore"))
+	var controls_help := _body(_controls_help(),15,PAPER)
+	controls_help.set_meta("controls_help", true)
+	content.add_child(controls_help)
+	content.add_child(_body("Read the enemy's warning, dodge the strike, then attack. Your journal records evidence and lets you prepare moonwort oil.",14,MUTED))
+	_line(c)
+	var back := _button("Back to the shore  [Esc]",func() -> void: show_title(has_save),true)
+	c.add_child(back)
+	back.grab_focus()
+	_fade_in(c)
+
+func _add_settings(parent: Node) -> void:
+	_toggle(parent,"Story mode","Gentler combat. Every story choice remains yours.","story_mode")
+	_toggle(parent,"Mute audio","Silence music, surf, and effects.","muted")
+	_toggle(parent,"Reduced motion","Reduce camera movement and interface transitions.","reduced_motion")
+	_toggle(parent,"Dense vegetation","Full grass and tree detail. Turn off for a lighter scene.","showcase_environment")
+	_toggle(parent,"Larger text","Increase reading size throughout the interface.","large_text")
+	_toggle(parent,"Invert camera Y","Reverse vertical mouse and right-stick look.","invert_y")
+	var row := _hbox(parent,14)
+	var caption := _label("Look sensitivity",15)
+	row.add_child(caption)
+	var slider := HSlider.new()
+	slider.min_value = .35
+	slider.max_value = 2.0
+	slider.step = .05
+	slider.value = float(settings.get("look_sensitivity",1.0))
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.custom_minimum_size = Vector2(140,28)
+	row.add_child(slider)
+	var amount := _label("%.0f%%" % (slider.value*100.0),13,MUTED)
+	amount.custom_minimum_size.x = 42
+	row.add_child(amount)
+	slider.value_changed.connect(func(value: float) -> void:
+		settings["look_sensitivity"] = value
+		amount.text = "%.0f%%" % (value*100.0)
+		settings_changed.emit(settings.duplicate()))
+
+	parent.add_child(_body("Click Return to the shore to capture the mouse. If capture is unavailable, hold Alt while moving the mouse, or drag with the middle button, to look around.",12,MUTED))
+
+func _toggle(parent: Node, title: String, detail: String, key: String) -> void:
+	var row := _hbox(parent,15)
+	var texts := _vbox(row,3)
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.add_child(_label(title,16))
+	texts.add_child(_body(detail,12,MUTED))
+	var toggle := CheckButton.new()
+	toggle.button_pressed = bool(settings.get(key,false))
+	toggle.custom_minimum_size = Vector2(55,38)
+	row.add_child(toggle)
+	toggle.toggled.connect(func(value: bool) -> void:
+		settings[key] = value
+		if key == "large_text":
+			_apply_text_scale(root)
+		settings_changed.emit(settings.duplicate()))
+
+func _apply_text_scale(node: Node) -> void:
+	if node is Control and node.has_meta("base_size"):
+		_text_size(node, int(node.get_meta("base_size")))
+	for child in node.get_children():
+		_apply_text_scale(child)
+
+func show_journal(data: Dictionary) -> void:
+	_remember_focus()
+	if current_screen == "journal" and not _scroll_panes.is_empty() and is_instance_valid(_scroll_panes[0]):
+		_journal_scroll = _scroll_panes[0].scroll_vertical
+	else:
+		_journal_scroll = 0
+	current_screen = "journal"
+	var o := _overlay(.58)
+	var p := _panel(o,Color(.025,.075,.1,.98),28)
+	p.anchor_left = .08
+	p.anchor_right = .92
+	p.anchor_top = .07
+	p.anchor_bottom = .93
+	var all := _vbox(p,13)
+	var header := _hbox(all,10)
+	var title_col := _vbox(header,1)
+	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_col.add_child(_eyebrow("Field notes · Nacre"))
+	var journal_heading := _label("What the sea remembers",35,PAPER,true)
+	journal_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_col.add_child(journal_heading)
+	var close := _button("Back to conversation" if data.get("return_to_dialogue",false) else "Return  [Tab / Esc]",func() -> void: resume_requested.emit())
+	close.set_meta("focus_key", "journal_close")
+	close.custom_minimum_size.x = 210
+	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(close)
+	_line(all)
+	var cols := _hbox(all,30)
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var scroll := ScrollContainer.new()
+	_register_scroll(scroll)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cols.add_child(scroll)
+	var notes := _vbox(scroll,13)
+	notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	notes.add_child(_eyebrow("Your investigation"))
+	var entries: Array = data.get("entries",[])
+	if entries.is_empty():
+		notes.add_child(_body("A lighthouse burns on an empty coast. Find its keeper and learn why the harbor has fallen silent.",16,PAPER))
+	for entry in entries:
+		notes.add_child(_body(str(entry),16,PAPER))
+	_line(notes)
+	var clues: Array = data.get("clues",[])
+	notes.add_child(_eyebrow("Collected traces · %d / 3" % clues.size()))
+	if clues.is_empty():
+		notes.add_child(_device_label("Use divine sight [Q] to reveal traces along the shore. Move close and press E to examine them.",15,MUTED))
+	for i in range(clues.size()):
+		var cp := _panel(notes,Color("#102d36"),14,Color("#34545a"))
+		var cv := _vbox(cp,6)
+		cv.add_child(_eyebrow("Trace %02d" % (i+1)))
+		cv.add_child(_body(str(clues[i]),15,PAPER))
+	_spacer(notes,8)
+	var aside := _vbox(cols,12)
+	aside.custom_minimum_size.x = 280
+	aside.size_flags_horizontal = Control.SIZE_SHRINK_END
+	aside.add_child(_eyebrow("Preparation"))
+	aside.add_child(_label("Moonwort oil",29,PAPER,true))
+	aside.add_child(_body("A blade anointed with the shore's memory strikes harder against bound spirits.",15,MUTED))
+	var count: int = int(data.get("herbs",0))
+	aside.add_child(_label("Moonwort  %d / 2" % count,17,TEAL if count >= 2 else PAPER))
+	var recipe: bool = bool(data.get("recipe_available",false))
+	var applied: bool = bool(data.get("oil",false))
+	aside.add_child(_body("Recipe understood" if recipe else "Study all three traces to understand the binding.",13,GOLD if recipe else MUTED))
+	var craft := _button("Oil applied" if applied else "Prepare moonwort oil",func() -> void: craft_requested.emit(),recipe and count >= 2 and not applied)
+	craft.disabled = applied or not recipe or count < 2
+	craft.set_meta("focus_key", "journal_craft")
+	aside.add_child(craft)
+	_line(aside)
+	var map := RouteMap.new()
+	map.custom_minimum_size = Vector2(240,150)
+	aside.add_child(map)
+	aside.add_child(_body("NORTH  The old sanctuary\nCOAST  Bell · Memorial · Nets\nSOUTH  Harbor & lighthouse keeper",11,MUTED))
+	_reading_hint(aside)
+	if not craft.disabled:
+		_focus_column([close, craft])
+	if not craft.disabled and str(_modal_focus_memory.get("journal", "")) == "journal_craft":
+		craft.grab_focus()
+	else:
+		close.grab_focus()
+	scroll.set_deferred("scroll_vertical", _journal_scroll)
+	_fade_in(p)
+
+func show_ending(title: String, body: String) -> void:
+	_reset_screen("ending")
+	_gradient(screen,Color(.015,.05,.07,.98),Color(.015,.05,.07,.45))
+	var p := _panel(screen,Color(.02,.065,.09,.94),28,Color(.84,.72,.46,.5))
+	p.anchor_left = .17
+	p.anchor_right = .83
+	p.anchor_top = .06
+	p.anchor_bottom = .94
+	var c := _vbox(p,10)
+	var sigil := Sigil.new()
+	sigil.custom_minimum_size = Vector2(56,56)
+	sigil.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	c.add_child(sigil)
+	var kicker := _eyebrow("The Ninth Tide · Journey complete")
+	kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.add_child(kicker)
+	var heading := _label(title,39,PAPER,true)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	c.add_child(heading)
+	_line(c)
+	var scroll := ScrollContainer.new()
+	_register_scroll(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	c.add_child(scroll)
+	var prose := _body(body,17,PAPER)
+	prose.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(prose)
+	var quote := _label("Some promises deserve to become something else.",18,GOLD,true)
+	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.add_child(quote)
+	var return_button := _button("Return to the beginning",func() -> void: title_requested.emit(),true)
+	c.add_child(return_button)
+	return_button.grab_focus()
+	_reading_hint(c)
+	var credit := _label("SALTBOUND · An original adventure made with Godot",11,MUTED)
+	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.add_child(credit)
+	_fade_in(c)
+
+func show_death() -> void:
+	current_screen = "death"
+	var c := _center_panel(530,.65)
+	c.add_child(_eyebrow("The sea has not finished with you"))
+	c.add_child(_label("Rise with the tide.",42,PAPER,true))
+	c.add_child(_body("A defeat is not the end of your story. Your discoveries remain with you.",17,MUTED))
+	_spacer(c,8)
+	var retry_button := _button("Try again  →",func() -> void: retry_requested.emit(),true)
+	c.add_child(retry_button)
+	retry_button.grab_focus()
+	c.add_child(_button("Take a gentler path",func() -> void:
+		settings["story_mode"] = true
+		settings_changed.emit(settings.duplicate())
+		retry_requested.emit()))
+	c.add_child(_body("Watch for the warning ring. Dodge as it brightens, then strike during the recovery.",14,MUTED))
+	c.add_child(_button("Return to title",func() -> void: title_requested.emit()))
+	_fade_in(c)
+
+func _build_toast() -> void:
+	toast_layer = _full(root)
+	var center := CenterContainer.new()
+	toast_layer.add_child(center)
+	center.anchor_left = .2
+	center.anchor_right = .8
+	center.anchor_top = .21
+	center.anchor_bottom = .21
+	center.offset_top = 0
+	center.offset_bottom = 70
+	toast_panel = _panel(center,Color(.025,.08,.105,.94),14,Color(.84,.72,.46,.55))
+	toast_label = _body("",16,PAPER)
+	toast_label.custom_minimum_size.x = 490
+	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast_panel.add_child(toast_label)
+	toast_panel.visible = false
+	_ignore_mouse(toast_layer)
+
+func toast(text: String, explicit_notice: bool = false) -> void:
+	if (current_screen != "hud" and not explicit_notice) or not is_instance_valid(toast_panel):
+		return
+	if _toast_tween != null and _toast_tween.is_valid():
+		_toast_tween.kill()
+	toast_label.text = device_text(text)
+	toast_panel.visible = true
+	toast_panel.modulate.a = 1.0
+	toast_timer = 4.0
+
+func _dismiss_transients() -> void:
+	toast_timer = 0.0
+	if _toast_tween != null and _toast_tween.is_valid():
+		_toast_tween.kill()
+	if is_instance_valid(toast_panel):
+		toast_panel.visible = false
+		toast_panel.modulate.a = 1.0
+	if _chapter_tween != null and _chapter_tween.is_valid():
+		_chapter_tween.kill()
+	if is_instance_valid(_chapter_panel):
+		_chapter_panel.visible = false
+	if _impact_tween != null and _impact_tween.is_valid():
+		_impact_tween.kill()
+	if _health_tween != null and _health_tween.is_valid():
+		_health_tween.kill()
+	if _focus_tween != null and _focus_tween.is_valid():
+		_focus_tween.kill()
+	if is_instance_valid(_impact_border):
+		_impact_border.modulate.a = 0.0
+	if is_instance_valid(health_bar):
+		health_bar.modulate = Color.WHITE
+	if is_instance_valid(focus_bar):
+		focus_bar.modulate = Color.WHITE
+
+func _build_feedback() -> void:
+	_feedback_layer = _full(root)
+	_impact_border = Panel.new()
+	_feedback_layer.add_child(_impact_border)
+	_impact_border.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_impact_border.offset_left = 9.0
+	_impact_border.offset_top = 9.0
+	_impact_border.offset_right = -9.0
+	_impact_border.offset_bottom = -9.0
+	var outline := _style(Color.TRANSPARENT, GOLD, 7, 0)
+	outline.set_border_width_all(2)
+	_impact_border.add_theme_stylebox_override("panel", outline)
+	_impact_border.modulate.a = 0.0
+	var center := CenterContainer.new()
+	_feedback_layer.add_child(center)
+	center.anchor_left = 0.2
+	center.anchor_right = 0.8
+	center.anchor_top = 0.67
+	center.anchor_bottom = 0.83
+	_chapter_panel = _hud_plate(center, 27)
+	_chapter_panel.custom_minimum_size.x = 520
+	var content := _vbox(_chapter_panel, 10)
+	_chapter_kicker = _eyebrow("")
+	_chapter_kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(_chapter_kicker)
+	_line(content)
+	_chapter_title = _label("", 32, PAPER, true)
+	_chapter_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(_chapter_title)
+	_chapter_panel.visible = false
+	_ignore_mouse(_feedback_layer)
+
+func impact_feedback(kind: String, strength: float) -> void:
+	if bool(settings.get("reduced_motion", false)) or current_screen != "hud":
+		return
+	var intensity: float = clampf(strength, 0.0, 1.0)
+	if intensity <= 0.0:
+		return
+	if kind == "hurt" and is_instance_valid(health_bar):
+		if _health_tween != null and _health_tween.is_valid():
+			_health_tween.kill()
+		health_bar.modulate = Color(1.0 + intensity * 0.34, 1.0 + intensity * 0.12, 1.0, 1.0)
+		_health_tween = create_tween()
+		_health_tween.tween_property(health_bar, "modulate", Color.WHITE, 0.26)
+	elif kind == "power" and is_instance_valid(focus_bar):
+		if _focus_tween != null and _focus_tween.is_valid():
+			_focus_tween.kill()
+		focus_bar.modulate = Color(1.0 + intensity * 0.15, 1.0 + intensity * 0.34, 1.0 + intensity * 0.30, 1.0)
+		_focus_tween = create_tween()
+		_focus_tween.tween_property(focus_bar, "modulate", Color.WHITE, 0.32)
+	if is_instance_valid(_impact_border) and _impact_cooldown <= 0.0:
+		if _impact_tween != null and _impact_tween.is_valid():
+			_impact_tween.kill()
+		root.move_child(_feedback_layer, root.get_child_count() - 1)
+		_impact_border.modulate.a = minf(0.12, 0.12 * intensity)
+		_impact_tween = create_tween()
+		_impact_tween.tween_property(_impact_border, "modulate:a", 0.0, 0.24)
+		_impact_cooldown = 0.18
+
+func chapter_card(kicker: String, title: String) -> void:
+	if not is_instance_valid(_chapter_panel):
+		return
+	_dismiss_transients()
+	_chapter_kicker.text = kicker.to_upper()
+	_chapter_title.text = title
+	root.move_child(_feedback_layer, root.get_child_count() - 1)
+	_chapter_panel.visible = true
+	_chapter_tween = create_tween()
+	if bool(settings.get("reduced_motion", false)):
+		_chapter_panel.modulate.a = 1.0
+		_chapter_tween.tween_interval(2.5)
+	else:
+		_chapter_panel.modulate.a = 0.0
+		_chapter_tween.tween_property(_chapter_panel, "modulate:a", 1.0, 0.28)
+		_chapter_tween.tween_interval(1.94)
+		_chapter_tween.tween_property(_chapter_panel, "modulate:a", 0.0, 0.28)
+	_chapter_tween.tween_callback(func() -> void: _chapter_panel.visible = false)

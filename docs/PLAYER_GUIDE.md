@@ -1,0 +1,68 @@
+# Your first tide in Nacre
+
+You arrive as an adult demigod looking for answers about your own gift. A lighthouse keeper named Ione needs help understanding a creature that walks out of the sea. The adventure has a beginning, an investigation, a final encounter, and an epilogue.
+
+## Make this character yours
+
+Name, pronouns, appearance, and divine gift are independent. Pronouns can be entered in your own words. Appearance does not restrict combat or relationships. Ione's friendship and optional romance are open to every profile; choosing friendship is a complete path. Accepting their keepsake does not commit you to either relationship.
+
+| Gift | Best use |
+| --- | --- |
+| Tide | Create space with a broad wave that staggers nearby enemies and pushes smaller foes. |
+| Ember | Spend an opening on a stronger burst of damage. |
+| Veil | Recover some health while disrupting nearby enemies. |
+
+Every gift uses divine focus, which recovers over time and through successful blade attacks.
+
+## Find your footing
+
+Move the mouse to look around your character; the wheel adjusts the camera distance. W moves toward the center of that view, S moves back, and A/D move across it. WASD or the arrow keys always follow the camera’s horizontal heading. Hold Shift to sprint; press V to toggle a slower walk. Exhausting stamina pauses sprint until you have recovered enough to run steadily. Press E when an interaction prompt appears. Talk to Ione by the lighthouse and accept the investigation.
+
+Your objective points toward the next useful place. Q toggles divine sight, making traces easier to notice. A clue is recorded when you investigate it; the field journal retains the text.
+
+Tab or I opens the journal and pauses the action. Escape opens the pause menu and releases the mouse. Opening the journal during dialogue returns you to the same conversation when you close it. Use the Fullscreen button above the game to fill the browser window. If mouse capture is unavailable, hold Alt and move the mouse, or drag with the middle button, to look around.
+
+## A hunter's habits
+
+Use J, F, or left click to attack. A short sequence becomes a three-strike combo. Your blade turns toward a nearby enemy, so get within reach before spending stamina.
+
+Watch for attack markers. Dodge with Space and a movement direction; dodge without a direction to move forward. Dodging costs stamina and protects you briefly. Sprinting and attacking also use stamina. Give yourself room to recover instead of spending it all at once.
+
+R or right click activates your gift. C drinks ambrosia when you are hurt, restoring health and consuming one flask charge. You begin with three charges. The Moonwell restores your health and supplies before the final encounter.
+
+The guardian changes its attacks as the battle develops. Read each marked area, avoid it, then use the recovery window. You can pause whenever you need a break.
+
+## Investigate, then prepare
+
+There are three important traces: a fishing net, a warning bell, and a memorial. You can read them in the journal after finding them. Return to Ione when you understand how they connect.
+
+Moonwort grows beside the paths. Gather two sprigs with E. Once you have found all three clues, open the journal to make moonwort oil. It is applied immediately and strengthens your blade for the rest of the adventure.
+
+Oil is optional preparation. The Moonwell lets you proceed after finding all three traces even if you have not crafted it; speaking to Ione first gives you the full truth. A useful pre-encounter check:
+
+- Read all three traces and speak with Ione again.
+- Gather two sprigs and craft the oil.
+- Rest at the Moonwell.
+- Remember your dodge, gift, and healing keys.
+
+## A story at your pace
+
+Pause settings offer Story mode, larger text, reduced motion, mute, camera sensitivity, inverted vertical look, and dense vegetation. Turn off dense vegetation for a lighter scene; the world and quests remain the same. Story mode reduces incoming damage and adds recovery, while preserving all story choices. If you fall, Retry returns you with restored supplies; your discoveries remain.
+
+Progress saves automatically in this browser on this website. Use the same browser and address to continue; clearing site data removes the save. Private browsing may keep progress only for the current session. Desktop app saves do not transfer automatically. There is one adventure slot, and starting a new character replaces it. Continue restores the current adventure, including a completed epilogue. An interrupted guardian fight restarts at its checkpoint with your health, focus, stamina and three ambrosia charges restored; the guardian also starts fresh.
+
+## Gentle hints
+
+If the hunt seems to have stalled, check the objective, toggle divine sight, and open the journal. An already discovered trace will not need investigating again. If you have all three traces, return to the lighthouse before heading north.
+
+The final encounter is not the end of your agency. What you learned affects which choices you can make. Read their consequences before deciding.
+
+## Attack rhythm
+
+A second tap during a swing queues one follow-up. Holding the button does not attack repeatedly. Dodge cancels a pending strike; taking a hit also cancels pending damage. Gifts and ambrosia wait for an available action window, so a blocked action cannot silently spend its resource.
+
+## Controller and reading controls
+
+Use the left stick to move, right stick to look, and hold the left stick button to sprint. X strikes, A dodges, Y uses your gift, D-pad Up drinks ambrosia, B interacts, and the left shoulder button toggles divine sight. Start pauses; Back opens the journal. Prompts change with the device you are using.
+
+In menus, A selects and B returns. Use the D-pad to move between controls. Reading panes support keyboard and controller scrolling; the journal retains discovered clues and lore. Larger text also enlarges the buttons and fields you must read and select.

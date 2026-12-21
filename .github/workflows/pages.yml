@@ -1,0 +1,70 @@
+name: Build, test, and deploy Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Cache matching Godot engine and web templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/ci
+            .web-templates
+          key: godot-linux-x64-${{ hashFiles('.godot-version', '.github/godot-release.json', 'tools/ci_setup.py') }}
+      - name: Install official Godot release
+        run: python3 tools/ci_setup.py
+      - name: Run complete gameplay checks
+        run: python3 tools/web.py test --full
+      - name: Export and validate browser build
+        run: python3 tools/web.py build
+      - name: Keep test and export diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-${{ github.run_id }}
+          retention-days: 7
+          include-hidden-files: true
+          path: |
+            .build/logs/*.log
+            .build/test-results/**/*.json
+            .build/web-manifest.json
+            !.build/test-results/**/*save*.json
+            !.build/test-results/**/*settings*.json
+            !.build/test-results/**/*fixture*.json
+      - name: Package the static site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .build/web
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

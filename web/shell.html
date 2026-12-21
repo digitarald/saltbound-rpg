@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071c28">
+  <meta name="description" content="A short mythic adventure. Create your demigod, investigate a borrowed shore, and decide what a promise is worth.">
+  <title>$GODOT_PROJECT_NAME</title>
+  $GODOT_HEAD_INCLUDE
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f0ead9; background: #071c28; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    #canvas { display: block; width: 100%; height: 100%; outline: none; }
+    [hidden] { display: none !important; }
+    #welcome { position: fixed; inset: 0; display: grid; place-items: center; padding: 28px; background: radial-gradient(ellipse at 75% 20%, #244b59 0%, transparent 55%), linear-gradient(155deg, #071c28, #10303a 65%, #071c28); }
+    #welcome::before { content: ''; position: absolute; inset: 12%; border: 1px solid #d7b77622; border-radius: 50%; transform: rotate(-20deg) scaleX(1.5); pointer-events: none; }
+    main { position: relative; max-width: 620px; text-align: center; }
+    .eyebrow { color: #d7b776; font-size: 12px; letter-spacing: .26em; text-transform: uppercase; }
+    h1 { margin: 24px 0 4px; font-family: Georgia, serif; font-size: clamp(48px, 9vw, 88px); font-weight: 400; letter-spacing: -.04em; }
+    .subtitle { margin: 0 0 38px; color: #d7b776; letter-spacing: .3em; font-size: 14px; text-transform: uppercase; }
+    .premise { max-width: 470px; margin: 0 auto 28px; font-family: Georgia, serif; font-size: 23px; line-height: 1.5; }
+    button { border: 1px solid #d7b776; border-radius: 3px; padding: 15px 28px; font: inherit; color: #071c28; background: #d7b776; cursor: pointer; }
+    button:hover { background: #edcf94; }
+    button:focus-visible { outline: 3px solid #79d5c9; outline-offset: 5px; }
+    button:disabled { cursor: progress; opacity: .65; }
+    .detail { color: #9bb5b9; font-size: 13px; line-height: 1.7; }
+    a { color: #9bb5b9; text-underline-offset: 3px; }
+    .keys { margin-top: 28px; }
+    #status { min-height: 1.5em; margin-top: 18px; white-space: pre-line; }
+    progress { width: 260px; max-width: 100%; height: 4px; accent-color: #79d5c9; }
+    #fullscreen { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); padding: 6px 12px; color: #f0ead9; background: #071c28b8; border-color: #9bb5b944; font-size: 11px; opacity: .55; }
+    #fullscreen:hover, #fullscreen:focus { opacity: 1; }
+    #notice { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); padding: 8px 14px; background: #071c28; color: #f0ead9; font-size: 13px; }
+    @media (max-height: 620px) { h1 { margin-top: 10px; } .subtitle { margin-bottom: 14px; } .premise { font-size: 18px; margin-bottom: 18px; } .keys { margin-top: 12px; } }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" aria-label="Saltbound game. Keyboard and mouse or gamepad required.">Your browser needs WebGL 2 and WebAssembly to play.</canvas>
+  <section id="welcome" aria-labelledby="title">
+    <main>
+      <div class="eyebrow">An unofficial Camp Half-Blood adventure</div>
+      <h1 id="title">Saltbound</h1>
+      <p class="subtitle">The Ninth Tide</p>
+      <p class="premise">The sea has kept its promise.<br>Someone else has broken theirs.</p>
+      <button id="start" type="button">Enter Nacre &nbsp; →</button>
+      <p id="status" class="detail" role="status" aria-live="polite">Create your character. Follow the evidence. Choose the ending.</p>
+      <progress id="progress" aria-label="Loading game" hidden></progress>
+      <p class="detail keys">WASD Move &nbsp; · &nbsp; Mouse Look &nbsp; · &nbsp; E Interact &nbsp; · &nbsp; Esc Pause<br>Keyboard & mouse or gamepad · Headphones recommended</p>
+      <p class="detail">Progress stays in this browser. Clearing site data removes your save.</p>
+      <a class="detail" href="credits.txt" target="_blank" rel="noopener">Credits & licenses</a>
+    </main>
+  </section>
+  <button id="fullscreen" type="button" hidden aria-label="Enter fullscreen">Fullscreen</button>
+  <div id="notice" role="status" hidden></div>
+  <script src="$GODOT_URL"></script>
+  <script>
+    'use strict';
+    const config = $GODOT_CONFIG;
+    const canvas = document.getElementById('canvas');
+    const welcome = document.getElementById('welcome');
+    const start = document.getElementById('start');
+    const status = document.getElementById('status');
+    const progress = document.getElementById('progress');
+    const fullscreen = document.getElementById('fullscreen');
+    const notice = document.getElementById('notice');
+    let engine;
+    function fail(error) {
+      console.error(error);
+      welcome.hidden = false;
+      fullscreen.hidden = true;
+      progress.hidden = true;
+      start.disabled = false;
+      start.textContent = 'Reload and try again';
+      start.onclick = () => location.reload();
+      status.textContent = 'The shore could not load. ' + (error.message || String(error));
+    }
+    const missing = typeof Engine === 'undefined' ? ['Game engine download'] : Engine.getMissingFeatures({threads: false});
+    if (missing.length) {
+      start.disabled = true;
+      status.textContent = 'This browser is missing: ' + missing.join(', ') + '. Try a current desktop browser with hardware acceleration enabled.';
+    } else {
+      engine = new Engine(config);
+      start.onclick = async () => {
+        start.disabled = true;
+        progress.hidden = false;
+        status.textContent = 'Following the lamplight…';
+        try {
+          await engine.startGame({
+            canvas,
+            args: new URLSearchParams(location.search).has('rendercheck') ? ['--print-fps'] : [],
+            onProgress(current, total) {
+              if (total > 0) { progress.max = total; progress.value = current; status.textContent = 'Opening the shore · ' + Math.round(current / total * 100) + '%'; }
+              else { progress.removeAttribute('value'); status.textContent = 'Preparing Nacre…'; }
+            },
+            onExit(code) { if (code) fail(new Error('The game stopped (' + code + ').')); }
+          });
+          welcome.hidden = true;
+          fullscreen.hidden = !document.fullscreenEnabled;
+          canvas.focus();
+        } catch (error) { fail(error); }
+      };
+    }
+    canvas.addEventListener('contextmenu', event => event.preventDefault());
+    document.addEventListener('pointerlockerror', () => {
+      notice.textContent = 'Mouse capture is unavailable here. Hold Alt and move the mouse, or drag with the middle button, to look around.';
+      notice.hidden = false;
+      setTimeout(() => { notice.hidden = true; }, 8000);
+    });
+    fullscreen.onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+        canvas.focus();
+      } catch (_) {
+        notice.textContent = 'Fullscreen is unavailable here. You can keep playing in this window.';
+        notice.hidden = false;
+        setTimeout(() => { notice.hidden = true; }, 4000);
+      }
+    };
+    document.addEventListener('fullscreenchange', () => {
+      fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+      fullscreen.setAttribute('aria-label', fullscreen.textContent);
+    });
+  </script>
+</body>
+</html>

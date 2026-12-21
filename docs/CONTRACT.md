@@ -1,0 +1,53 @@
+# Saltbound architecture contract
+
+Godot 4.7.2 Standard, GDScript, desktop browsers. One Compatibility renderer in the editor and single-threaded web export. The game remains a complete short adventure with customization, investigation, preparation, combat, relationships and two endings.
+
+## Ownership
+
+| Module | Owns |
+| --- | --- |
+| `content/story.gd` | Dialogue, gift descriptions, clues, lore and epilogues |
+| `content/island.gd` | Stable encounter IDs, positions, checkpoints and interaction locations |
+| `content/defaults.gd` | Initial profile/preferences; callers duplicate before mutation |
+| `content/controls.gd` | Input bindings, installed idempotently |
+| `scripts/main.gd` | State, mode transitions, interactions and save/load orchestration |
+| `scripts/save_data.gd` | Validate saves before changing the adventure |
+| `scripts/browser_session.gd` | Pointer-lock loss and storage availability |
+| `scripts/camera_rig.gd` | Orbit, follow, collision and movement heading |
+| `scripts/hero.gd` | Physics, buffers, facing, stats and action admission |
+| `scripts/character_visual.gd` | Authored models, appearance and camera fading |
+| `scripts/character_motion.gd` | Locomotion and displayed-pose transitions |
+| `scripts/action_timing.gd` | Shared combat/animation timing |
+| `scripts/directional_footwork.gd` | Bounded adaptation of existing lower-body clips |
+| `scripts/melee_contact.gd` | Shared height, reach, facing and obstruction policy |
+| `scripts/enemy.gd`, `scripts/fx.gd` | Enemy behavior, telegraphs and effects |
+| `scripts/world.gd` | Scenery, materials and markers |
+| `scripts/coastal_architecture.gd`, `scripts/coastal_ground.gd` | Crafted architecture, coast and stone geometry |
+| `scripts/verdant.gd`, `scripts/coastal_lighting.gd` | Organic planting and atmosphere |
+| `scripts/interface.gd` | Creator, HUD, dialogue, journal and menus |
+| `scripts/soundscape.gd` | Generated score/surf/cues, using Stream playback |
+| `web/shell.html` | Launch/progress/failure UI, canvas and fullscreen |
+
+## Gameplay invariants
+
+Movement follows camera yaw, never shake, pitch or dialogue framing. Only play mode routes camera input. Menus and focus loss clear transient actions and release the mouse. Browser pointer-lock loss pauses play. Alt+mouse or middle-drag provides a capture-free fallback.
+
+Gameplay owns displacement, contact timing, costs and invulnerability. Animation never moves the physics body a second time. One sword follow-up may be buffered. Interruptions clear both the displayed action and pending contact. A blocked action cannot spend resources. Melee and targeting respect solid-world separation; gifts retain their independent radial policy.
+
+The camera's `configure`, `set_active`, `update`, `handle_input`, `movement_basis` and `reset_behind_character` methods are its director interface. The visual adapter exposes `configure`, `animate`, `play_action`, `cancel_action`, `set_movement`, `set_weapon_visible` and `set_camera_visibility`. Prepared Broad and Slender rigs are required assets. There is no legacy fallback.
+
+## State and persistence
+
+Modes: title, creator, play, dialogue, journal, pause, dead and ending. A director transition controls actor activity, velocity, time scale and capture. A new adventure invalidates old delayed callbacks. Returning from the journal restores the conversation and selected choice.
+
+Version-1 saves remain compatible. Encounter IDs/flags are persistent keys; never renumber them when rearranging content. Parsing validates types and finite values before mutating state. Temporary-file replacement keeps the last complete save intact. Browser IndexedDB stores Godot's `user://` files for this origin, with one adventure slot and separate settings. Unresolved guardian fights restart both sides; defeated guardians restore without replaying rewards. Identity never restricts gifts or relationships.
+
+## Rendering and delivery
+
+Use Compatibility-supported effects. Character fades use per-material ordered dithering; transient effects animate independent material alpha. Do not reintroduce GeometryInstance3D.transparency or Forward+-only environment effects. Retain original materials until deferred rendering updates finish. GPU-compressed imports retain original texture dimensions and source files.
+
+Godot 4.7 Compatibility supports simplified SSAO and glow; the coastal lighting module uses both. Review lighting, geometry and materials together in the browser. See `RENDERING.md` for the current art direction and visual editing map.
+
+Production exports contain runtime resources only. A static HTTP(S) host serves the unchanged exported files; the single-threaded export needs no SharedArrayBuffer, backend or isolation headers. No service worker is installed.
+
+Tests use `.build/test-results/` fixtures, never player saves. Headless checks establish logic and state; the exported site must also be exercised for WebGL, input, storage, layout and loading. Record browser/hardware limits explicitly.

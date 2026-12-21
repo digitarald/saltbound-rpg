@@ -1,0 +1,20 @@
+{
+  "base": {
+    "filename": "base.zip",
+    "bytes": 128968391,
+    "sha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+    "license": "CC0-1.0; actual original license included in licenses/"
+  },
+  "outfits": {
+    "filename": "outfits.zip",
+    "bytes": 294347394,
+    "sha256": "c3468b18871cc8c8f05ab14df7712baf22cb9f389cbd870babf130e595187f70",
+    "license": "CC0-1.0; actual original license included in licenses/"
+  },
+  "animations": {
+    "filename": "animations.zip",
+    "bytes": 15904933,
+    "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724",
+    "license": "CC0-1.0; actual original license included in licenses/"
+  }
+}

@@ -1,0 +1,847 @@
+extends Node3D
+## Owns the adventure's state, never the UI's presentation or actor behavior.
+const World = preload("res://scripts/world.gd")
+const Hero = preload("res://scripts/hero.gd")
+const Enemy = preload("res://scripts/enemy.gd")
+const Visual = preload("res://scripts/character_visual.gd")
+const Interface = preload("res://scripts/interface.gd")
+const Story = preload("res://content/story.gd")
+const Soundscape = preload("res://scripts/soundscape.gd")
+const SaveData = preload("res://scripts/save_data.gd")
+const CameraRig = preload("res://scripts/camera_rig.gd")
+const Island = preload("res://content/island.gd")
+const Defaults = preload("res://content/defaults.gd")
+const Controls = preload("res://content/controls.gd")
+const BrowserSession = preload("res://scripts/browser_session.gd")
+const Topography = preload("res://content/topography.gd")
+const MOONWELL_CHECKPOINT = Island.MOONWELL_CHECKPOINT
+var save_path := "user://saltbound-save.json"
+var settings_path := "user://saltbound-settings.json"
+
+var world: Node3D
+var hero: CharacterBody3D
+var camera: Camera3D
+var camera_rig: Node
+var ui: CanvasLayer
+var sound: Node
+var keeper: Node3D
+var preview: Node3D
+var boss: CharacterBody3D
+var enemies: Array[Node] = []
+var profile: Dictionary = {}
+var flags: Dictionary = {}
+var settings: Dictionary = Defaults.SETTINGS.duplicate(true)
+var mode := "title"
+var current_dialogue := ""
+var herbs := 0
+var elapsed := 0.0
+var hud_timer := 0.0
+var nearest_id := ""
+var nearest_distance := INF
+var sight := false
+var checkpoint := Island.ARRIVAL
+var toast_cooldown := 0.0
+var autosave_timer := 0.0
+var transition_busy := false
+var camera_impulse := 0.0
+var impact_clock := 0.0
+var hitstop_until := 0
+var last_hitstop := 0
+var _dialogue_data: Dictionary = {}
+var _journal_return: Dictionary = {}
+var _adventure_generation := 0
+var _web_orbit_drag := false
+
+func _ready() -> void:
+	if "--smoketest" in OS.get_cmdline_user_args():
+		var test_output := ProjectSettings.globalize_path("res://.build/test-results/v1.3/smoke")
+		for argument: String in OS.get_cmdline_user_args():
+			if argument.begins_with("--test-output="):
+				var requested := argument.trim_prefix("--test-output=")
+				if requested.is_absolute_path(): test_output = requested
+		DirAccess.make_dir_recursive_absolute(test_output)
+		save_path = test_output.path_join("smoke-save.json")
+		settings_path = test_output.path_join("smoke-settings.json")
+	if "--autotest" in OS.get_cmdline_user_args() or "--routetest" in OS.get_cmdline_user_args():
+		save_path = ProjectSettings.globalize_path("res://.build/test-results/test-save.json")
+		settings_path = ProjectSettings.globalize_path("res://.build/test-results/test-settings.json")
+	if "--routetest" in OS.get_cmdline_user_args():
+		save_path = ProjectSettings.globalize_path("res://.build/test-results/route-test-save.json")
+		settings_path = ProjectSettings.globalize_path("res://.build/test-results/route-test-settings.json")
+	if "--autotest" in OS.get_cmdline_user_args() or "--routetest" in OS.get_cmdline_user_args():
+		DirAccess.make_dir_recursive_absolute(save_path.get_base_dir())
+	_setup_input()
+	world = World.new()
+	add_child(world)
+	hero = Hero.new()
+	add_child(hero)
+	hero.position = _surface_position(Island.ARRIVAL)
+	hero.configure(_default_profile())
+	hero.enabled = false
+	hero.visible = false
+	hero.died.connect(_on_death)
+	hero.feedback.connect(_on_feedback)
+	hero.impact.connect(_on_impact)
+	camera = Camera3D.new()
+	camera.fov = 47
+	camera.near = .15
+	camera.far = 400
+	camera.current = true
+	add_child(camera)
+	hero.camera = camera
+	camera_rig = CameraRig.new()
+	add_child(camera_rig)
+	camera_rig.configure(camera,hero)
+	hero.camera_rig = camera_rig
+	keeper = Visual.new()
+	add_child(keeper)
+	keeper.configure({"skin":3,"hair":2,"cloak":2,"style":2,"body":1})
+	keeper.set_weapon_visible(false)
+	keeper.position = _surface_position(World.POINTS.keeper + Vector3(0,0,.7))
+	keeper.rotation.y = PI + .45
+	preview = Visual.new()
+	add_child(preview)
+	preview.configure(_default_profile())
+	preview.set_weapon_visible(false)
+	preview.position = Vector3(65,0,0)
+	preview.visible = false
+	# A soft portrait key keeps every complexion readable against the sea.
+	var portrait_key := OmniLight3D.new()
+	portrait_key.position = Vector3(63,3.5,4)
+	portrait_key.light_color = Color("#ffe4c4")
+	portrait_key.light_energy = 1.25
+	portrait_key.omni_range = 8.0
+	add_child(portrait_key)
+	var portrait_rim := OmniLight3D.new()
+	portrait_rim.position = Vector3(67,2.4,-1.8)
+	portrait_rim.light_color = Color("#96d5df")
+	portrait_rim.light_energy = .6
+	portrait_rim.omni_range = 5.0
+	add_child(portrait_rim)
+	world.cylinder(world,Vector3(65,-.15,0),2.8,.3,"8b9a90",2.8,48)
+	world.ring(world,Vector3(65,.02,0),2.35,"cfb47d",.05)
+	ui = Interface.new()
+	add_child(ui)
+	ui.new_game.connect(start_new)
+	ui.continue_game.connect(load_game)
+	ui.preview_changed.connect(_on_preview)
+	ui.choice_selected.connect(_on_choice)
+	ui.pause_requested.connect(pause_game)
+	ui.resume_requested.connect(resume_game)
+	ui.journal_requested.connect(open_journal)
+	ui.craft_requested.connect(craft_oil)
+	ui.retry_requested.connect(retry)
+	ui.title_requested.connect(return_title)
+	ui.settings_changed.connect(_on_settings)
+	sound = Soundscape.new()
+	add_child(sound)
+	sound.add_to_group("soundscape")
+	sound.start()
+	_load_settings()
+	return_title()
+	var browser_session := BrowserSession.new()
+	browser_session.capture_released.connect(pause_game)
+	browser_session.storage_unavailable.connect(func(): ui.toast("This browser cannot keep saves after closing. Keep this tab open to finish.",true))
+	add_child(browser_session)
+	if "--autotest" in OS.get_cmdline_user_args():
+		var runner = load("res://tests/adventure_test.gd").new()
+		add_child(runner)
+		runner.call_deferred("run",self)
+	elif "--routetest" in OS.get_cmdline_user_args():
+		var runner = load("res://tests/route_test.gd").new()
+		add_child(runner)
+		runner.call_deferred("run",self)
+
+func _default_profile() -> Dictionary:
+	return Defaults.PROFILE.duplicate(true)
+
+func _surface_position(at: Vector3) -> Vector3:
+	# Version-1 saves predate the northern terraces. Raise only buried points;
+	# preserve horizontal progress and any valid height above the surface.
+	var floor_y := Topography.BASE_Y + Topography.height_at(at.x,at.z)
+	if at.y < floor_y:
+		at.y = floor_y + .04
+	return at
+
+func _setup_input() -> void:
+	Controls.install()
+
+func _input(event: InputEvent) -> void:
+	if not is_instance_valid(ui): return
+	if event is InputEventJoypadButton and event.pressed:
+		ui.set_input_device(true)
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > .3:
+		ui.set_input_device(true)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		ui.set_input_device(false)
+	elif event is InputEventMouseButton and event.pressed:
+		ui.set_input_device(false)
+	elif event is InputEventMouseMotion and event.relative.length_squared() > 4.0:
+		ui.set_input_device(false)
+
+func _unhandled_input(event: InputEvent) -> void:
+	var modal_cancel := mode != "play" and event.is_action_pressed("ui_cancel")
+	if event.is_action_pressed("pause") or modal_cancel:
+		if ui.handle_cancel(): pass
+		elif mode=="play": pause_game()
+		elif mode in ["pause","journal"]: resume_game()
+		elif mode=="dialogue":
+			_on_choice("leave")
+		get_viewport().set_input_as_handled()
+		# Controller B is also Interact during play. Closing a modal must never
+		# reuse that same press to reopen a conversation or gather a resource.
+		return
+	if mode != "play": return
+	# Middle-drag provides orbit when an embedded browser refuses pointer lock.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
+		_web_orbit_drag = event.pressed
+	var pointer_owned := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _web_orbit_drag or Input.is_physical_key_pressed(KEY_ALT)
+	if event is InputEventJoypadMotion or ((event is InputEventMouseMotion or event is InputEventMouseButton) and pointer_owned):
+		camera_rig.handle_input(event)
+	if event.is_action_pressed("journal"):
+		open_journal()
+	elif event.is_action_pressed("sight"):
+		sight = not sight
+		world.set_sight(sight)
+		ui.toast("Divine sight · traces revealed" if sight else "Divine sight faded")
+	elif event.is_action_pressed("interact"):
+		interact()
+
+func _process(delta: float) -> void:
+	if hitstop_until > 0 and Time.get_ticks_msec() >= hitstop_until:
+		Engine.time_scale = 1.0
+		hitstop_until = 0
+	impact_clock += delta
+	camera_impulse = move_toward(camera_impulse,0.0,delta*.8)
+	hud_timer += delta
+	toast_cooldown = maxf(0,toast_cooldown-delta)
+	if mode=="play":
+		elapsed += delta
+		autosave_timer += delta
+		# The playable shoreline stays on the upper surface of the island.
+		var p: Vector3 = hero.position
+		var ellipse := Vector2(p.x/27.8,(p.z+13)/41.5)
+		var boundary_moved := false
+		if ellipse.length()>1:
+			ellipse = ellipse.normalized()
+			hero.position.x = ellipse.x*27.8
+			hero.position.z = ellipse.y*41.5-13
+			boundary_moved = true
+		if not flags.get("hunt_started",false) and hero.position.z < -34.5:
+			hero.position.z = -34.5
+			boundary_moved = true
+			if toast_cooldown<=0:
+				ui.toast("The sanctuary waits. Approach the Moonwell to enter.")
+				toast_cooldown=4
+		if boundary_moved:
+			hero.position = _surface_position(hero.position)
+		if hero.position.y < Topography.BASE_Y+Topography.height_at(hero.position.x,hero.position.z)-1.0:
+			checkpoint = _surface_position(checkpoint)
+			hero.position = checkpoint
+			hero.velocity = Vector3.ZERO
+		if autosave_timer>25 and not _near_enemy():
+			save_game()
+			autosave_timer = 0
+		if settings.story_mode:
+			hero.health = minf(100,hero.health+delta*3)
+			hero.stamina = minf(100,hero.stamina+delta*6)
+		_update_camera(delta)
+		_update_interactions()
+		if hero.position.z < -30 and flags.get("truth",false) and not flags.get("banter_northgate",false):
+			_road_banter("northgate")
+	elif mode=="title":
+		var t := float(Time.get_ticks_msec())*.00005
+		var drift := 0.0 if settings.get("reduced_motion",false) else sin(t)*.75
+		camera.position = Vector3(18+drift,11.5,28.5)
+		camera.look_at(Vector3(-2,4.5,-15))
+	elif mode=="creator":
+		preview.rotation.y += delta*.15 if not settings.get("reduced_motion",false) else 0.0
+		preview.animate(delta,0)
+	elif mode=="dialogue":
+		_update_dialogue_camera(delta)
+	if keeper and keeper.has_method("animate"):
+		keeper.animate(delta,0)
+	if hud_timer>.10 and mode not in ["title","creator"]:
+		hud_timer=0
+		_refresh_hud()
+	if mode=="play" and flags.get("hunt_started",false) and not flags.get("boss_defeated",false):
+		sound.set_tension(1)
+	else:
+		sound.set_tension(.2 if mode=="play" and _near_enemy() else 0)
+
+func _update_camera(delta: float, snap: bool = false) -> void:
+	camera_rig.update(delta,snap)
+	if not settings.get("reduced_motion",false) and camera_impulse > .001:
+		camera.position += camera.basis.x*sin(impact_clock*82.0)*camera_impulse + camera.basis.y*cos(impact_clock*67.0)*camera_impulse*.55
+
+func _update_dialogue_camera(delta: float) -> void:
+	var focus: Vector3
+	var offset: Vector3
+	if current_dialogue in ["keeper","keeper_bargain","keeper_guidance","keeper_truth","companion","farewell"]:
+		# Keep the face and shoulders above the dialogue panel at eye level.
+		focus = keeper.position+Vector3(0,.95,0)
+		offset = Vector3(-1.4,.8,3.7)
+	elif current_dialogue in ["guardian","guardian_choice"]:
+		focus = Island.GUARDIAN + Vector3(0,2.0,-1)
+		offset = Vector3(6,5,11)
+	else:
+		return
+	var weight := 1.0 if settings.get("reduced_motion",false) else 1.0-exp(-delta*2.8)
+	camera.position = camera.position.lerp(focus+offset,weight)
+	camera.look_at(focus)
+	camera.fov = lerpf(camera.fov,40.0,weight)
+
+func _on_impact(kind: String, strength: float, _at: Vector3) -> void:
+	if not is_instance_valid(ui) or mode != "play": return
+	ui.impact_feedback(kind,strength)
+	if settings.get("reduced_motion",false): return
+	camera_impulse = maxf(camera_impulse,clampf(strength*.045,0,.13))
+	var now := Time.get_ticks_msec()
+	if kind == "hit" and now-last_hitstop > 180:
+		last_hitstop = now
+		hitstop_until = now+38
+		Engine.time_scale = .18
+
+func _road_banter(stage: String) -> void:
+	var key := "banter_"+stage
+	if flags.get(key,false): return
+	flags[key] = true
+	var line := Story.road_banter(stage,profile,flags)
+	if not line.is_empty(): ui.toast(line)
+
+func _set_mode(value: String) -> void:
+	Engine.time_scale = 1.0
+	hitstop_until = 0
+	mode=value
+	if mode in ["dialogue","title","creator"]:
+		for marker in world.markers.values(): marker.visible = false
+	var active := mode=="play"
+	_web_orbit_drag = false
+	hero.enabled=active
+	camera_rig.set_active(active)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if active else Input.MOUSE_MODE_VISIBLE
+	for e in enemies:
+		if is_instance_valid(e): e.enabled=active and not e.dead
+	hero.velocity=Vector3.ZERO
+
+func _on_preview(value: Dictionary) -> void:
+	profile=value.duplicate(true)
+	_set_mode("creator")
+	hero.visible=false
+	preview.visible=true
+	preview.configure(profile)
+	preview.rotation.y = PI + .4
+	camera.fov=35
+	camera.position=Vector3(65,2.0,5.8)
+	camera.look_at(Vector3(63.7,1.05,0))
+
+func start_new(value: Dictionary) -> void:
+	_reset_transients()
+	profile=value.duplicate(true)
+	profile.name=str(profile.get("name","Rowan")).strip_edges().left(28)
+	if str(profile.name).is_empty(): profile.name="Rowan"
+	flags.clear()
+	herbs=0
+	elapsed=0
+	sight=false
+	checkpoint=_surface_position(Island.ARRIVAL)
+	_clear_enemies()
+	world.reset_markers()
+	preview.visible=false
+	hero.visible=true
+	hero.configure(profile)
+	hero.restore()
+	hero.oil_active=false
+	hero.potions=3
+	hero.position=checkpoint
+	hero.visual.rotation.y = 0.0
+	camera_rig.reset_behind_character()
+	camera_rig.set_active(true)
+	_update_camera(.01,true)
+	ui.show_hud(profile)
+	_show_dialogue("arrival")
+	save_game()
+
+func return_title() -> void:
+	if mode not in ["title","creator"] and not profile.is_empty(): save_game()
+	_reset_transients()
+	_set_mode("title")
+	hero.visible=false
+	preview.visible=false
+	camera.fov=47
+	ui.show_title(FileAccess.file_exists(save_path))
+	if sound: sound.set_tension(0)
+
+func resume_game() -> void:
+	if mode in ["title","creator","ending","dead"]: return
+	if mode == "journal" and not _journal_return.is_empty():
+		var context := _journal_return.duplicate(true)
+		_present_dialogue(context.id,context.data)
+		return
+	_journal_return.clear()
+	current_dialogue = ""
+	_dialogue_data.clear()
+	ui.close_dialogue()
+	ui.show_hud(profile)
+	_set_mode("play")
+	_refresh_hud()
+
+func pause_game() -> void:
+	if mode!="play": return
+	_set_mode("pause")
+	save_game()
+	ui.show_pause()
+
+func open_journal() -> void:
+	if mode in ["title","creator","ending","dead"]: return
+	if mode == "dialogue":
+		_journal_return = {"id":current_dialogue,"data":_dialogue_data.duplicate(true)}
+	elif mode != "journal":
+		_journal_return.clear()
+	_set_mode("journal")
+	var clues: Array[String] = []
+	for item: Dictionary in Story.CLUES:
+		if flags.get(item.id,false): clues.append(item.title+"\n"+item.body)
+	ui.show_journal({"entries":Story.journal_entries(flags,profile),"clues":clues,"recipe_available":clue_count()==3,"oil":flags.get("oil",false),"herbs":herbs,"profile":profile,"return_to_dialogue":not _journal_return.is_empty()})
+
+func _show_dialogue(id: String) -> void:
+	_present_dialogue(id,Story.dialogue(id,profile,flags))
+
+func _present_dialogue(id: String, data: Dictionary) -> void:
+	current_dialogue=id
+	_dialogue_data = data.duplicate(true)
+	_journal_return.clear()
+	_set_mode("dialogue")
+	ui.show_dialogue(data.speaker,data.body,data.choices)
+	sound.cue("interact")
+
+func _read_lore(id: String) -> void:
+	flags["lore_"+id] = true
+	if id == "iris_message" and flags.get("truth",false):
+		flags.lore_iris_after_truth = true
+	world.mark_collected(id)
+	_present_dialogue(id,Story.lore(id,profile,flags))
+	sound.cue("clue")
+	save_game()
+
+func _reset_transients() -> void:
+	_adventure_generation += 1
+	transition_busy = false
+	_journal_return.clear()
+	_dialogue_data.clear()
+	current_dialogue = ""
+	camera_impulse = 0.0
+	autosave_timer = 0.0
+	sight = false
+	world.set_sight(false)
+
+func _on_choice(id: String) -> void:
+	var previous := current_dialogue
+	match id:
+		"read_letter":
+			_read_lore("camp_letter")
+		"clues_reveal":
+			_show_dialogue("clues_complete")
+		"accept_contract":
+			flags.contract=true
+			_spawn_wraiths()
+			resume_game()
+			ui.chapter_card("I · THE CONTRACT","What the tide remembers")
+			ui.toast("Hunt accepted · The Ninth Tide\nQ reveals traces. E investigates. Tab opens your journal.")
+			save_game()
+		"ask_keeper":
+			if clue_count()==3:
+				_show_dialogue("keeper_truth")
+			else:
+				_show_dialogue("keeper_guidance" if flags.get("contract",false) else "keeper_bargain")
+		"keeper_truth":
+			flags.truth=true
+			save_game()
+			_show_dialogue("companion")
+		"take_charm":
+			flags.truth=true
+			if previous=="keeper_truth":
+				save_game()
+				_show_dialogue("companion")
+			else:
+				flags.charm=true
+				resume_game()
+				ui.chapter_card("II · THE NAME BENEATH THE MONSTER","A name returned")
+				ui.toast("Ione's lantern · a gift without a promise")
+				save_game()
+		"vow_friendship","vow_flirt":
+			flags.charm=true
+			flags.companion=true
+			flags.romance=id=="vow_flirt"
+			resume_game()
+			ui.chapter_card("II · THE NAME BENEATH THE MONSTER","A promise freely given")
+			ui.toast("A small promise remembered")
+			save_game()
+		"prepare":
+			open_journal()
+		"begin_hunt":
+			if previous!="guardian" and not flags.get("hunt_started",false):
+				_show_dialogue("guardian")
+			else:
+				begin_hunt()
+		"spare","sever":
+			complete_story(id=="spare")
+		"finish":
+			show_ending()
+		_:
+			resume_game()
+			if previous in ["arrival","camp_letter"] and not flags.get("arrival_done",false) and not flags.get("contract",false):
+				flags.arrival_done = true
+				ui.chapter_card("AN UNOFFICIAL CAMP HALF-BLOOD ADVENTURE","Nacre · The borrowed shore")
+				ui.toast("WASD move · E talk · Q divine sight\nChiron's letter is beside your travel bag on the dock.")
+			if previous=="clues_complete": _road_banter("third_clue")
+	_refresh_hud()
+
+func _update_interactions() -> void:
+	nearest_id=""
+	nearest_distance=INF
+	for id in World.POINTS:
+		if str(id).begins_with("clue") and (not flags.get("contract",false) or flags.get(id,false)): continue
+		if str(id).begins_with("herb") and flags.get(id,false): continue
+		if id=="gate": continue
+		var distance: float = hero.position.distance_to(World.POINTS[id])
+		if distance<nearest_distance:
+			nearest_distance=distance
+			nearest_id=id
+	if flags.get("boss_defeated",false) and not flags.has("spared"):
+		var distance := hero.position.distance_to(Island.GUARDIAN+Vector3(0,0,1))
+		if distance<4:
+			nearest_id="guardian"
+			nearest_distance=distance
+	if nearest_distance<3.2:
+		var names := {"keeper":"Talk to Ione","clue_net":"Examine the salt-stiff net","clue_bell":"Read the drowned bell","clue_memorial":"Uncover the memorial","altar":"Rest at the Moonwell","guardian":"Decide the last promise","herb_a":"Gather moonwort","herb_b":"Gather moonwort","herb_c":"Gather moonwort","camp_letter":"Read Chiron's letter","iris_message":"Offer a drachma to Iris","prophecy":"Read the oracle's prophecy"}
+		ui.set_prompt("E  ·  "+str(names.get(nearest_id,"Investigate")))
+	else:
+		ui.set_prompt("Q  ·  Divine sight active" if sight else "")
+	world.update_markers(hero.position,flags.get("contract",false),clue_count()==3)
+
+func interact() -> void:
+	if mode!="play" or nearest_distance>3.2: return
+	if _near_enemy(4.5):
+		ui.toast("Create some distance before investigating.")
+		return
+	match nearest_id:
+		"camp_letter","iris_message","prophecy":
+			_read_lore(nearest_id)
+		"keeper":
+			if flags.has("spared"): _show_dialogue("farewell")
+			elif clue_count()==3 and not flags.get("truth",false): _show_dialogue("keeper_truth")
+			else: _show_dialogue("keeper")
+		"clue_net","clue_bell","clue_memorial":
+			discover_clue(nearest_id)
+		"herb_a","herb_b","herb_c":
+			flags[nearest_id]=true
+			herbs+=1
+			world.mark_collected(nearest_id)
+			sound.cue("clue")
+			ui.toast("Moonwort gathered · "+str(herbs)+" sprigs\nTwo sprigs make a binding oil.")
+			save_game()
+		"altar":
+			hero.restore()
+			hero.potions=3
+			checkpoint=_surface_position(MOONWELL_CHECKPOINT)
+			save_game()
+			if flags.get("boss_defeated",false):
+				if flags.has("spared"): _show_dialogue("farewell")
+				else: _show_dialogue("guardian_choice")
+			elif clue_count()<3:
+				_show_dialogue("moonwell_unready")
+			else: _show_dialogue("altar")
+		"guardian":
+			_show_dialogue("guardian_choice")
+
+func discover_clue(id: String) -> void:
+	if flags.get(id,false): return
+	flags[id]=true
+	world.mark_collected(id)
+	sound.cue("clue")
+	save_game()
+	for item: Dictionary in Story.CLUES:
+		if item.id==id:
+			var choices: Array = [{"id":"leave","text":"Remember this","detail":str(clue_count())+" / 3 traces recovered · recorded in your journal."}]
+			if clue_count()==3:
+				choices=[{"id":"clues_reveal","text":"Put the pieces together","detail":"The hunt is about to change."}]
+			_present_dialogue("clue",{"speaker":"TRACE "+str(clue_count())+" OF 3 · "+str(item.title).to_upper(),"body":item.body,"choices":choices})
+			break
+
+func clue_count() -> int:
+	var count:=0
+	for id in ["clue_net","clue_bell","clue_memorial"]:
+		if flags.get(id,false): count+=1
+	return count
+
+func craft_oil() -> void:
+	if flags.get("oil",false):
+		ui.toast("Your blade is already prepared.")
+		return
+	if clue_count()<3 or herbs<2:
+		ui.toast("Moonwort oil requires all three traces and two sprigs.")
+		return
+	herbs-=2
+	flags.oil=true
+	hero.oil_active=true
+	sound.cue("clue")
+	save_game()
+	open_journal()
+	ui.toast("Moonwort oil applied\nYour blade deals greater damage to the bound.")
+
+func begin_hunt() -> void:
+	if flags.get("boss_defeated",false):
+		_show_dialogue("guardian_choice")
+		return
+	flags.hunt_started=true
+	checkpoint=_surface_position(Island.HUNT_CHECKPOINT)
+	hero.position=checkpoint
+	hero.restore()
+	if not is_instance_valid(boss) or boss.dead:
+		boss=_spawn_enemy("guardian",Island.GUARDIAN)
+	resume_game()
+	_update_camera(.01,true)
+	ui.chapter_card("III · THE LAST PROMISE","Thessa, the Tidebound")
+	ui.toast("THESSA, THE TIDEBOUND\nRed marks warn of a strike. Dodge, then punish the opening.")
+	save_game()
+
+func _spawn_enemy(kind: String, at: Vector3) -> CharacterBody3D:
+	var e := Enemy.new()
+	add_child(e)
+	e.configure(kind,_surface_position(at))
+	e.target=hero
+	e.enabled=mode=="play"
+	e.defeated.connect(_on_enemy_defeated)
+	enemies.append(e)
+	return e
+
+func _spawn_wraiths() -> void:
+	if not enemies.is_empty(): return
+	for encounter: Dictionary in Island.ENCOUNTERS:
+		if not flags.get(encounter.id,false):
+			var e := _spawn_enemy(encounter.kind,encounter.position)
+			e.set_meta("quest_id",encounter.id)
+
+func _on_enemy_defeated(enemy: Node) -> void:
+	if enemy==boss:
+		flags.boss_defeated=true
+		hero.health=maxf(hero.health,55)
+		sound.cue("win")
+		save_game()
+		# Let the fall animation settle, then reveal the final decision.
+		transition_busy=true
+		var generation := _adventure_generation
+		await get_tree().create_timer(1.8).timeout
+		if generation != _adventure_generation: return
+		transition_busy=false
+		if mode=="play": _show_dialogue("guardian_choice")
+	else:
+		if enemy.has_meta("quest_id"): flags[str(enemy.get_meta("quest_id"))]=true
+		hero.focus=minf(100,hero.focus+22)
+		sound.cue("hit")
+		ui.toast("A drowned echo released · divine focus restored")
+		_road_banter("first_combat")
+		save_game()
+
+func _near_enemy(distance: float = 10) -> bool:
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and e.position.distance_to(hero.position)<distance: return true
+	return false
+
+func _clear_enemies() -> void:
+	for e in enemies:
+		if is_instance_valid(e):
+			e.enabled=false
+			e.queue_free()
+	enemies.clear()
+	boss=null
+
+func _on_death() -> void:
+	if mode=="dead": return
+	_set_mode("dead")
+	sound.cue("death")
+	ui.show_death()
+
+func retry() -> void:
+	hero.restore()
+	hero.potions=3
+	checkpoint=_surface_position(checkpoint)
+	hero.position=checkpoint
+	hero.visual.rotation.y = 0.0
+	camera_rig.reset_behind_character()
+	if flags.get("hunt_started",false) and not flags.get("boss_defeated",false):
+		if is_instance_valid(boss):
+			enemies.erase(boss)
+			boss.queue_free()
+		boss=_spawn_enemy("guardian",Island.GUARDIAN)
+	resume_game_from_death()
+	_update_camera(.01,true)
+	ui.toast("The tide returns you · your discoveries remain")
+
+func resume_game_from_death() -> void:
+	ui.show_hud(profile)
+	_set_mode("play")
+
+func complete_story(spared: bool) -> void:
+	if spared and not flags.get("truth",false): return
+	flags.boss_defeated=true
+	flags.spared=spared
+	hero.restore()
+	save_game()
+	sound.cue("win")
+	show_ending()
+
+func show_ending() -> void:
+	_set_mode("ending")
+	var ending: Dictionary=Story.ending(flags.get("spared",false),profile,flags)
+	ui.show_ending(ending.title,ending.body)
+
+func _on_feedback(message: String) -> void:
+	if mode=="play":
+		ui.toast(message)
+	# Actors emit action sounds themselves. A failed-action hint is not a cast.
+
+func _on_settings(value: Dictionary) -> void:
+	settings.merge(value,true)
+	ui.settings.merge(settings,true)
+	hero.damage_received_multiplier = .45 if settings.get("story_mode",false) else 1.0
+	sound.set_muted(settings.get("muted",false))
+	_apply_camera_settings()
+	var f:=FileAccess.open(settings_path,FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(settings))
+
+func _load_settings() -> void:
+	if FileAccess.file_exists(settings_path):
+		var value=JSON.parse_string(FileAccess.get_file_as_string(settings_path))
+		if value is Dictionary: settings.merge(value,true)
+	ui.settings.merge(settings,true)
+	hero.damage_received_multiplier = .45 if settings.get("story_mode",false) else 1.0
+	sound.set_muted(settings.get("muted",false))
+	_apply_camera_settings()
+
+func _apply_camera_settings() -> void:
+	var sensitivity: Variant = settings.get("look_sensitivity",1.0)
+	if not (sensitivity is float or sensitivity is int) or not is_finite(float(sensitivity)):
+		sensitivity = 1.0
+	settings.look_sensitivity = clampf(float(sensitivity),.35,2.0)
+	camera_rig.sensitivity = .0025 * float(settings.look_sensitivity)
+	camera_rig.invert_y = bool(settings.get("invert_y",false))
+	camera_rig.reduced_motion = bool(settings.get("reduced_motion",false))
+	if world.has_method("set_environment_detail"):
+		world.set_environment_detail(bool(settings.get("showcase_environment",Defaults.SETTINGS.showcase_environment)))
+
+func save_game() -> void:
+	if profile.is_empty() or mode in ["title","creator"]: return
+	var p:Vector3=hero.position
+	if hero.health<=0: p=checkpoint
+	p=_surface_position(p)
+	checkpoint=_surface_position(checkpoint)
+	var data:Dictionary={"version":1,"profile":profile,"flags":flags,"herbs":herbs,"elapsed":elapsed,"position":[p.x,p.y,p.z],"checkpoint":[checkpoint.x,checkpoint.y,checkpoint.z],"health":100.0 if hero.health<=0 else hero.health,"potions":3 if hero.health<=0 else hero.potions}
+	# Write a temporary file first; replace only when the complete JSON is flushed.
+	var f:=FileAccess.open(save_path+".tmp",FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(data))
+		f.close()
+		DirAccess.rename_absolute(save_path+".tmp",save_path)
+
+func load_game() -> void:
+	if not FileAccess.file_exists(save_path): return
+	var data := SaveData.read_text(FileAccess.get_file_as_string(save_path),_default_profile())
+	if data.is_empty():
+		ui.toast("This save could not be read. Begin a new journey.",true)
+		return
+	_reset_transients()
+	profile=data.get("profile",_default_profile())
+	flags=data.get("flags",{})
+	herbs=int(data.get("herbs",0))
+	elapsed=float(data.get("elapsed",0))
+	_clear_enemies()
+	world.reset_markers()
+	for id in flags:
+		if flags[id] and world.markers.has(id): world.mark_collected(id)
+		if str(id).begins_with("lore_") and flags[id]: world.mark_collected(str(id).trim_prefix("lore_"))
+	var p:Array=data.get("position",[0,0,18])
+	var cp:Array=data.get("checkpoint",[0,0,18])
+	checkpoint=Vector3(float(cp[0]),float(cp[1]),float(cp[2]))
+	var saved_position := Vector3(float(p[0]),float(p[1]),float(p[2]))
+	# Version-1 saves used a point now inside the Moonwell's physical rim.
+	var old_moonwell := Vector3(2,0,-27)
+	if checkpoint.is_equal_approx(old_moonwell): checkpoint = MOONWELL_CHECKPOINT
+	if saved_position.is_equal_approx(old_moonwell): saved_position = MOONWELL_CHECKPOINT
+	checkpoint = _surface_position(checkpoint)
+	saved_position = _surface_position(saved_position)
+	hero.configure(profile)
+	hero.restore()
+	hero.health=float(data.get("health",100))
+	hero.potions=int(data.get("potions",3))
+	hero.oil_active=flags.get("oil",false)
+	hero.position=saved_position
+	hero.visible=true
+	preview.visible=false
+	hero.visual.rotation.y = 0.0
+	camera_rig.reset_behind_character()
+	if flags.get("contract",false): _spawn_wraiths()
+	var restarted_hunt := false
+	if flags.get("hunt_started",false) and not flags.get("boss_defeated",false):
+		# An interrupted hunt restarts the encounter, just like Retry. Restore
+		# both combatants rather than keeping only the player's spent resources.
+		hero.restore()
+		hero.position=checkpoint
+		boss=_spawn_enemy("guardian",Island.GUARDIAN)
+		restarted_hunt = true
+	elif flags.get("boss_defeated",false) and not flags.has("spared"):
+		# Reconstruct the person awaiting a decision without replaying victory
+		# signals, rewards, effects, or the delayed dialogue callback.
+		boss=_spawn_enemy("guardian",Island.GUARDIAN)
+		boss.restore_defeated()
+	_set_mode("play")
+	_update_camera(.01,true)
+	ui.show_hud(profile)
+	if flags.has("spared"): show_ending()
+	elif restarted_hunt: ui.toast("Hunt restored at the checkpoint · health and ambrosia replenished")
+	else: ui.toast("Journey restored · the lighthouse is still lit")
+
+func objective() -> Dictionary:
+	if flags.has("spared"): return {"title":"The tenth morning","detail":"Your promise is fulfilled.","target":World.POINTS.keeper}
+	if flags.get("boss_defeated",false):
+		if not flags.get("truth",false):
+			return {"title":"One truth still missing","detail":"Thessa can wait. Bring the evidence back to Ione.","target":World.POINTS.keeper}
+		return {"title":"The last promise","detail":"Return to Thessa in the sanctuary.","target":Island.GUARDIAN+Vector3(0,0,1)}
+	if flags.get("hunt_started",false): return {"title":"Break the guardian's strength","detail":"Dodge the telegraphs. Strike during recovery.","target":Island.GUARDIAN+Vector3(0,0,1)}
+	if not flags.get("contract",false): return {"title":"A light in the harbor","detail":"Speak to Ione, the lighthouse keeper.","target":World.POINTS.keeper}
+	if clue_count()<3:
+		var available:Array[String]=[]
+		for id in ["clue_net","clue_bell","clue_memorial"]:
+			if not flags.get(id,false): available.append(id)
+		available.sort_custom(func(a:String,b:String)->bool:return hero.position.distance_to(World.POINTS[a])<hero.position.distance_to(World.POINTS[b]))
+		var names:Dictionary={"clue_net":"the nets west of the harbor","clue_bell":"the bell to the east","clue_memorial":"the northern memorial"}
+		return {"title":"What the tide remembers","detail":str(clue_count())+"/3 traces · investigate "+str(names[available[0]])+".","target":World.POINTS[available[0]]}
+	if not flags.get("truth",false): return {"title":"A name they tried to bury","detail":"Bring the evidence back to Ione.","target":World.POINTS.keeper}
+	if not flags.get("oil",false):
+		if herbs < 2:
+			var available_herbs: Array[String] = []
+			for id in ["herb_a","herb_b","herb_c"]:
+				if not flags.get(id,false): available_herbs.append(id)
+			available_herbs.sort_custom(func(a:String,b:String)->bool:return hero.position.distance_to(World.POINTS[a])<hero.position.distance_to(World.POINTS[b]))
+			if not available_herbs.is_empty():
+				return {"title":"Prepare for the binding","detail":"Optional · gather moonwort, "+str(herbs)+"/2. Or rest at the Moonwell to enter.","target":World.POINTS[available_herbs[0]]}
+		else:
+			return {"title":"Your blade can be prepared","detail":"Optional · Tab: craft moonwort oil. Moonwell: rest and enter.","target":World.POINTS.altar}
+	return {"title":"The promise court","detail":"Oil applied · rest at the Moonwell, then enter the sanctuary.","target":World.POINTS.altar}
+
+func _refresh_hud() -> void:
+	var obj:=objective()
+	var target:Vector3=obj.target
+	var location:="NACRE HARBOR"
+	if hero.position.z < -33: location="THE PROMISE COURT"
+	elif hero.position.z < -17: location="THE WITNESS GROVE"
+	elif hero.position.z < 2: location="THE SALT MARSH"
+	var points:Array=[]
+	for id in ["keeper","clue_net","clue_bell","clue_memorial","altar"]:
+		points.append({"position":World.POINTS[id],"kind":"clue" if str(id).begins_with("clue") else id,"done":flags.get(id,false)})
+	ui.update_hud({"health":hero.health,"stamina":hero.stamina,"focus":hero.focus,"potions":hero.potions,"objective":obj.title,"objective_detail":obj.detail+"  ·  "+str(int(hero.position.distance_to(target)))+" m","location":location,"clues":clue_count(),"herbs":herbs,"oil":flags.get("oil",false),"boss_name":boss.display_name if is_instance_valid(boss) and not boss.dead else "","boss_health":boss.health if is_instance_valid(boss) else 0,"boss_max":boss.max_health if is_instance_valid(boss) else 1,"time":elapsed,"player_position":hero.position,"target_position":target,"map_points":points})
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(ui) and mode == "play":
+		pause_game()
