@@ -140,7 +140,8 @@ def test(executable, full=False):
     for folder in ['', 'animation', 'v1.3/controls', 'v1.3/ui', 'v1.3/story', 'v1.3/world', 'v1.3/combat', 'web']:
         (BUILD / 'test-results' / folder).mkdir(parents=True, exist_ok=True)
     run_engine(executable, 'import', ['--editor', '--quit'], editor=True)
-    run_engine(executable, 'web-contract', ['--script', 'res://tests/web_contract.gd'])
+    # Use simulated frame time so scene startup/load cannot skip the fade midpoint.
+    run_engine(executable, 'web-contract', ['--fixed-fps', '60', '--script', 'res://tests/web_contract.gd'])
     run_engine(executable, 'topography-restore', ['--script', 'res://tests/topography_restore.gd'])
     run_engine(executable, 'controls', ['--script', 'res://tests/controls_test.gd'])
     run_engine(executable, 'integration', ['--', '--autotest'])
