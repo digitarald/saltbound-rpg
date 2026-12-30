@@ -21,6 +21,7 @@ const DODGE_DISTANCE: float = 3.2
 const DODGE_INVULNERABILITY: float = 0.34
 const DODGE_SPEED: float = 2.0 * DODGE_DISTANCE / DODGE_DURATION
 const ATTACK_CHAIN_WINDOW: float = Timing.ATTACK_CHAIN_WINDOW
+const SWING_SOUND_LEAD := 0.10
 const ACCELERATION: float = 34.0
 const BRAKING: float = 46.0
 const ACTION_BUFFERS: Dictionary = {"attack":0.18, "dodge":0.16, "power":0.16, "heal":0.16}
@@ -118,7 +119,13 @@ func _physics_process(delta: float) -> void:
 	combo_timeout = maxf(0.0, combo_timeout - delta)
 	attack_timer = maxf(0.0, attack_timer - delta)
 	if attack_pending:
+		# Cue the moving blade just before contact, on the same cancellable
+		# clock as the swing. A queued button press isn't a swing yet.
+		var before := attack_impact
 		attack_impact -= delta
+		if before > SWING_SOUND_LEAD and attack_impact <= SWING_SOUND_LEAD:
+			var blade := global_position + Vector3.UP * 1.1 - visual.global_basis.z * .7
+			_cue("attack_%d" % attack_combo, blade)
 		if attack_impact <= 0.0:
 			attack_pending = false
 			_resolve_attack()
@@ -198,7 +205,9 @@ func _process(delta: float) -> void:
 
 func _on_footstep(side: float) -> void:
 	if enabled and is_on_floor() and dodge_timer<=0.0 and _visual_speed>0.7:
-		Effects.footstep(get_parent(),global_position+visual.global_basis.x*side*0.14,move_direction)
+		var foot := global_position + visual.global_basis.x * side * .14
+		Effects.footstep(get_parent(),foot,move_direction)
+		_cue("step", foot, _visual_speed)
 
 func perform_attack() -> void:
 	if not enabled or health <= 0.0 or attack_timer > ATTACK_CHAIN_WINDOW or dodge_timer > 0.0 or recovery_timer > 0.0:
@@ -225,7 +234,6 @@ func perform_attack() -> void:
 func _resolve_attack() -> void:
 	if not enabled or health <= 0.0:
 		return
-	_cue("attack")
 	var amount: float = (29.0 if attack_combo == 3 else 18.0) * damage_multiplier
 	if oil_active:
 		amount *= 1.65
@@ -266,7 +274,7 @@ func perform_dodge() -> void:
 	_trail_clock = 0.0
 	_visual_action("dodge")
 	impact.emit("dodge", 0.22, global_position)
-	_cue("dodge")
+	_cue("dodge", global_position)
 	stats_changed.emit()
 
 func cast_power() -> void:
@@ -283,6 +291,7 @@ func cast_power() -> void:
 	var radius: float = 6.0 if affinity == 0 else 5.0
 	_visual_action("power")
 	Effects.gift(get_parent(), global_position, affinity, radius)
+	_cue("power_%d" % affinity, global_position)
 	impact.emit("power", 0.85, global_position)
 	_pulse_light.light_color = color
 	_pulse_light.light_energy = 3.0
@@ -305,7 +314,6 @@ func cast_power() -> void:
 			if affinity == 0 and str(enemy.get("kind")) != "guardian":
 				var push: Vector3 = (enemy.global_position - global_position).normalized()
 				enemy.set("velocity", push * 12.0)
-	_cue("power")
 	stats_changed.emit()
 
 func take_damage(amount: float, from_position: Vector3) -> void:
@@ -329,15 +337,17 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	Effects.burst(get_parent(), global_position + Vector3.UP, Color("#ff9f8f"), 12)
 	Effects.damage_number(get_parent(), global_position + Vector3.UP * 2.5, int(amount * damage_received_multiplier), Color("#ffab96"))
 	_visual_action("hit")
-	impact.emit("hurt", clampf(amount * damage_received_multiplier / 30.0, 0.25, 1.0), global_position)
-	_cue("hit")
+	var strength := clampf(amount * damage_received_multiplier / 30.0, 0.25, 1.0)
+	impact.emit("hurt", strength, global_position)
+	if health > 0.0 and amount * damage_received_multiplier > 0.0:
+		_cue("hurt", global_position + Vector3.UP, strength)
 	stats_changed.emit()
 	if health <= 0.0 and not _dead_emitted:
 		_dead_emitted = true
 		enabled = false
 		visual.visible = true
 		_visual_action("death")
-		_cue("death")
+		_cue("death", global_position)
 		died.emit()
 
 func heal() -> void:
@@ -357,7 +367,7 @@ func heal() -> void:
 	_visual_action("heal")
 	impact.emit("heal", 0.25, global_position)
 	feedback.emit("Ambrosia restores 55 health.")
-	_cue("clue")
+	_cue("heal", global_position + Vector3.UP)
 	stats_changed.emit()
 
 func restore() -> void:
@@ -401,12 +411,13 @@ func _gift_color() -> Color:
 		2: return Color("#c6acff")
 		_: return Color("#7ff6e6")
 
-func _cue(kind: String) -> void:
-	# Main may place its soundscape in the optional group without hardcoded paths.
-	for audio: Node in get_tree().get_nodes_in_group("soundscape"):
-		if audio.has_method("cue"):
-			audio.call("cue", kind)
-			break
+func _cue(kind: String, at: Vector3, strength: float = 1.0) -> void:
+	var sound := get_tree().get_first_node_in_group("soundscape")
+	if sound == null: return
+	if sound.has_method("emit_at"):
+		sound.call("emit_at", kind, at, strength)
+	elif sound.has_method("cue"):
+		sound.call("cue", kind)
 
 func movement_basis() -> Basis:
 	if is_instance_valid(camera_rig) and camera_rig.has_method("movement_basis"):

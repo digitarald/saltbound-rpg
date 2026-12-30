@@ -6,6 +6,8 @@ This is an unofficial Percy Jackson fan adventure. Chiron's letter, an Iris Mess
 
 Six AI-generated OpenAI voices perform 41 conversation, clue and ending variants. The recordings ship with the game. Toggle subtitles with **T** or **Y** on a controller, or choose **CC** during a scene. See [voice direction and workflow](docs/VOICE_ACTING.md).
 
+Listen for three notes when the lighthouse flashes. The [original score and sound design](docs/SOUND.md) use OpenAI Sound recordings, with spatial effects and music that follows the hunt. Settings lets you balance voices, music, ambience and effects independently.
+
 **[Play in your browser](https://digitarald.github.io/saltbound-rpg/)** · [Deployment status](https://github.com/digitarald/saltbound-rpg/actions/workflows/pages.yml)
 
 ## Start hacking
@@ -36,6 +38,7 @@ Import `project.godot` in Godot for the quickest edit/run loop. The editor uses 
 | Dialogue, gifts, clues, lore or endings | `content/story.gd` |
 | Dialogue staging and facial animation | `scripts/dialogue_camera.gd`, `scripts/dialogue_performance.gd` |
 | Casting, recording and playback | `tools/voice/record.py`, `scripts/dialogue_voice.gd` |
+| Music, ambience and effects | `content/sound_bank.gd`, `scripts/soundscape.gd`, `scripts/nacre/acoustics.gd` |
 | Encounters, checkpoints or interaction locations | `content/island.gd` |
 | Initial character or settings | `content/defaults.gd` |
 | Keyboard, mouse or controller bindings | `content/controls.gd` |

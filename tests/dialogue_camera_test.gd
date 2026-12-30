@@ -35,6 +35,8 @@ func test_homecoming() -> void:
 	game._update_dialogue_camera(.01)
 	check(game.camera.global_position.distance_to(game.hero.position) < 5.0, "replay cuts back to the landing")
 	voice.segment = paragraphs[-1]
+	var calls: Array[float] = []
+	game._dialogue_camera.homecoming.connect(func(): calls.append(voice.segment_time))
 	var count := 0
 	var active := false
 	for i in range(360):
@@ -53,6 +55,7 @@ func test_homecoming() -> void:
 				voice.speaking = true
 		active = lit
 	check(count == 3 and is_equal_approx(normal,beacon.light_energy), "three distinct pulses track the last narrated paragraph")
+	check(calls.size() == 1 and calls[0] >= 1.68 and calls[0] < 1.94, "one musical phrase starts during the first flash and survives the journal")
 	check(is_equal_approx(lamp.emission_energy_multiplier,village_light) and lamp != game.world._lens, "the signal uses only the lighthouse lens")
 	game.settings.reduced_motion = true
 	voice.segment_time = 1.9

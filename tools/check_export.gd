@@ -20,6 +20,12 @@ func run() -> void:
 	valid = valid and not str(game.save_path).begins_with("user://") and not str(game.settings_path).begins_with("user://")
 	valid = valid and ResourceLoader.exists("res://content/story.gd")
 	valid = valid and not FileAccess.file_exists("res://.env.local")
+	valid = valid and AudioServer.get_bus_index("Sanctuary") >= 0
+	valid = valid and game.sound._clips.size() == 59 and game.sound._score.size() == 4 and game.sound._beds.size() == 4
+	for loop: AudioStreamPlayer in game.sound._score.values() + game.sound._beds.values():
+		valid = valid and loop.stream is AudioStreamOggVorbis and loop.stream.loop and loop.stream.get_length() > 30.0
+	for clip: AudioStream in game.sound._clips.values():
+		valid = valid and clip is AudioStreamWAV and clip.get_length() > 0.05
 	var expect_voice := "--expect-voice" in OS.get_cmdline_user_args()
 	valid = valid and game.dialogue_voice.has_recordings() == expect_voice
 	if expect_voice:

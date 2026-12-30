@@ -245,6 +245,7 @@ func _begin_attack(direction: Vector3) -> void:
 	_tell_mat.emission = tell_color
 	_refresh_telegraph_shape()
 	_begin_swing()
+	_cue("strain" if _slam else "windup", _light.global_position, _state_time)
 
 func _windup_duration() -> float:
 	if kind == "guardian":
@@ -257,10 +258,14 @@ func _resolve_attack() -> void:
 	_ring_fill.visible = false
 	var color: Color = Color("#ffb28a") if kind == "guardian" else Color("#80c9c7")
 	if _slam:
+		_cue("slam", global_position)
 		Effects.gift(get_parent(), global_position, 0, _attack_radius)
 		Effects.ring(get_parent(), global_position, color, _attack_radius)
 		Effects.burst(get_parent(), global_position + Vector3.UP * 0.3, color, 18)
 	else:
+		# This is the swing through the air. Only the hero can confirm hurt
+		# after the reach, obstruction and invulnerability checks.
+		_cue("strike", _light.global_position + _facing * _body_scale)
 		Effects.slash(get_parent(), global_position, visual.rotation.y, color)
 	if is_instance_valid(target) and bool(target.get("enabled")):
 		if Melee.can_hit(self,target,_attack_radius,_facing,-1.1 if _slam else -0.15,1.0):
@@ -371,6 +376,8 @@ func receive_hit(amount: float, source: Vector3, stagger: float = 0.2) -> void:
 	if health <= 0:
 		_die()
 		return
+	if amount > 0.0:
+		_cue("hit", global_position + Vector3.UP * 1.4, clampf(amount / 28.0, .25, 1.0))
 	# Guardian resists ordinary sword stagger; divine gifts interrupt it.
 	if kind != "guardian" or stagger >= 1.0:
 		_strike_remaining = 0.0
@@ -395,6 +402,7 @@ func _die() -> void:
 	if is_instance_valid(_health_bar):
 		_health_bar.get_parent().visible = false
 	Effects.burst(get_parent(), global_position + Vector3.UP * 1.7, Color("#a0f1dd"), 32)
+	_cue("death", global_position + Vector3.UP * 1.7)
 	if kind == "guardian":
 		var settle: Tween = create_tween().set_parallel(true)
 		settle.tween_property(visual, "position:y", -0.75, 1.3).set_trans(Tween.TRANS_SINE)
@@ -408,6 +416,15 @@ func _die() -> void:
 		dissolve.tween_property(_light, "light_energy", 0.0, 0.6)
 		dissolve.chain().tween_callback(queue_free)
 	defeated.emit(self)
+
+func _cue(event: String, at: Vector3, strength: float = 1.0) -> void:
+	var sound := get_tree().get_first_node_in_group("soundscape")
+	if sound == null: return
+	var key := kind + "_" + event
+	if sound.has_method("emit_at"):
+		sound.call("emit_at", key, at, strength)
+	elif sound.has_method("cue"):
+		sound.call("cue", key)
 
 func _idle_animation(delta: float) -> void:
 	_visual_settings_clock -= delta

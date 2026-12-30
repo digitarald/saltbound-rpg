@@ -1,0 +1,411 @@
+{
+  "beacon": {
+    "seconds": 92,
+    "caption": {
+      "description": "Original instrumental orchestral adventure game score in D dorian, 76 bpm, spacious 6/8. Sea cliffs and a lighthouse at the edge of an ancient Greek village at blue hour. A signature call of three evenly spaced plucked lyre notes D A E, answered by one low cello. Small human ensemble, intimate stereo recording with warm air, delicate wooden flute, hand drums and muted strings. Wonder with a trace of homesickness. Evolve in waves without ever crowding dialogue. No vocals, no speech, no sound effects. Begin and end on the same soft sustained D and A open harmony for a seamless loop.",
+      "instruments": [
+        "lyre",
+        "violoncello",
+        "wooden flute",
+        "frame drum",
+        "viola"
+      ]
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 14,
+        "description": "Open sea air. Soft low bowed harmonics give space to the distinct three-note lyre call and reply."
+      },
+      {
+        "start": 14,
+        "end": 43,
+        "description": "The wooden flute draws out a new winding melody, plucked lute in lilting six, muted violas answering."
+      },
+      {
+        "start": 43,
+        "end": 72,
+        "description": "A gradual lift, soft frame drum and swelling strings carry the call in a wide sweeping arc with a quiet low horn."
+      },
+      {
+        "start": 72,
+        "end": 92,
+        "description": "Subside into sparse lyre notes over the original sustained string fifth. The last four seconds and the opening are continuous, no final accent."
+      }
+    ]
+  },
+  "undertow": {
+    "seconds": 58,
+    "caption": {
+      "description": "Original instrumental stealth and skirmish underscore set in flooded ruins. 112 bpm in D minor in four. Tight stereo studio production, quietly menacing. Heartbeat-like leather frame drums with a low string ostinato and muted short horn calls in the distance, rubbed bronze cymbal, spare lyre. Opens with taut percussion already in motion. A three-note D A E figure is tossed between basses and high muted strings as danger builds. Brief rising rhythms, a restless middle, then back to the same heartbeat and soft low D drone for a continuous seamless loop. Restrained mids with ample space for impacts. No vocals, voices or effects."
+    }
+  },
+  "oath": {
+    "seconds": 66,
+    "caption": {
+      "description": "Original instrumental orchestral boss battle cue. Ancient heroism and tragedy with an irresistible 144 bpm double pulse in D minor. A low two-beat drum pattern is in full flight at the opening. A compact chamber orchestra of urgent, close sawing strings, deep drum strokes, struck hanging bronze and aching French horn. A signature three-note call D A E in low brass inverts against strings. Weight and sorrow alongside speed. Wide, natural room. No speech, vocals or sound effects. No silence or ending cadence. End on the same pulse as the beginning to loop seamlessly."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 19,
+        "description": "Immediate taut rising strings over stomping frame drums in two. D pedal note."
+      },
+      {
+        "start": 19,
+        "end": 43,
+        "description": "Drums become more syncopated, cellos climb in counterpoint, broad tragic horn figure above."
+      },
+      {
+        "start": 43,
+        "end": 66,
+        "description": "Brief exposed pounding drums. Strings surge back to the opening ostinato with open harmony. Keep going across the loop point."
+      }
+    ]
+  },
+  "after": {
+    "seconds": 72,
+    "caption": {
+      "description": "An original, intimate instrumental epilogue for a mythic seaside story. Close, warm live lyre and solo cello. 76 bpm, D dorian, 6/8. No percussion or vocals. Thinning mist after a storm. The plucked lyre sounds an exposed three-note D A E call, three evenly spaced sparks of light. Very slow moving open fifths, wistful and unresolved for the first half. The cello answers, breathing into a gradual expansion of soft orchestral strings and one warm flute with a luminous release into D major. Introspective dawn, never bombastic. In the last six seconds return to almost silent open fifth harmonics for a seamless loop."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 33,
+        "description": "A quiet elegy. Just lyre, low bowed notes and space."
+      },
+      {
+        "start": 33,
+        "end": 61,
+        "description": "The same three-note call answered by the entire string section, swelling gently with real feeling and a high flute."
+      },
+      {
+        "start": 61,
+        "end": 72,
+        "description": "Settle on the quiet open fifth, last note trailing off in the air."
+      }
+    ]
+  },
+  "surf": {
+    "seconds": 40,
+    "caption": {
+      "description": "High fidelity location sound. Broad stereo ocean waves seen from a low rock on the Aegean shore. Slow and irregular, successive waves fold into an intimate hiss of white foam on small pebbles, with a deeper thunder far off across the bay. A gentle sucking sound as water withdraws. Warm near and distant layers with airy space at the center. Consistent full level from the first to final sample for seamless looping. Water alone, no people, birds, music, voices or engine noise."
+    }
+  },
+  "harbor": {
+    "seconds": 38,
+    "caption": {
+      "description": "Stereo coastal ambience field recording in the middle of a sunlit timber jetty in a small ancient Greek fishing port. Gentle water sloshing against wooden hulls left and right. Timber moaning under tension, ropes ticking softly on masts and hollow rattling rigging. Distant soft gulls. Detailed, lifelike recording in a smiling summer breeze, with natural pauses between events but continuously airy and alive. Loop starts and ends with gentle harbor water. No spoken words, engines, modern noises, or music."
+    }
+  },
+  "grove": {
+    "seconds": 36,
+    "caption": {
+      "description": "An outdoor stereo location recording on a Mediterranean hillside at dusk. Shifting breeze through olive branches overhead, dry crisp whispering leaves, gentle intermittent small finches and soft insect chirrs in the distance. Delicate treetop rustles travel across the stereo field. No loud shrill birds. Consistent natural sound from start to finish for seamless looping. No music, human or mechanical sounds."
+    }
+  },
+  "temple": {
+    "seconds": 36,
+    "caption": {
+      "description": "Wide stereo field recording in a huge flooded stone sanctuary beneath a cliff. Quiet air breathes through narrow gaps in stone creating a very low distant resonant hollow ebbing sound, intermittent droplets falling into a still pool with long natural stone echoes, a faint strain of suspended metal links. Dark mystery with real physical texture. Consistent atmosphere at both ends for seamless loop. No voices, music, jumpscares or rhythmic elements."
+    }
+  },
+  "steps": {
+    "seconds": 20,
+    "caption": {
+      "description": "Studio sound effects library. Isolated steps of an adult in leather walking boots. Exactly four distinct individual alternating heel toe steps per surface, spaced almost a second apart. No background noise. A sequence of separate isolated foley recordings one after another, each at the given time, with clear silence between each event. Fast distinct attacks, full natural decays, close perspective, centered. Absolutely no music, sustained sound bed, speech or narration."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4,
+        "description": "Four firm individual footsteps on uneven stone paving with fine gravel grit under leather boots."
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "description": "Four separated footfalls crunching through dry grass and leaves."
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "description": "Four footsteps on resonant hollow wooden dock planks, slight creak."
+      },
+      {
+        "start": 12,
+        "end": 16,
+        "description": "Four footsteps crunching into soft wet pebbly beach sand."
+      },
+      {
+        "start": 16,
+        "end": 20,
+        "description": "Four short distinct boot splashes through ankle deep shallow water."
+      }
+    ]
+  },
+  "blade": {
+    "seconds": 18,
+    "caption": {
+      "description": "Studio sound effects library. Cinematic grounded physical sword combat sounds. No voices. Give each independent action a defined transient, weight and texture. A sequence of separate isolated foley recordings one after another, each at the given time, with clear silence between each event. Fast distinct attacks, full natural decays, close perspective, centered. Absolutely no music, sustained sound bed, speech or narration."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 2,
+        "description": "One quick light bronze shortsword swipe through air, sharp bright fizz."
+      },
+      {
+        "start": 2,
+        "end": 4,
+        "description": "Single low swinging sword whoosh, fabric snap and a bright singing metal edge."
+      },
+      {
+        "start": 4,
+        "end": 6,
+        "description": "Single heavy overhead sword cleave, wind sucking, cloth whip and resonant metal zing."
+      },
+      {
+        "start": 6,
+        "end": 8,
+        "description": "One nimble rolling tumble of a person in a cloth cloak with light armor, cloth rush and grit skid."
+      },
+      {
+        "start": 8,
+        "end": 10,
+        "description": "One glancing metal blade impact against bronze, sharp ping with small bright sparks."
+      },
+      {
+        "start": 10,
+        "end": 12,
+        "description": "One deep sword cut against a leather shield. Tight thwack, short crackle and crunch."
+      },
+      {
+        "start": 12,
+        "end": 14,
+        "description": "One heavy ringing blade hit on metal armor, large low thunk and resonant clang."
+      },
+      {
+        "start": 14,
+        "end": 16,
+        "description": "One crunching body impact against leather and chainmail, low hard thud, close and dry."
+      },
+      {
+        "start": 16,
+        "end": 18,
+        "description": "One sudden heavy body collapse onto gravel, scattering metal, long tail fading into silence."
+      }
+    ]
+  },
+  "beasts": {
+    "seconds": 21,
+    "caption": {
+      "description": "Studio sound effects library. Creature effects for a mythological action adventure. Nonverbal animal-like sounds and impact noises, dramatic but tactile. A sequence of separate isolated foley recordings one after another, each at the given time, with clear silence between each event. Fast distinct attacks, full natural decays, close perspective, centered. Absolutely no music, sustained sound bed, speech or narration."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3,
+        "description": "A spectral sea wraith inhales with a strange high, wet, raspy rasp building towards a lunge."
+      },
+      {
+        "start": 3,
+        "end": 6,
+        "description": "A spectral creature lashes out, an explosive short spray of salty fizzing water and a snarl."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "description": "A wraith collapses in a sucking spray of sea foam and distant fading shriek."
+      },
+      {
+        "start": 9,
+        "end": 12,
+        "description": "A huge stone sea guardian winds up for an attack, deep grinding rock over an animal bellow."
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "description": "One massive stone arm throwing a punch with a deep hard rushing whoosh and a low roar."
+      },
+      {
+        "start": 15,
+        "end": 18,
+        "description": "A massive stone fist slams the floor with thunderous sub impact and gravel scattering."
+      },
+      {
+        "start": 18,
+        "end": 21,
+        "description": "A monster of stone shatters, bronze chains fall, boulders splash into water. Powerful impact then long decay."
+      }
+    ]
+  },
+  "gifts": {
+    "seconds": 16,
+    "caption": {
+      "description": "Studio sound effects library. Distinct magical power one-shots in a cinematic Greek fantasy world. Each bursts immediately then dissipates. Highly detailed transients with tactile depth. A sequence of separate isolated foley recordings one after another, each at the given time, with clear silence between each event. Fast distinct attacks, full natural decays, close perspective, centered. Absolutely no music, sustained sound bed, speech or narration."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4,
+        "description": "Poseidon's tide. One sharp liquid crack, explosive rolling wave, deep surging water crashing outward into fine spray."
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "description": "Apollo's sunlight. Immediate hot ignition flashes into a radiant bronze shimmer, crystalline high overtones bloom and decay."
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "description": "Hecate's veil. A sudden deep inverted breath and a dark spatial pulse, smoky flutter of wings and brittle glass sparks dissolving to silence."
+      },
+      {
+        "start": 12,
+        "end": 16,
+        "description": "Drinking ambrosia. A cork pops, liquid swirls, one bright upward glint of crystal and an airy tail."
+      }
+    ]
+  },
+  "places": {
+    "seconds": 25,
+    "caption": {
+      "description": "Studio sound effects library. Natural location sounds heard one at a time, for spatial sound design. A sequence of separate isolated foley recordings one after another, each at the given time, with clear silence between each event. Fast distinct attacks, full natural decays, close perspective, centered. Absolutely no music, sustained sound bed, speech or narration."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 5,
+        "description": "One strike of an old bronze bell overhead, rich heavy resonant metal with long shimmering overtones dying away."
+      },
+      {
+        "start": 5,
+        "end": 10,
+        "description": "A small fresh water fountain spurts, burbles and trickles into a stone basin."
+      },
+      {
+        "start": 10,
+        "end": 15,
+        "description": "A thick rope pulls tight with a strained creak on a wooden mast, then a halyard hits the mast twice."
+      },
+      {
+        "start": 15,
+        "end": 20,
+        "description": "A lone Mediterranean seagull calls twice while flying past high overhead."
+      },
+      {
+        "start": 20,
+        "end": 25,
+        "description": "A heavy bronze chain pulls taut and clanks then hangs, creaking ominously in a deep stone vault."
+      }
+    ]
+  },
+  "omens": {
+    "seconds": 12,
+    "caption": {
+      "description": "Studio sound effects library. Tiny crafted tactile and enchanted object effects, recorded in a quiet room. Clean, distinct, crisp and intimate. A sequence of separate isolated foley recordings one after another, each at the given time, with clear silence between each event. Fast distinct attacks, full natural decays, close perspective, centered. Absolutely no music, sustained sound bed, speech or narration."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 2,
+        "description": "One tight soft leather flap turned over with a whispered tactile swish."
+      },
+      {
+        "start": 2,
+        "end": 4,
+        "description": "One small glass bead clicking on the lip of a ceramic cup."
+      },
+      {
+        "start": 4,
+        "end": 6,
+        "description": "One distinctly clear bright metallic struck lyre string, a beautiful D5, let it ring."
+      },
+      {
+        "start": 6,
+        "end": 8,
+        "description": "A single resonant brass handbell ping, clear warm and sweet."
+      },
+      {
+        "start": 8,
+        "end": 10,
+        "description": "A quill scratched quickly across parchment, paper gently brushed."
+      },
+      {
+        "start": 10,
+        "end": 12,
+        "description": "A magical whisper of cold wind, a few tiny glassy crystalline sparkles fading away."
+      }
+    ]
+  },
+  "motion": {
+    "seconds": 20,
+    "caption": {
+      "description": "Studio sound effects library. Dry, isolated, realistic movement and impact sounds. Lively organic fabric, weight and fast air. No swords, no metallic clash, no voices or grunts. A sequence of separate isolated foley recordings one after another, each at the given time, with clear silence between each event. Fast distinct attacks, full natural decays, close perspective, centered. Absolutely no music, sustained sound bed, speech or narration."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 2,
+        "description": "One sudden flutter of linen cloak and small belt buckle tick as a person turns."
+      },
+      {
+        "start": 2,
+        "end": 4,
+        "description": "Quick leather armor creak, slight metal buckle tick and cloth flap."
+      },
+      {
+        "start": 4,
+        "end": 6,
+        "description": "A fast whoosh of a taut length of bamboo swinging through air close to the microphone."
+      },
+      {
+        "start": 6,
+        "end": 8,
+        "description": "A weighty low whistle of displaced air, one big staff swing, no collision."
+      },
+      {
+        "start": 8,
+        "end": 10,
+        "description": "An acrobat rolls in rough cloth on dry earth, gritty swish and slight thump."
+      },
+      {
+        "start": 10,
+        "end": 12,
+        "description": "Fist hitting a taut hide drum covered by a blanket. Tight bassy thump."
+      },
+      {
+        "start": 12,
+        "end": 14,
+        "description": "Deep body blow into a heavy bag with a leather slap."
+      },
+      {
+        "start": 14,
+        "end": 16,
+        "description": "A block of dry shale breaks in half with one sharp crunchy impact scattering stone chips."
+      },
+      {
+        "start": 16,
+        "end": 18,
+        "description": "A boot splashes once in a shallow puddle."
+      },
+      {
+        "start": 18,
+        "end": 20,
+        "description": "One short sharp splash and trickle as a boot stomps in sea water."
+      }
+    ]
+  },
+  "swings": {
+    "seconds": 6,
+    "caption": {
+      "description": "Foley recording of three very distinct fast air swishes in silence. At half a second a thin wooden dowel whistles rapidly past the microphone to the right. At two and a half seconds a heavier pole swings left through air with a deeper airy whoosh. At four and a half seconds the deep powerful whump of a very large object swinging past the microphone. Each is under half a second. Only the Doppler effect of air displacement. Pure rushing air, without impacts or contact, echoes, speech or music."
+    }
+  },
+  "shallows": {
+    "seconds": 7,
+    "caption": {
+      "description": "A person wading through a few inches of water in boots, heard very close to their feet in silence. Crisp isolated splashy steps, spaced a second apart. Water slaps and beads falling back. Focus on splashes, no background surf, no music, voices or other sounds."
+    }
+  }
+}

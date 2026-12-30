@@ -56,6 +56,6 @@ The director owns all state changes and persistence. Custom pronouns are never p
 
 ## Sound
 
-The existing soundscape remains unchanged by this narrative revision. It synthesizes an original pentatonic score, surf, tension pulse, and cached effects. It contains no commercial soundtrack, recorded dialogue, or copied sound assets.
+The lighthouse flashes three times to a phrase from *Beacon*. The bell with the missing clapper only rings in the echo of the investigation. When the binding breaks, the score gives way to open water so the player hears what Thessa hears. The final choice brings back either the three notes or the sound of chains. See [sound direction](SOUND.md) and [voice performances](VOICE_ACTING.md).
 
 See LORE.md for research references and the boundary between established setting elements and this game's inventions.

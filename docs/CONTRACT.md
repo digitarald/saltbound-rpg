@@ -25,7 +25,7 @@ Godot 4.7.2 Standard, GDScript, desktop browsers. One Compatibility renderer in 
 | `scripts/nacre/` | Terrain, sky, sea, planting, rocks, asset kit and regalia |
 | `tools/forge/` | Offline generation of everything in `assets/nacre/` |
 | `scripts/interface.gd` | Creator, HUD, dialogue, journal and menus |
-| `scripts/soundscape.gd` | Generated score/surf/cues, using Stream playback |
+| `scripts/soundscape.gd` | Adaptive score, regional ambience, spatial cues, pause and dialogue mix using Stream playback |
 | `web/shell.html` | Launch/progress/failure UI, canvas and fullscreen |
 
 ## Gameplay invariants

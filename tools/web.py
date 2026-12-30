@@ -149,7 +149,7 @@ def test(executable, full=False):
     run_engine(executable, 'web-contract', ['--fixed-fps', '60', '--script', 'res://tests/web_contract.gd'])
     run_engine(executable, 'topography-restore', ['--script', 'res://tests/topography_restore.gd'])
     run_engine(executable, 'voice', ['--script', 'res://tests/voice_test.gd'])
-    for suite in ('dialogue_camera_test', 'dialogue_performance_test'):
+    for suite in ('dialogue_camera_test', 'dialogue_performance_test', 'acoustics_test', 'sound_test'):
         run_engine(executable, suite, ['--script', 'res://tests/' + suite + '.gd'])
     subprocess.run([sys.executable, str(ROOT / 'tests/test_voice_pipeline.py')], check=True)
     run_engine(executable, 'controls', ['--script', 'res://tests/controls_test.gd'])

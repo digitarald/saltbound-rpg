@@ -6,6 +6,9 @@ const Story = preload("res://content/story.gd")
 class Router extends Node:
 	var ui
 	var journal_data:Dictionary = {}
+	var samples: Array[String] = []
+	func cue(value: String) -> void:
+		samples.append(value)
 	func _unhandled_input(event:InputEvent)->void:
 		if event.is_action_pressed("ui_cancel"):
 			if ui.handle_cancel():get_viewport().set_input_as_handled()
@@ -54,6 +57,38 @@ func controls(node:Node)->Array:
 	if node is Control and node.is_visible_in_tree():result.append(node)
 	for child in node.get_children():result.append_array(controls(child))
 	return result
+
+func check_audio_settings() -> void:
+	router.add_to_group("soundscape")
+	ui.has_recordings = true
+	ui.show_title(false)
+	await frames()
+	check("opening a page keeps automatic focus silent", router.samples.is_empty(), router.samples)
+	await joy(JOY_BUTTON_DPAD_DOWN)
+	await joy(JOY_BUTTON_A)
+	check("intentional navigation and activation each sound once", ui.current_screen == "settings" and router.samples == ["ui_focus","ui_confirm"], router.samples)
+	if ui.current_screen != "settings":
+		return
+	router.samples.clear()
+	var saved: Array[Dictionary] = []
+	ui.settings_changed.connect(func(value: Dictionary): saved.append(value))
+	var levels := {"voice_volume":.65, "music_volume":.25, "ambience_volume":.4, "effects_volume":.5}
+	for channel: String in levels:
+		var slider := ui.overlay.find_child(channel, true, false) as HSlider
+		var expected := .85 if channel == "voice_volume" else .8
+		check(channel + " starts at its default and ignores wheel scrolling", slider != null and is_equal_approx(slider.value, expected) and not slider.scrollable)
+		if slider != null:
+			slider.grab_focus()
+			slider.value = levels[channel]
+	check("mix edits are saved without sound effects", saved.size() == levels.size() and router.samples.is_empty(), router.samples)
+	ui.show_hud(ui.current_profile)
+	ui.show_pause()
+	await frames()
+	for channel: String in levels:
+		var slider := ui.overlay.find_child(channel, true, false) as HSlider
+		check(channel + " survives reopening in pause", slider != null and is_equal_approx(slider.value, levels[channel]) and not saved.is_empty() and is_equal_approx(saved.back()[channel], levels[channel]))
+	check("rebuilding the mixer leaves focus silent", router.samples.is_empty(), router.samples)
+
 func run()->void:
 	root.size=Vector2i(1440,900)
 	var input_owner=Main.new()
@@ -244,6 +279,7 @@ func run()->void:
 	check("controller HUD resource glyphs",ui.supply_label.text.contains("D-pad ↑") and ui.supply_label.text.contains("Y  "),ui.supply_label.text)
 	ui.set_input_device(false)
 	check("keyboard prompt restores",ui.prompt_label.text=="E  ·  Talk to Ione",ui.prompt_label.text)
+	await check_audio_settings()
 	var failures=checks.filter(func(c):return not c.passed)
 	var f=FileAccess.open("res://.build/test-results/v1.3/ui/fixes-ui.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify({"checks":checks,"passed":checks.size()-failures.size(),"failed":failures.size()},"\t"));f.close()

@@ -63,7 +63,11 @@ The final encounter is not the end of your agency. What you learned affects whic
 
 A second tap during a swing queues one follow-up. Holding the button does not attack repeatedly. Dodge cancels a pending strike; taking a hit also cancels pending damage. Gifts and ambrosia wait for an available action window, so a blocked action cannot silently spend its resource.
 
-## Voices and subtitles
+## Sound, voices and subtitles
+
+In Settings, adjust Voices, Music, Ambience and Effects separately. Mute audio keeps your mix for when you turn it back on. These preferences are saved in this browser.
+
+Listen for a chain pulling tight as the Guardian raises both arms. A slam is coming. Ordinary strikes have a shorter growl. The red ground markings still show the full reach of both attacks with sound off.
 
 The cast uses AI-generated OpenAI voices. To listen without the transcript, switch **Subtitles** off in Settings, click **CC**, press **T**, or use **Y** on a controller during a conversation. Your preference carries over to the next scene and is saved in this browser. Choices stay visible. Muting or skipping the performance brings back the text so you can still read the scene.
 

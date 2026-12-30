@@ -27,7 +27,7 @@ lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
 environment/defaults/default_clear_color=Color(0.045, 0.09, 0.12, 1)
 
 [audio]
-default_bus_layout="res://assets/default_bus_layout.tres"
+buses/default_bus_layout="res://assets/default_bus_layout.tres"
 general/default_playback_type=0
 general/default_playback_type.web=0
 

@@ -31,7 +31,7 @@ Authoritative upstream sources:
 
 ## Audio and imagery
 
-All game music and sound effects are synthesized by **scripts/soundscape.gd**. The soundscape includes an original pentatonic bell-and-pad motif, filtered-noise surf, a tension pulse, and gameplay effects.
+The original instrumental score, environmental recordings and effects are AI-generated with **OpenAI Sound** for Saltbound. Seventeen source recordings were edited, layered and mastered into four score pieces, four stereo environments and 59 short cues. The lighthouse call comes from the opening score. See docs/SOUND.md for the session notes and tools/sound for the edits.
 
 Dialogue performances are **AI-generated** with OpenAI gpt-audio-1.5 using Cedar, Marin, Sage, Coral, Ash and Ballad. The performances use the game's original script. No voices were cloned. The source repository includes the cast and production notes in docs/VOICE_ACTING.md and identifies each recording in assets/voice/credits.json.
 

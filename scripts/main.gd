@@ -146,6 +146,7 @@ func _ready() -> void:
 	sound = Soundscape.new()
 	add_child(sound)
 	sound.add_to_group("soundscape")
+	_dialogue_camera.homecoming.connect(func(): sound.cue("signal"))
 	sound.start()
 	dialogue_voice = DialogueVoice.new()
 	add_child(dialogue_voice)
@@ -228,6 +229,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("sight"):
 		sight = not sight
 		world.set_sight(sight)
+		sound.cue("sight" if sight else "interact")
 		ui.toast("Divine sight · traces revealed" if sight else "Divine sight faded")
 	elif event.is_action_pressed("interact"):
 		interact()
@@ -300,10 +302,7 @@ func _process(delta: float) -> void:
 	if hud_timer>.10 and mode not in ["title","creator"]:
 		hud_timer=0
 		_refresh_hud()
-	if mode=="play" and flags.get("hunt_started",false) and not flags.get("boss_defeated",false):
-		sound.set_tension(1)
-	else:
-		sound.set_tension(.2 if mode=="play" and _near_enemy() else 0)
+	sound.direct(mode, hero.position, current_dialogue, flags, mode == "play" and _near_enemy())
 
 func _update_camera(delta: float, snap: bool = false) -> void:
 	camera_rig.update(delta,snap)
@@ -430,7 +429,7 @@ func return_title() -> void:
 	_portrait_seen = {}
 	camera.fov=47
 	ui.show_title(FileAccess.file_exists(save_path))
-	if sound: sound.set_tension(0)
+	if sound: sound.reset_scene()
 
 func resume_game() -> void:
 	if mode in ["title","creator","ending","dead"]: return
@@ -454,6 +453,7 @@ func pause_game() -> void:
 
 func open_journal() -> void:
 	if mode in ["title","creator","ending","dead"]: return
+	if mode != "journal": sound.cue("journal")
 	if mode == "dialogue":
 		_journal_return = {"id":current_dialogue,"data":_dialogue_data.duplicate(true)}
 	elif mode != "journal":
@@ -477,8 +477,7 @@ func _present_dialogue(id: String, data: Dictionary, resume_voice: bool = false)
 		_dialogue_camera.begin(shot, camera, hero, keeper, boss, settings.get("reduced_motion", false))
 	ui.show_dialogue(data.speaker,data.body,data.choices)
 	dialogue_voice.present(str(data.get("voice_key", "")), resume_voice)
-	if not resume_voice and id not in ["clue", "iris_message", "camp_letter", "prophecy"]:
-		sound.cue("interact")
+	if not resume_voice and id in ["keeper", "companion"]: sound.cue("interact")
 
 func _read_lore(id: String) -> void:
 	flags["lore_"+id] = true
@@ -486,7 +485,7 @@ func _read_lore(id: String) -> void:
 		flags.lore_iris_after_truth = true
 	world.mark_collected(id)
 	_present_dialogue(id,Story.lore(id,profile,flags))
-	sound.cue("clue")
+	sound.cue(id)
 	save_game()
 
 func _reset_transients() -> void:
@@ -614,7 +613,7 @@ func interact() -> void:
 			flags[nearest_id]=true
 			herbs+=1
 			world.mark_collected(nearest_id)
-			sound.cue("clue")
+			sound.cue("herb")
 			ui.toast("Moonwort gathered · "+str(herbs)+" sprigs\nTwo sprigs make a binding oil.")
 			save_game()
 		"altar":
@@ -635,7 +634,7 @@ func discover_clue(id: String) -> void:
 	if flags.get(id,false): return
 	flags[id]=true
 	world.mark_collected(id)
-	sound.cue("clue")
+	sound.cue("clue_bell" if id == "clue_bell" else "clue")
 	save_game()
 	for item: Dictionary in Story.CLUES:
 		if item.id==id:
@@ -663,7 +662,7 @@ func craft_oil() -> void:
 	herbs-=2
 	flags.oil=true
 	hero.oil_active=true
-	sound.cue("clue")
+	sound.cue("oil")
 	save_game()
 	open_journal()
 	ui.toast("Moonwort oil applied\nYour blade deals greater damage to the bound.")
@@ -705,7 +704,6 @@ func _on_enemy_defeated(enemy: Node) -> void:
 	if enemy==boss:
 		flags.boss_defeated=true
 		hero.health=maxf(hero.health,55)
-		sound.cue("win")
 		save_game()
 		# Let the fall animation settle, then reveal the final decision.
 		transition_busy=true
@@ -717,7 +715,6 @@ func _on_enemy_defeated(enemy: Node) -> void:
 	else:
 		if enemy.has_meta("quest_id"): flags[str(enemy.get_meta("quest_id"))]=true
 		hero.focus=minf(100,hero.focus+22)
-		sound.cue("hit")
 		ui.toast("A drowned echo released · divine focus restored")
 		_road_banter("first_combat")
 		save_game()
@@ -738,7 +735,6 @@ func _clear_enemies() -> void:
 func _on_death() -> void:
 	if mode=="dead": return
 	_set_mode("dead")
-	sound.cue("death")
 	ui.show_death()
 
 func retry() -> void:
@@ -767,7 +763,7 @@ func complete_story(spared: bool) -> void:
 	flags.spared=spared
 	hero.restore()
 	save_game()
-	sound.cue("win")
+	sound.cue("win" if spared else "sever")
 	show_ending()
 
 func show_ending() -> void:
@@ -777,6 +773,8 @@ func show_ending() -> void:
 	dialogue_voice.present(ending.voice_key)
 
 func _update_voice_controls() -> void:
+	if current_dialogue == "arrival" and (dialogue_voice.segment.is_empty() or dialogue_voice.progress == 0):
+		sound.stop_signal()
 	ui.set_voice_state(dialogue_voice.available, dialogue_voice.speaking,
 		dialogue_voice.enabled and not dialogue_voice.muted and dialogue_voice.volume > 0.0,
 		dialogue_voice.completed)
@@ -800,7 +798,7 @@ func _on_settings(value: Dictionary) -> void:
 	settings.merge(value,true)
 	ui.settings.merge(settings,true)
 	hero.damage_received_multiplier = .45 if settings.get("story_mode",false) else 1.0
-	sound.set_muted(settings.get("muted",false))
+	sound.configure(settings)
 	dialogue_voice.configure(settings)
 	_apply_camera_settings()
 	var f:=FileAccess.open(settings_path,FileAccess.WRITE)
@@ -812,7 +810,7 @@ func _load_settings() -> void:
 		if value is Dictionary: settings.merge(value,true)
 	ui.settings.merge(settings,true)
 	hero.damage_received_multiplier = .45 if settings.get("story_mode",false) else 1.0
-	sound.set_muted(settings.get("muted",false))
+	sound.configure(settings)
 	dialogue_voice.configure(settings)
 	_apply_camera_settings()
 

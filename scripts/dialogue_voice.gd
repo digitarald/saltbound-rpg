@@ -32,6 +32,7 @@ var _player: AudioStreamPlayer
 func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.name = "DialoguePerformance"
+	_player.bus = &"Dialogue"
 	add_child(_player)
 	_player.finished.connect(_next)
 	_latency = AudioServer.get_output_latency()

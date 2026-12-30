@@ -77,6 +77,8 @@ var _chapter_kicker: Label
 var _chapter_title: Label
 var _chapter_tween: Tween
 var controller_active := false
+var _navigation_frame := -1
+var _hovered_button: BaseButton
 var _controls_label: Label
 var _raw_prompt := ""
 var _scroll_panes: Array[ScrollContainer] = []
@@ -171,10 +173,50 @@ func _ready() -> void:
 	theme.default_font = BODY_FONT
 	theme.default_font_size = 18
 	root.theme = theme
+	get_viewport().gui_focus_changed.connect(_ui_focus)
 	_build_toast()
 	_build_feedback()
 
+# Only a real navigation event can sound the next focus change. Showing a new
+# page, restoring a reply or dragging a slider should leave the mix alone.
+func _track_navigation(event: InputEvent) -> void:
+	_navigation_frame = -1
+	if current_screen == "hud":
+		return
+	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		for action: StringName in [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev"]:
+			if event.is_action_pressed(action):
+				_navigation_frame = Engine.get_process_frames()
+				break
+
+func _ui_focus(control: Control) -> void:
+	if _navigation_frame != Engine.get_process_frames() or not is_instance_valid(control):
+		return
+	if not root.is_ancestor_of(control) or (control is BaseButton and control.disabled):
+		return
+	_navigation_frame = -1
+	get_tree().call_group("soundscape", "cue", "ui_focus")
+
+func _ui_confirm() -> void:
+	_navigation_frame = -1
+	get_tree().call_group("soundscape", "cue", "ui_confirm")
+
+func _button_sounds(button: BaseButton) -> void:
+	# mouse_entered alone also fires when the page changes under a still pointer.
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseMotion and event.button_mask == 0 and not event.relative.is_zero_approx():
+			if _hovered_button != button and not button.disabled:
+				_hovered_button = button
+				get_tree().call_group("soundscape", "cue", "ui_focus"))
+	button.mouse_exited.connect(func() -> void:
+		if _hovered_button == button: _hovered_button = null)
+	if button is OptionButton:
+		button.item_selected.connect(func(_index: int) -> void: _ui_confirm())
+	else:
+		button.pressed.connect(_ui_confirm)
+
 func _input(event: InputEvent) -> void:
+	_track_navigation(event)
 	if current_screen in ["dialogue", "ending"] and _voice_input(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -202,6 +244,7 @@ func _input(event: InputEvent) -> void:
 		var index: int = int(key.keycode - KEY_1)
 		if index < _dialogue_choices.size():
 			get_viewport().set_input_as_handled()
+			_ui_confirm()
 			choice_selected.emit(str(_dialogue_choices[index].get("id", "leave")))
 	elif current_screen == "journal" and key.keycode in [KEY_TAB, KEY_I]:
 		get_viewport().set_input_as_handled()
@@ -483,6 +526,7 @@ func _button(text: String, callback: Callable, primary: bool = false) -> Button:
 	b.add_theme_stylebox_override("pressed", _style(Color("#ac925e") if primary else Color("#0a292f"), GOLD, 3, 13))
 	b.add_theme_stylebox_override("disabled", _style(Color("#12272f"), Color("#31444a"), 3, 13))
 	b.add_theme_stylebox_override("focus", _style(Color.TRANSPARENT, PAPER, 3, 2))
+	_button_sounds(b)
 	b.pressed.connect(callback)
 	return b
 
@@ -631,6 +675,7 @@ func show_creator() -> void:
 	style_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hair_row.add_child(style_label)
 	var styles := OptionButton.new()
+	_button_sounds(styles)
 	_text_size(styles, 18)
 	styles.custom_minimum_size = Vector2(190, 38)
 	styles.add_item("Side part")
@@ -649,6 +694,7 @@ func show_creator() -> void:
 	body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body_row.add_child(body_label)
 	var body_shapes := OptionButton.new()
+	_button_sounds(body_shapes)
 	_text_size(body_shapes, 18)
 	body_shapes.custom_minimum_size = Vector2(190,38)
 	body_shapes.add_item("Broad")
@@ -793,6 +839,7 @@ func _swatch_row(parent: Node, label_text: String, key: String, colors: Array) -
 	for i in range(colors.size()):
 		var index: int = i
 		var b := Button.new()
+		_button_sounds(b)
 		b.custom_minimum_size = Vector2(33, 29)
 		b.tooltip_text = "%s %d" % [label_text, i + 1]
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -1328,12 +1375,15 @@ func _voice_input(event: InputEvent) -> bool:
 		# Handled shortcuts never reach the parent input-device detector.
 		set_input_device(event is InputEventJoypadButton)
 	if captions and not _voice_cc.disabled:
+		_ui_confirm()
 		_toggle_subtitles()
 		return true
 	if replay and not _voice_replay.disabled:
+		_ui_confirm()
 		_restart_reading()
 		return true
 	if skip and not _voice_skip.disabled:
+		_ui_confirm()
 		_skip_reading()
 		return true
 	return false
@@ -1474,32 +1524,48 @@ func _show_title_settings(has_save: bool) -> void:
 
 func _add_settings(parent: Node) -> void:
 	_toggle(parent,"Story mode","Gentler combat. Every story choice remains yours.","story_mode")
-	_toggle(parent,"Mute audio","Silence voices, music, surf, and effects.","muted")
+	_line(parent)
+	_toggle(parent,"Mute audio","Silence all sound and keep your mix.","muted")
 	if has_recordings:
 		_toggle(parent,"Voice acting","Hear AI-generated performances in conversations and endings.","voice_enabled")
-		_setting_slider(parent, "Voice volume", "voice_volume", 0.0, 1.0, 0.85)
+	var mix := _vbox(parent, 5)
+	if has_recordings:
+		_setting_slider(mix, "Voices", "voice_volume")
+	_setting_slider(mix, "Music", "music_volume")
+	_setting_slider(mix, "Ambience", "ambience_volume")
+	_setting_slider(mix, "Effects", "effects_volume")
+	if has_recordings:
 		_toggle(parent,"Subtitles","Show the full text alongside voices. Text always appears if you mute or skip speech.","subtitles")
+	_line(parent)
 	_toggle(parent,"Reduced motion","Reduce camera movement and interface transitions.","reduced_motion")
 	_toggle(parent,"Dense vegetation","Full grass and tree detail. Turn off for a lighter scene.","showcase_environment")
 	_toggle(parent,"Larger text","Increase reading size throughout the interface.","large_text")
 	_toggle(parent,"Invert camera Y","Reverse vertical mouse and right-stick look.","invert_y")
-	_setting_slider(parent, "Look sensitivity", "look_sensitivity", .35, 2.0, 1.0)
+	_setting_slider(parent, "Look sensitivity", "look_sensitivity", .35, 2.0)
 	parent.add_child(_body("Click Return to the shore to capture the mouse. If capture is unavailable, hold Alt while moving the mouse, or drag with the middle button, to look around.",12,MUTED))
 
-func _setting_slider(parent: Node, title: String, key: String, low: float, high: float, fallback: float) -> void:
+func _setting_slider(parent: Node, title: String, key: String, low: float = 0.0, high: float = 1.0) -> void:
 	var row := _hbox(parent,14)
-	row.add_child(_label(title,15))
+	var caption := _label(title,15)
+	caption.custom_minimum_size.x = 100
+	row.add_child(caption)
 	var slider := HSlider.new()
+	slider.name = key
+	slider.tooltip_text = title + " volume" if key.ends_with("_volume") else title
+	# Let wheel gestures pass through the mix to the settings scroll area.
+	slider.scrollable = false
 	slider.min_value = low
 	slider.max_value = high
 	slider.step = .05
+	var fallback: float = Defaults.SETTINGS[key]
 	var value: Variant = settings.get(key, fallback)
 	slider.value = clampf(float(value), low, high) if (value is float or value is int) and is_finite(float(value)) else fallback
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.custom_minimum_size = Vector2(140,28)
 	row.add_child(slider)
 	var amount := _label("%.0f%%" % (slider.value*100.0),13,MUTED)
-	amount.custom_minimum_size.x = 42
+	amount.custom_minimum_size.x = 50
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(amount)
 	slider.value_changed.connect(func(level: float) -> void:
 		settings[key] = level
@@ -1513,6 +1579,7 @@ func _toggle(parent: Node, title: String, detail: String, key: String) -> void:
 	texts.add_child(_label(title,16))
 	texts.add_child(_body(detail,12,MUTED))
 	var toggle := CheckButton.new()
+	_button_sounds(toggle)
 	toggle.button_pressed = bool(settings.get(key,false))
 	toggle.custom_minimum_size = Vector2(55,38)
 	row.add_child(toggle)

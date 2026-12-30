@@ -77,7 +77,10 @@ func run() -> void:
 	file.store_string(JSON.stringify(report,"  "))
 	file.close()
 	game.sound.shutdown()
-	await create_timer(0.16).timeout
+	# This suite uses fixed simulation steps, but Vorbis releases on the
+	# mixer thread. Allow the device to drain in wall time.
+	var drained := Time.get_ticks_msec() + 250
+	while Time.get_ticks_msec() < drained: await process_frame
 	game.queue_free()
 	await process_frame
 	await process_frame

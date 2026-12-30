@@ -1,4 +1,5 @@
 extends RefCounted
+signal homecoming
 ## Dialogue is composed independently of the orbit rig and never changes its yaw.
 ## Keep faces in the strip above the transcript on short and ultrawide windows.
 const Island = preload("res://content/island.gd")
@@ -24,6 +25,7 @@ var _fading_hero: Node3D
 var _arrival := false
 var _narrated := false
 var _signal_world: Node3D
+var _sounded := false
 
 func begin(id: String, camera: Camera3D, hero: CharacterBody3D, keeper: Node3D, boss: CharacterBody3D, still: bool) -> void:
 	var already_hidden := _hide_hero
@@ -176,8 +178,12 @@ func cue(world: Node3D, text: String, elapsed: float, duration: float, speaking:
 		_blend_time = 0.0
 		# Sightline between the lantern room's bronze uprights.
 		_frame(world.lighthouse_position(), Vector3(18.5, -3.35, 18.5), 30.0, Vector2(.39, .28))
-	var period := clampf(span * .12, .72, 1.0)
+	# The three attacks in the recorded signal fall 0.8 seconds apart.
+	var period := .8
 	var beat_time := (time - clampf(span * .28, .55, 2.0)) / period
+	if not _sounded and beat_time >= .08:
+		_sounded = true
+		if beat_time < 1.0: homecoming.emit()
 	var pulse := 0.0
 	if still:
 		pulse = .34
@@ -187,6 +193,7 @@ func cue(world: Node3D, text: String, elapsed: float, duration: float, speaking:
 	_signal_world.set_lighthouse_signal(pulse)
 
 func _reset_signal() -> void:
+	_sounded = false
 	if is_instance_valid(_signal_world): _signal_world.set_lighthouse_signal(0.0)
 	_signal_world = null
 
