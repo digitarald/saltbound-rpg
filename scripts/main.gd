@@ -13,6 +13,7 @@ const Island = preload("res://content/island.gd")
 const Defaults = preload("res://content/defaults.gd")
 const Controls = preload("res://content/controls.gd")
 const BrowserSession = preload("res://scripts/browser_session.gd")
+const Warmup = preload("res://scripts/nacre/warmup.gd")
 const Topography = preload("res://content/topography.gd")
 const MOONWELL_CHECKPOINT = Island.MOONWELL_CHECKPOINT
 var save_path := "user://saltbound-save.json"
@@ -144,6 +145,14 @@ func _ready() -> void:
 	browser_session.capture_released.connect(pause_game)
 	browser_session.storage_unavailable.connect(func(): ui.toast("This browser cannot keep saves after closing. Keep this tab open to finish.",true))
 	add_child(browser_session)
+	_fit_resolution()
+	get_window().size_changed.connect(_fit_resolution)
+	if OS.has_feature("web") or "--warmup" in OS.get_cmdline_user_args():
+		var warmup := Warmup.new()
+		add_child(warmup)
+		warmup.progressed.connect(browser_session.report_loading)
+		browser_session.report_loading(0.0)
+		warmup.run(self,camera,world.sun)
 	if "--autotest" in OS.get_cmdline_user_args():
 		var runner = load("res://tests/adventure_test.gd").new()
 		add_child(runner)
@@ -367,6 +376,14 @@ func start_new(value: Dictionary) -> void:
 	ui.show_hud(profile)
 	_show_dialogue("arrival")
 	save_game()
+
+## High-density screens would shade four times the pixels for little visible
+## gain. Scale only the 3D view to a budget; text and HUD stay at full density.
+func _fit_resolution() -> void:
+	if not is_inside_tree(): return
+	var pixels := Vector2(get_window().size)
+	var budget := 2300000.0 if bool(settings.get("showcase_environment",true)) else 1250000.0
+	get_viewport().scaling_3d_scale = clampf(sqrt(budget/maxf(pixels.x*pixels.y,1.0)),.5,1.0)
 
 func return_title() -> void:
 	if mode not in ["title","creator"] and not profile.is_empty(): save_game()
@@ -736,6 +753,7 @@ func _apply_camera_settings() -> void:
 	camera_rig.reduced_motion = bool(settings.get("reduced_motion",false))
 	if world.has_method("set_environment_detail"):
 		world.set_environment_detail(bool(settings.get("showcase_environment",Defaults.SETTINGS.showcase_environment)))
+		_fit_resolution()
 
 func save_game() -> void:
 	if profile.is_empty() or mode in ["title","creator"]: return
@@ -846,7 +864,7 @@ func _refresh_hud() -> void:
 	var points:Array=[]
 	for id in ["keeper","clue_net","clue_bell","clue_memorial","altar"]:
 		points.append({"position":World.POINTS[id],"kind":"clue" if str(id).begins_with("clue") else id,"done":flags.get(id,false)})
-	ui.update_hud({"health":hero.health,"stamina":hero.stamina,"focus":hero.focus,"potions":hero.potions,"objective":obj.title,"objective_detail":obj.detail+"  ·  "+str(int(hero.position.distance_to(target)))+"\u00a0m","location":location,"clues":clue_count(),"herbs":herbs,"oil":flags.get("oil",false),"boss_name":boss.display_name if is_instance_valid(boss) and not boss.dead else "","boss_health":boss.health if is_instance_valid(boss) else 0,"boss_max":boss.max_health if is_instance_valid(boss) else 1,"time":elapsed,"player_position":hero.position,"target_position":target,"map_points":points})
+	ui.update_hud({"health":hero.health,"stamina":hero.stamina,"focus":hero.focus,"potions":hero.potions,"objective":obj.title,"objective_detail":obj.detail+"  ·  "+str(int(hero.position.distance_to(target)))+"m","location":location,"clues":clue_count(),"herbs":herbs,"oil":flags.get("oil",false),"boss_name":boss.display_name if is_instance_valid(boss) and not boss.dead else "","boss_health":boss.health if is_instance_valid(boss) else 0,"boss_max":boss.max_health if is_instance_valid(boss) else 1,"time":elapsed,"player_position":hero.position,"target_position":target,"map_points":points})
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(ui) and mode == "play":

@@ -71,7 +71,7 @@ Do not double-click `index.html`; use HTTP(S). Test the final hosted URL too. De
 | Gift / ambrosia | R or right click / C |
 | Interact / divine sight | E / Q |
 | Journal / pause | Tab or I / Escape |
-| Fullscreen | Browser button above the game |
+| Fullscreen | Button in the lower right corner |
 
 Click a gameplay choice or Return to the shore to capture the mouse. Escape pauses and releases capture. If the browser refuses capture, hold **Alt and move the mouse**, or drag with the **middle button**. Controller menus use A to select, B to return, and right-stick scrolling. Page Up/Down scrolls long text. [Player guide](docs/PLAYER_GUIDE.md).
 

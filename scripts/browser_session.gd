@@ -13,6 +13,12 @@ func _ready() -> void:
 	_document.addEventListener("pointerlockchange",_pointer_callback)
 	if not OS.is_userfs_persistent(): storage_unavailable.emit()
 
+## Drives the page's loading bar while shaders compile. 1.0 reveals the game.
+func report_loading(fraction: float) -> void:
+	if not OS.has_feature("web"): return
+	var page: JavaScriptObject = JavaScriptBridge.get_interface("saltbound")
+	if page != null: page.loading(fraction)
+
 func _on_pointer_lock(_arguments: Array) -> void:
 	var captured: bool = _document.pointerLockElement != null
 	var released := _captured and not captured

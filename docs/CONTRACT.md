@@ -12,7 +12,7 @@ Godot 4.7.2 Standard, GDScript, desktop browsers. One Compatibility renderer in 
 | `content/controls.gd` | Input bindings, installed idempotently |
 | `scripts/main.gd` | State, mode transitions, interactions and save/load orchestration |
 | `scripts/save_data.gd` | Validate saves before changing the adventure |
-| `scripts/browser_session.gd` | Pointer-lock loss and storage availability |
+| `scripts/browser_session.gd` | Pointer-lock loss, storage availability and loading progress |
 | `scripts/camera_rig.gd` | Orbit, follow, collision and movement heading |
 | `scripts/hero.gd` | Physics, buffers, facing, stats and action admission |
 | `scripts/character_visual.gd` | Authored models, appearance and camera fading |

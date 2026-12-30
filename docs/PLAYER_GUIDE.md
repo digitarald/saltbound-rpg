@@ -20,7 +20,7 @@ Move the mouse to look around your character; the wheel adjusts the camera dista
 
 Your objective points toward the next useful place. Q toggles divine sight, making traces easier to notice. A clue is recorded when you investigate it; the field journal retains the text.
 
-Tab or I opens the journal and pauses the action. Escape opens the pause menu and releases the mouse. Opening the journal during dialogue returns you to the same conversation when you close it. Use the Fullscreen button above the game to fill the browser window. If mouse capture is unavailable, hold Alt and move the mouse, or drag with the middle button, to look around.
+Tab or I opens the journal and pauses the action. Escape opens the pause menu and releases the mouse. Opening the journal during dialogue returns you to the same conversation when you close it. Use the fullscreen button in the lower right corner to fill the browser window. If mouse capture is unavailable, hold Alt and move the mouse, or drag with the middle button, to look around.
 
 ## A hunter's habits
 

@@ -29,7 +29,7 @@
     .keys { margin-top: 28px; }
     #status { min-height: 1.5em; margin-top: 18px; white-space: pre-line; }
     progress { width: 260px; max-width: 100%; height: 4px; accent-color: #79d5c9; }
-    #fullscreen { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); padding: 6px 12px; color: #f0ead9; background: #071c28b8; border-color: #9bb5b944; font-size: 11px; opacity: .55; }
+    #fullscreen { position: fixed; right: 10px; bottom: 10px; width: 30px; height: 30px; padding: 0; color: #f0ead9; background: #071c28b8; border-color: #9bb5b944; font-size: 15px; line-height: 1; opacity: .6; }
     #fullscreen:hover, #fullscreen:focus { opacity: 1; }
     #notice { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); padding: 8px 14px; background: #071c28; color: #f0ead9; font-size: 13px; }
     @media (max-height: 620px) { h1 { margin-top: 10px; } .subtitle { margin-bottom: 14px; } .premise { font-size: 18px; margin-bottom: 18px; } .keys { margin-top: 12px; } }
@@ -51,7 +51,7 @@
       <a class="detail" href="credits.txt" target="_blank" rel="noopener">Credits & licenses</a>
     </main>
   </section>
-  <button id="fullscreen" type="button" hidden aria-label="Enter fullscreen">Fullscreen</button>
+  <button id="fullscreen" type="button" hidden aria-label="Fullscreen" title="Fullscreen">⛶</button>
   <div id="notice" role="status" hidden></div>
   <script src="$GODOT_URL"></script>
   <script>
@@ -65,6 +65,23 @@
     const fullscreen = document.getElementById('fullscreen');
     const notice = document.getElementById('notice');
     let engine;
+    let warming = false;
+    function reveal() {
+      if (welcome.hidden) return;
+      welcome.hidden = true;
+      fullscreen.hidden = !document.fullscreenEnabled;
+      canvas.focus();
+    }
+    // The game reports shader warm-up here, so the page keeps moving on a first visit.
+    window.saltbound = {
+      loading(fraction) {
+        warming = fraction < 1;
+        progress.max = 1;
+        progress.value = fraction;
+        status.textContent = 'Painting Nacre · ' + Math.round(fraction * 100) + '%';
+        if (!warming) reveal();
+      }
+    };
     function fail(error) {
       console.error(error);
       welcome.hidden = false;
@@ -95,9 +112,7 @@
             },
             onExit(code) { if (code) fail(new Error('The game stopped (' + code + ').')); }
           });
-          welcome.hidden = true;
-          fullscreen.hidden = !document.fullscreenEnabled;
-          canvas.focus();
+          if (!warming) reveal();
         } catch (error) { fail(error); }
       };
     }
@@ -119,8 +134,9 @@
       }
     };
     document.addEventListener('fullscreenchange', () => {
-      fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
-      fullscreen.setAttribute('aria-label', fullscreen.textContent);
+      const label = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+      fullscreen.title = label;
+      fullscreen.setAttribute('aria-label', label);
     });
   </script>
 </body>

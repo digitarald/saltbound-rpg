@@ -31,6 +31,8 @@ Seeds are fixed. Open the project once afterwards so Godot reimports changed ima
 - **One heightfield.** A 641 × 641 grid at 0.5 m drives the visible ground, collision, planting and sea depth. `Topography.height_at` is the walking surface. After changing the terrain, update landmark heights in `content/island.gd` and run the topography and route checks.
 - **Levels of detail.** `Kit.scatter` batches repeated assets and switches between authored LODs by distance.
 - **Fused outfits.** Each separately skinned piece costs its own skinning pass per frame. `character_visual.gd` merges pieces that share a material and bind pose at load. Keep new outfit parts on shared materials.
+- **Shader warm-up.** On the web, `warmup.gd` compiles every shader variant behind the loading page. Shaders used only by enemies or effects must be added to its `LATER` list, or they will stutter on first use. Each new shader adds roughly half a second or more to a first visit, so reuse existing ones.
+- **Pixel budget.** `main.gd` scales the 3D view down on high-density screens; the interface is not scaled.
 - **Lens fade.** Leaves, trunks and stair treads dissolve as they reach the camera. Only `surface_lens.gdshader` pays for `discard`.
 
 ## Rules that are easy to break
@@ -42,4 +44,4 @@ Seeds are fixed. Open the project once afterwards so Godot reimports changed ima
 
 ## Reviewing
 
-Run `tests/visual_review.tscn` with `-- --shots=dock,village,boss --out=<folder>` to capture fixed viewpoints; add `--clean` to hide the interface. Look at the pictures: a shader that compiles can still be wrong. Then check the browser build, because native captures do not prove WebGL behaviour. `?rendercheck=1` on the preview URL logs frame rate.
+Run `tests/visual_review.tscn` with `-- --shots=dock,village,boss --out=<folder>` to capture fixed viewpoints; add `--clean` to hide the interface. Look at the pictures: a shader that compiles can still be wrong. Then check the browser build, because native captures do not show WebGL behaviour or shader compile time. `?rendercheck=1` on the preview URL logs frame rate.

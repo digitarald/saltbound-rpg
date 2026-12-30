@@ -98,15 +98,17 @@ static func burst(parent: Node3D, at: Vector3, color: Color, count: int = 16) ->
 	sparks.scale_amount_curve = shrink
 	var shard := QuadMesh.new()
 	shard.size = Vector2(0.026, 0.20)
-	var glow := _material(Color(color * 1.9, 1.0), 0.0)
-	glow.emission_enabled = false
-	glow.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-	shard.material = glow
+	shard.material = spark_material(color)
 	sparks.mesh = shard
 	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(sparks)
 	sparks.emitting = true
 	_cleanup(root, 0.8)
+
+static func spark_material(color: Color) -> StandardMaterial3D:
+	var glow := _material(Color(color * 1.9, 1.0), 0.0)
+	glow.emission_enabled = false
+	return glow
 
 static func impact_sparks(parent: Node3D, at: Vector3, color: Color, strength: float = 1.0) -> void:
 	burst(parent, at, color, int(8.0 + strength * 5.0))
