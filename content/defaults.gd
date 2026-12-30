@@ -7,6 +7,6 @@ const PROFILE := {
 }
 const SETTINGS := {
 	"story_mode":false, "muted":false, "voice_enabled":true, "voice_volume":0.85, "reduced_motion":false,
-	"large_text":false, "showcase_environment":true,
+	"subtitles":true, "large_text":false, "showcase_environment":true,
 	"look_sensitivity":1.0, "invert_y":false
 }

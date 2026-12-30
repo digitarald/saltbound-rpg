@@ -234,8 +234,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	dialogue_voice.sample()
-	if dialogue_voice.speaking:
-		ui.set_voice_progress(dialogue_voice.actor, dialogue_voice.progress, dialogue_voice.segment)
+	_update_voice_progress()
 	if hitstop_until > 0 and Time.get_ticks_msec() >= hitstop_until:
 		Engine.time_scale = 1.0
 		hitstop_until = 0
@@ -779,9 +778,18 @@ func show_ending() -> void:
 
 func _update_voice_controls() -> void:
 	ui.set_voice_state(dialogue_voice.available, dialogue_voice.speaking,
-		dialogue_voice.enabled and not dialogue_voice.muted and dialogue_voice.volume > 0.0)
-	if dialogue_voice.speaking:
-		ui.set_voice_progress(dialogue_voice.actor, dialogue_voice.progress, dialogue_voice.segment)
+		dialogue_voice.enabled and not dialogue_voice.muted and dialogue_voice.volume > 0.0,
+		dialogue_voice.completed)
+	_update_voice_progress()
+
+func _update_voice_progress() -> void:
+	if not dialogue_voice.speaking:
+		return
+	var speaker: String = dialogue_voice.actor
+	# The second trace can precede the memorial that reveals her name.
+	if current_dialogue == "echo" and speaker == "Thessa" and not flags.get("clue_memorial", false):
+		speaker = "Echo"
+	ui.set_voice_progress(speaker, dialogue_voice.progress, dialogue_voice.segment)
 
 func _on_feedback(message: String) -> void:
 	if mode=="play":

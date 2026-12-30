@@ -132,8 +132,15 @@ func run() -> void:
 	game._on_choice("leave")
 	game.discover_clue("clue_bell")
 	check(game._dialogue_data.choices.back().id == "hear_echo", "second trace offers Thessa's memory without forcing a detour")
+	var echo_scene := Story.dialogue("echo", profile, game.flags)
+	game.dialogue_voice._catalogue[echo_scene.voice_key] = [path]
+	game.dialogue_voice._cues[path] = {"actor":"thessa", "text":str(echo_scene.body).get_slice("\n\n",1), "seconds":.5}
 	game._on_choice("hear_echo")
 	check(game.current_dialogue == "echo" and game.clue_count() == 2, "hearing Thessa preserves the hunt state")
+	check(game.ui._voice_speaker.text == "Echo" and game.dialogue_voice.actor == "Thessa", "an unidentified voice does not spoil the memorial clue")
+	game.flags.clue_memorial = true
+	game.ui.voice_replay_requested.emit()
+	check(game.ui._voice_speaker.text == "Thessa", "reading the memorial reveals the speaker's name")
 	game.flags.spared = true
 	game.show_ending()
 	game._on_choice("farewell")

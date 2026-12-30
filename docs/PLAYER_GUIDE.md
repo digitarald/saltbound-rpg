@@ -63,6 +63,12 @@ The final encounter is not the end of your agency. What you learned affects whic
 
 A second tap during a swing queues one follow-up. Holding the button does not attack repeatedly. Dodge cancels a pending strike; taking a hit also cancels pending damage. Gifts and ambrosia wait for an available action window, so a blocked action cannot silently spend its resource.
 
+## Voices and subtitles
+
+The cast uses AI-generated OpenAI voices. To listen without the transcript, switch **Subtitles** off in Settings, click **CC**, press **T**, or use **Y** on a controller during a conversation. Your preference carries over to the next scene and is saved in this browser. Choices stay visible. Muting or skipping the performance brings back the text so you can still read the scene.
+
+Press **R** or **LB** to replay a conversation. Press **X** or **RB** to stop the voice without choosing a response. The journal pauses speech. With subtitles on, scrolling by hand stops the text following the speaker until you replay the scene.
+
 ## Controller and reading controls
 
 Use the left stick to move, right stick to look, and hold the left stick button to sprint. X strikes, A dodges, Y uses your gift, D-pad Up drinks ambrosia, B interacts, and the left shoulder button toggles divine sight. Start pauses; Back opens the journal. Prompts change with the device you are using.

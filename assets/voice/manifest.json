@@ -1,0 +1,735 @@
+{
+  "schema": 1,
+  "scenes": {
+    "19952883fa94652a5d4cd9229a08e855c8b6dadf8482989256a64895ad1b4072": [
+      "res://assets/voice/54b1e6d55c8e2d9e12f888c3.mp3",
+      "res://assets/voice/c93d208da0946e4ead4721cb.mp3",
+      "res://assets/voice/6a4412fc7c493861202d9a17.mp3",
+      "res://assets/voice/2d51ad1af7a1080e143ce2a5.mp3"
+    ],
+    "9c7a5cc3598b932496a28498f42c0228470d69f23c77c4f9a55241e2b9805d15": [
+      "res://assets/voice/6aeb557760e289a201cfa179.mp3",
+      "res://assets/voice/7a12c10f0810a05916f3c1fb.mp3",
+      "res://assets/voice/cbec46b1a8fcfb0a3ccf830e.mp3",
+      "res://assets/voice/2149194cb9ca70702513dc8a.mp3"
+    ],
+    "7ab39a9a94f36db1eee3298736b59a895d6d65f07137ccb3614bc2d50aecd4e1": [
+      "res://assets/voice/7f12dd7a965abaf0de8829c2.mp3",
+      "res://assets/voice/8b5a8923d6bbe5ffbe909656.mp3",
+      "res://assets/voice/d1e7c553431dac709a15ca67.mp3"
+    ],
+    "6dfdc8bd2b39899c9c4bf71721fc3a77067559bc1ac0eb1f3a60c73284199219": [
+      "res://assets/voice/7d72968fa3255a05c0da6933.mp3",
+      "res://assets/voice/7c04627c5ad0dde31877470e.mp3",
+      "res://assets/voice/5818eaf3519348f86d712977.mp3"
+    ],
+    "4b9e53a4e8165ba399e9509bff8aac40235282e24b8338027130bd7c39a7a0f7": [
+      "res://assets/voice/ec7bc2fcb35a4695a7950c5a.mp3",
+      "res://assets/voice/626e64281698f0c9c5c4a6fa.mp3"
+    ],
+    "a594cfcb09eb55d478d40a55c3fd6af367b9a83e75714cb625f398d0df08a391": [
+      "res://assets/voice/63e6f22e6fb3d34a196de4f9.mp3",
+      "res://assets/voice/db1047ac0d8073e42bfb5e45.mp3",
+      "res://assets/voice/9e1068e21aa8ddd287210a20.mp3",
+      "res://assets/voice/7fe346d1f072ae7e3bf46550.mp3",
+      "res://assets/voice/092808838cc0624387f002a6.mp3"
+    ],
+    "8ce6d794e07ce30a0ebe68de8d8b66fea3294fc4f757d8f0ab14d171c0f46bfb": [
+      "res://assets/voice/4e6cebcbed7410f9ef95714c.mp3",
+      "res://assets/voice/f120a40059b0ce289eb5d7cc.mp3",
+      "res://assets/voice/b85168b287c5e93d38cfccac.mp3"
+    ],
+    "e8ff3b7e905dccad5ac7b2de84bbd7878ea4fe8776dd93a3d561eac2d8de9ba6": [
+      "res://assets/voice/92d72e11ac45a2fa09d78cf4.mp3",
+      "res://assets/voice/67aa6ab1b927c85c3ff5c59f.mp3",
+      "res://assets/voice/5092b88185f6a65d3d859f85.mp3",
+      "res://assets/voice/73fb526b4bf2ef7c5f47c113.mp3"
+    ],
+    "fb4b70f34135a75c70b76d949b6eba3b4e056556d0cdafc945b9c30a71bc5d33": [
+      "res://assets/voice/242a1732de1fd47b27a00d99.mp3",
+      "res://assets/voice/2a3caf06a7483ce74611a182.mp3",
+      "res://assets/voice/c8669ec1431b8dfd291a340a.mp3",
+      "res://assets/voice/d8be943dcdb435f0d3903d70.mp3"
+    ],
+    "2f41fb78922f315b1712634bc2f63179e9bc0bc90be682ec750b9feb2fc5bec3": [
+      "res://assets/voice/3f05b5808ab072b201ec8a21.mp3",
+      "res://assets/voice/e3d1c9d726aa271645041a93.mp3",
+      "res://assets/voice/3fc6ab8b9fde689769caf999.mp3"
+    ],
+    "3fb1cca566ed3efc77beb2c87737e2ea348523a1fd1c3f36bebfc1beface74e4": [
+      "res://assets/voice/325510be64edc2c3ce699802.mp3",
+      "res://assets/voice/f4005c3199ae349071ac098a.mp3",
+      "res://assets/voice/ff6b65b88abf0c5b5d722bdd.mp3",
+      "res://assets/voice/6dad011296f3752da71e9053.mp3"
+    ],
+    "c625628119af607c01da65e18167fcd75be8845b5a3dc33debb8e791f81dc9f3": [
+      "res://assets/voice/e28b2f3e1c2895b806643948.mp3",
+      "res://assets/voice/fae16ba2b3ede01e9a8359f3.mp3",
+      "res://assets/voice/e4d1f24e40ae1cf8d1c0ec8a.mp3",
+      "res://assets/voice/01f5ab50e9c5e712269baf2f.mp3"
+    ],
+    "79bf617c1956c30ac6866321a8741c5484a064ee77aefc933f53b175c814244f": [
+      "res://assets/voice/a0b0102b98a74487335da0c1.mp3",
+      "res://assets/voice/01ec5745692ac2b92f3aaf9d.mp3",
+      "res://assets/voice/ed2d15deb111e3caa63d752f.mp3",
+      "res://assets/voice/7f6d104805988a6630ff3318.mp3",
+      "res://assets/voice/a2926be5e3cadbc7c275bb67.mp3"
+    ],
+    "19f14fdea943fd244e503d60dd1c945d72a6ef1d56a9866fb47f9e12ce1c3eac": [
+      "res://assets/voice/21273ae56996fa5d1db5ab01.mp3",
+      "res://assets/voice/f44b4b1890eedcaae21861ac.mp3",
+      "res://assets/voice/b7ead67ac62f9a728062a5c9.mp3"
+    ],
+    "5dde1ce9f42bfe18cbe4bfb1904bf8dab6a0ea8417dec57f90388f624e05a02e": [
+      "res://assets/voice/0c52e1fc2300ab665130ab1f.mp3",
+      "res://assets/voice/8167fcb3c64d2f0e6b1c550d.mp3",
+      "res://assets/voice/4a0e2efe467d4874008a0877.mp3",
+      "res://assets/voice/50f14df3f1b2f62adb7fd87a.mp3"
+    ],
+    "4f47fc402af733988351c3a26595bd08c2cf56ac4f07cfc355fd9d48c33c9e2e": [
+      "res://assets/voice/f1869cfd8b21e534fbc371c7.mp3",
+      "res://assets/voice/c9841ba5c9548e027b59f7f0.mp3",
+      "res://assets/voice/cf95990a5ee9c2d73dc32d8d.mp3"
+    ],
+    "2b083661da59e7a9df7b7541c43595fae06b9ed1dab7817a741664eb4f284edc": [
+      "res://assets/voice/dab1687af2e0482a61323c04.mp3",
+      "res://assets/voice/fa8c9cef38977151b4e9d4b7.mp3",
+      "res://assets/voice/6ebcd837f05b8c521db3e3cd.mp3",
+      "res://assets/voice/f7eab77f5f37e9b133ccc208.mp3",
+      "res://assets/voice/3033466a94d0f7bf7b4ba278.mp3"
+    ],
+    "669a6ade2a506a5d15498c5c7746c4fe9c11e69440613467a64edfe76efd166a": [
+      "res://assets/voice/52c8f287dae602257820147b.mp3",
+      "res://assets/voice/32307f8d9b5dfe0f1e965668.mp3",
+      "res://assets/voice/dbfc3b79c74a669808b13996.mp3",
+      "res://assets/voice/367cf3a65eb1327d5be2b743.mp3",
+      "res://assets/voice/278655a789bed65ab739e68c.mp3",
+      "res://assets/voice/f7eab77f5f37e9b133ccc208.mp3",
+      "res://assets/voice/3033466a94d0f7bf7b4ba278.mp3"
+    ],
+    "8a4ff3bf2b7e569bef8e5e07b1963d5fad32fa88a61c97336bbcb600732f0f5f": [
+      "res://assets/voice/b2d6f0323ac6897fa952d52e.mp3",
+      "res://assets/voice/0e2951fe03503cb78429973c.mp3"
+    ],
+    "7dbfeb3b736d5376b8ef1175256702911cfa60e3ee30de37f6478fb5b92fd8b2": [
+      "res://assets/voice/0c52e1fc2300ab665130ab1f.mp3",
+      "res://assets/voice/8167fcb3c64d2f0e6b1c550d.mp3",
+      "res://assets/voice/f4b6152338a62dbd492aa72b.mp3",
+      "res://assets/voice/50f14df3f1b2f62adb7fd87a.mp3"
+    ],
+    "96e7f1b3c6561c5acffcf348d2d35aff36de66221641afe9980195e20c928cf8": [
+      "res://assets/voice/fd0d9de9e47470bbaaa86689.mp3",
+      "res://assets/voice/641026d2d8ccf8692762f9cc.mp3"
+    ],
+    "a398a8e2e2c1a85a3882e2175cbfc1b64fd22f6976585def41e2e19abcb648aa": [
+      "res://assets/voice/7e6596e1e4775fee1c55142a.mp3",
+      "res://assets/voice/309bb05c334d6cc98a41f513.mp3"
+    ],
+    "d197ab1c45d0e71d7d35e6295bafd1eb83adbc9136ae7637662433ef0f1baddd": [
+      "res://assets/voice/a0b0102b98a74487335da0c1.mp3",
+      "res://assets/voice/01ec5745692ac2b92f3aaf9d.mp3",
+      "res://assets/voice/ed2d15deb111e3caa63d752f.mp3",
+      "res://assets/voice/7f6d104805988a6630ff3318.mp3",
+      "res://assets/voice/a2926be5e3cadbc7c275bb67.mp3",
+      "res://assets/voice/5aa615fa1313a8d14c1c33c3.mp3"
+    ],
+    "36a8a94545574f4a6f58c0d67effca44239f825dab72cadd0257e81ad5151f00": [
+      "res://assets/voice/dab1687af2e0482a61323c04.mp3",
+      "res://assets/voice/fa8c9cef38977151b4e9d4b7.mp3",
+      "res://assets/voice/6ebcd837f05b8c521db3e3cd.mp3",
+      "res://assets/voice/e270bdb30b47b052b1c6d98f.mp3",
+      "res://assets/voice/3033466a94d0f7bf7b4ba278.mp3"
+    ],
+    "1336b5c16d39d40c46c416b8aed292afbb7839b72aa7c916e917d942e15cf647": [
+      "res://assets/voice/52c8f287dae602257820147b.mp3",
+      "res://assets/voice/32307f8d9b5dfe0f1e965668.mp3",
+      "res://assets/voice/dbfc3b79c74a669808b13996.mp3",
+      "res://assets/voice/367cf3a65eb1327d5be2b743.mp3",
+      "res://assets/voice/278655a789bed65ab739e68c.mp3",
+      "res://assets/voice/e270bdb30b47b052b1c6d98f.mp3",
+      "res://assets/voice/3033466a94d0f7bf7b4ba278.mp3"
+    ],
+    "1f2e33a64c06023a3c5880a09f473259d030ef4e1f333301a61e993e6db9cf00": [
+      "res://assets/voice/a0b0102b98a74487335da0c1.mp3",
+      "res://assets/voice/01ec5745692ac2b92f3aaf9d.mp3",
+      "res://assets/voice/ed2d15deb111e3caa63d752f.mp3",
+      "res://assets/voice/7f6d104805988a6630ff3318.mp3",
+      "res://assets/voice/a2926be5e3cadbc7c275bb67.mp3",
+      "res://assets/voice/e32b2d3f282785fecc6e57ea.mp3"
+    ],
+    "0976e0d0ccd9d55c4526149292cbfe444a63a07d3e5ee6bb4aaf1753a71175dc": [
+      "res://assets/voice/dab1687af2e0482a61323c04.mp3",
+      "res://assets/voice/fa8c9cef38977151b4e9d4b7.mp3",
+      "res://assets/voice/6ebcd837f05b8c521db3e3cd.mp3",
+      "res://assets/voice/88e616b204a74a7325fcdc08.mp3",
+      "res://assets/voice/3033466a94d0f7bf7b4ba278.mp3"
+    ],
+    "677f71317e7125d2f9f46ca58d764ed4c3081f5ffc48e786fc6699361cc4c7e6": [
+      "res://assets/voice/52c8f287dae602257820147b.mp3",
+      "res://assets/voice/32307f8d9b5dfe0f1e965668.mp3",
+      "res://assets/voice/dbfc3b79c74a669808b13996.mp3",
+      "res://assets/voice/367cf3a65eb1327d5be2b743.mp3",
+      "res://assets/voice/278655a789bed65ab739e68c.mp3",
+      "res://assets/voice/88e616b204a74a7325fcdc08.mp3",
+      "res://assets/voice/3033466a94d0f7bf7b4ba278.mp3"
+    ],
+    "6023d6483e414e5ebd637654fa1f5652758c352fed6af5e86b824849c1771791": [
+      "res://assets/voice/6aeb557760e289a201cfa179.mp3",
+      "res://assets/voice/4b5ae625104df56965a53125.mp3",
+      "res://assets/voice/cbec46b1a8fcfb0a3ccf830e.mp3",
+      "res://assets/voice/2149194cb9ca70702513dc8a.mp3"
+    ],
+    "a3358b6acb6f6aac32df62ef9689f7668f7003478fe3366efade90ebcf9ca3d2": [
+      "res://assets/voice/63e6f22e6fb3d34a196de4f9.mp3",
+      "res://assets/voice/db1047ac0d8073e42bfb5e45.mp3",
+      "res://assets/voice/9e1068e21aa8ddd287210a20.mp3",
+      "res://assets/voice/7fe346d1f072ae7e3bf46550.mp3",
+      "res://assets/voice/01ae01b48aff16a0136f48c3.mp3"
+    ],
+    "3525f70e31d7d8ddaaba0f1f7d7386cc15d96e183cefbc6c945d20a87afec4bc": [
+      "res://assets/voice/21273ae56996fa5d1db5ab01.mp3",
+      "res://assets/voice/f44b4b1890eedcaae21861ac.mp3",
+      "res://assets/voice/8e6d946d1c63092ca7396832.mp3"
+    ],
+    "cbb69a14d3291ad45596b34a200c73be5ac516b831176e46590a2fbdb300fc35": [
+      "res://assets/voice/0c52e1fc2300ab665130ab1f.mp3",
+      "res://assets/voice/8167fcb3c64d2f0e6b1c550d.mp3",
+      "res://assets/voice/046e9734a868353533e8f9ed.mp3",
+      "res://assets/voice/50f14df3f1b2f62adb7fd87a.mp3"
+    ],
+    "50dd075f716bed569a91bdba6468992d29c971c45406e88d356f5d41f5fb3618": [
+      "res://assets/voice/f1869cfd8b21e534fbc371c7.mp3",
+      "res://assets/voice/c9841ba5c9548e027b59f7f0.mp3",
+      "res://assets/voice/a01b1a89d0059d85c754122c.mp3"
+    ],
+    "b0d06c3aed6be220d6fca70c94d457d13be006292234a822d649250ba77cfce8": [
+      "res://assets/voice/6aeb557760e289a201cfa179.mp3",
+      "res://assets/voice/e81a974ce6c3df64b87fadcf.mp3",
+      "res://assets/voice/cbec46b1a8fcfb0a3ccf830e.mp3",
+      "res://assets/voice/2149194cb9ca70702513dc8a.mp3"
+    ],
+    "3a35c508e945f5c106bec6673fdfe4c5259ea727b16d2c9f110b6ab2f2c4add3": [
+      "res://assets/voice/63e6f22e6fb3d34a196de4f9.mp3",
+      "res://assets/voice/db1047ac0d8073e42bfb5e45.mp3",
+      "res://assets/voice/9e1068e21aa8ddd287210a20.mp3",
+      "res://assets/voice/7fe346d1f072ae7e3bf46550.mp3",
+      "res://assets/voice/8aa020ebf6541e25afc137d5.mp3"
+    ],
+    "42767e99905fac1007bffd95864131bef3c0314680a3efe52a403d979e252f51": [
+      "res://assets/voice/21273ae56996fa5d1db5ab01.mp3",
+      "res://assets/voice/f44b4b1890eedcaae21861ac.mp3",
+      "res://assets/voice/ac1c929a207aed9dca7f89f5.mp3"
+    ],
+    "84d20b250cf8f5d575cade3eac52f4971e8a465a745c77802b6d97801ce2239f": [
+      "res://assets/voice/0c52e1fc2300ab665130ab1f.mp3",
+      "res://assets/voice/8167fcb3c64d2f0e6b1c550d.mp3",
+      "res://assets/voice/75a23c3c67ce8f7575840454.mp3",
+      "res://assets/voice/50f14df3f1b2f62adb7fd87a.mp3"
+    ],
+    "91b5ef5bf1db9a23c541613da2f337fd759f1a4aad0602cb296ccd8ae0fe8f78": [
+      "res://assets/voice/f1869cfd8b21e534fbc371c7.mp3",
+      "res://assets/voice/c9841ba5c9548e027b59f7f0.mp3",
+      "res://assets/voice/0844a3d96520ff7a93a6840a.mp3"
+    ],
+    "a51e4284da3894aa8c1fda2788ac4e7dd0b0ea803008f9206c282695fa540eba": [
+      "res://assets/voice/038718cbc5563e4eb67c9253.mp3"
+    ],
+    "0aa0a6d25f9076cf914367c7cb98bb4d0adadffb6ce3ed31df3849b785f9e181": [
+      "res://assets/voice/f2dcbe3662b1fb89e71ffac8.mp3"
+    ],
+    "917080db52d455f0c0929a261c7dddf354bf53172ad109af12e1c3b9d398580b": [
+      "res://assets/voice/b31085bbedbdf854d1188c45.mp3"
+    ]
+  },
+  "cues": {
+    "res://assets/voice/54b1e6d55c8e2d9e12f888c3.mp3": {
+      "actor": "narrator",
+      "text": "Years after Camp Half-Blood, your camp beads still knock against your collar. Chiron sent a letter, a prophecy, and absolutely no ferry timetable.",
+      "seconds": 12.17
+    },
+    "res://assets/voice/c93d208da0946e4ead4721cb.mp3": {
+      "actor": "narrator",
+      "text": "The Mist hides Nacre's broken temples from mortal eyes. You see the chains.",
+      "seconds": 6.97
+    },
+    "res://assets/voice/6a4412fc7c493861202d9a17.mp3": {
+      "actor": "narrator",
+      "text": "You could turn around. You're grown now. Camp doesn't get to send you anywhere.",
+      "seconds": 5.57
+    },
+    "res://assets/voice/2d51ad1af7a1080e143ce2a5.mp3": {
+      "actor": "narrator",
+      "text": "Across the harbor, someone blinks a lamp. Three short flashes. The old signal for a camper coming home.",
+      "seconds": 9.42
+    },
+    "res://assets/voice/6aeb557760e289a201cfa179.mp3": {
+      "actor": "ione",
+      "text": "I'm Ione. They, them. You saw the light? I was starting to think I'd got the signal backwards.",
+      "seconds": 7.82,
+      "jaw": "AAAAAAAAAAAAzO/s5d/j+er//////+3q4dvl397Z0czOyLm2s4+BfoCCVgUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEXxtR8XW3d/r///+27WesMi2jnVjWlt7jZGoiCMUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADG////////++efb2dgTY/K0efZ1JZgZK2TgI6wuLi4trvCXgdCJQcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc6uxrJ2Gi42Kekleg1OJKjWd19Hb3dmJmMa3xrViQnGgcB0RB1Okn6CaqYETPYaRm5NCFBY1qKGelVoEABtrcFpugX2PObCqjUBUjJyjpZuBX4Wqp7CroHdCAAAgSzR3HVdTVD0AABp3cGpePw4AAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/7a12c10f0810a05916f3c1fb.mp3": {
+      "actor": "ione",
+      "text": "Poseidon's kid, huh? All right. Tell me what you make of this.",
+      "seconds": 6.02,
+      "jaw": "HQevyn9we5lH8P/v6NbJ3JOq9fbr//qmdXYzACQVev//+f///+ZOLRgtqtnc3NzeyZA8EwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAx///+O32///12c7OxqN/WgkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbEQpntLq6orG7raudoY6WqMCmnFlOSpisq6aurpySlYMwADOQkFIAAAAAj6GSYUVPMR9EVVRXZU9cYUohCwAAAwQAAAAAAAAAAA=="
+    },
+    "res://assets/voice/cbec46b1a8fcfb0a3ccf830e.mp3": {
+      "actor": "ione",
+      "text": "Every night, something walks out of the tide. The elders want you to kill it.",
+      "seconds": 5.37,
+      "jaw": "AAAAAAAAh+Ts4rhTZ9T/////+fr0886ymHRVPi8eAAAAPQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATJ/Beaz53OnThAMpqP/07efYzMrH1+ThwXc/AAA/erCCHaXFyMCkQ3ueTg8AD7RrADhpRFQ3fXR6eXFwb3ZpSwAtGwYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFHWNpbWB92+//9+fcm1ds///z2YtGRlsmcHyGjZWxn25VW2VygoRaAAA0HYxnEgASPCkjSY2JdXR3dm5cLzQAACZIIhADAAAAAAAAAAAAAAA="
+    },
+    "res://assets/voice/2149194cb9ca70702513dc8a.mp3": {
+      "actor": "ione",
+      "text": "Last night I watched it carry a little girl out of the surf. It went back for her mitten.",
+      "seconds": 7.97,
+      "jaw": "AHGnoJyXsNHIj3aZiYsipuPe07/BspiEd2JVOQAAEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdP/////Vtd7/////3G0UPVVwdmBGOL6wLAAAAEIjHiZa6v357Ojo8vDu7ff//+bTqqbL3LChwaWWfU0cADQerbG2wLvAv7WupJaNc2pTU0xdSlJXLSopV36wvr21nKWOLhgfJom8lV1hVFRMMqLm1sSyopB+OBgXEQoEAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMKcbnYnFRNh/H//8+LgBEAAACZz7nAtMCsliQAACc7IR0aHQ+X1sSzkWcsKRtep6unpZ2RfFUAAAAAAAAAAAAAAAAAAAAAAAAAqOPz//z55oxKAEeTsq66mqKUk1kZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "res://assets/voice/7f12dd7a965abaf0de8829c2.mp3": {
+      "actor": "ione",
+      "text": "See the brass ring halfway up the tower? That's where we tied the boats. Nine tides ago. A daughter of Poseidon held the water there until it fell.",
+      "seconds": 12.77,
+      "jaw": "AAAAAAAAAAAHOXGChI6Ih5Btdt3////28ePi1dXFx7i7sbKqlG85DgAANOKyaywABRIAxv/15efszJJ5X0VTcHCEdWI5Gz2NsNfJy7vDws/R493Uz8injmYhDAMNAgQAAAAAAAAAAAAACRw73+flsEEwGiD5///339bYbgAAAAAutrQyPkYkNqTf0OPa5uHj4uTh1r+soINXFgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSk5aDKQBeYCoLVsjz++zwtXWVy7qnSgAlVTVZwLqliYidijMsExSISBQAACeqt8y2p5OHQSkAAAA7VXZ2aFZWLxUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADXGfusO75vf///////////7aXmpXkZWWoJilnKCceZhTCU6lTDWlNQBnebGfm4iFhIp1gYmKgVcvHBAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACSpzJtEZ//Zs8bP2/HVetn/////69/bt3wSFSIAABMukciojaB+hnt2jKnD4PXw335L0svey8n09fn367FOLi4uJkCmytXiyEgAAABT8OXBoJay5c3c///66rCX3Pbhv28xIJbI1NPNtMbCrsjKpr2eioGOVyASCQcGAAAAAAAAAAAAADc6P1GVt76fQA44XiUPB3CReJSajYc9BzkdJTAvIRxhTWJaYFpeam48FwAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "res://assets/voice/8b5a8923d6bbe5ffbe909656.mp3": {
+      "actor": "ione",
+      "text": "We used to sing her name every time a boat came in. Now if I so much as hum the tune, my uncle leaves the room.",
+      "seconds": 8.52,
+      "jaw": "AAAAAAAAAJrLzM7V3/////////////Hb0MrO4e3v2J9cgHeAfhQASTSvnmBwb2hkaF49ntTW1M7GxcPDycOvgz84M47m/v/7+Pnz3dnUztbp6uDS1dzY4uHk5eHl1dXHw76zm2s8MghPg7Hg8ceCZHnD7vHsrCs1URY1m8/W1+XW6eHl4ui5pYVjnPD+7v3nu3YWABQARDcrJUTZ4uHV3865w8G8tLOVubW7xcWWFwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAem7S/v8DR297c4OTi4KseEgujwrm9rI42WYFsUp/l5ebf7vD27+zr0YgXY01VrJxqSC4oNzdJUzjH3tn6///06Ma5s4ArAAByTyQPu9bV2tvY4tvl4/X59/ft1JsiDQIAAAAAAAAAAAAAAAAAAAAAR3ejwcHL2t7a0NHZx2QTTUeghG1iSU+NgXeGe10vJUVYIw5wjoBOKihTh4eFdWprYWxtdHp3YCYNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "res://assets/voice/d1e7c553431dac709a15ca67.mp3": {
+      "actor": "ione",
+      "text": "Try the nets, the old bell and the memorial. And if anyone asks who sent you, tell them it was me.",
+      "seconds": 8.12,
+      "jaw": "AAAAAAAAHFg+ef//8uXf8ZRV3v/m/evUzMnQ08FkAAAlYl5mbnhlWUQpCQAAAAAAAAAAAAAAAAAAABiXzNj/4OLt//Tomlxuy2skL8jXytLZzcbFxLe2vMe5roo5FA8AAAAAAAAAAAAAAAAAAAAAAF/R4/L7+vL/5fH//+vu7vvr3tnYz8i7uLWihG15UWp1a1MZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAABxl6vVqT0AB4T87snI6d/x6vL58v7ovOPa3srh07qQY4NEAEZnV2OAOhWk1q2DfoaPQ+fc3pltSThxkZ2mp6idlZmKTAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEwUof/9uffgjxH9vnL0dH23bOGO3y5x9CMcFVKv7CjmoKJLFA9NgAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/7d72968fa3255a05c0da6933.mp3": {
+      "actor": "ione",
+      "text": "I could tell you what I think. Trouble is, half the people I'd be accusing are family.",
+      "seconds": 6.92,
+      "jaw": "AAAAAAAAAAAAAAAAABJIf5SlzqQcADC5hhEAblsuqrbe6vr8//vp6Pn7zbzB3d3FqMjQzcekPx8hIQyu4+Xw/f/8mUgWERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYLDQ4PDAoKCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfNR0SvezrwJ7Q09HKvMjc6Ofv+f//+a55navAx8DEooRhRTEaAAAAAAAAAAAAAAAAAAAAAAAAAAAAK+fx4+3w8Pnt8efu5eHVqlQyNEJKOMn389x/EQYAAMGZMAAfD5Ls5+GhEAAkgcm8opWut8rH07qQZCY82ubY3dJtCjdPMSJ/8Nzcr4JWN+HTzcPEtrexqJ6ZdzEmJSEdkI+fnJpoXlt0X1pjZkaDdX0dAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/7c04627c5ad0dde31877470e.mp3": {
+      "actor": "ione",
+      "text": "Look at the nets out west, the bell to the east, and the memorial up north.",
+      "seconds": 5.12,
+      "jaw": "AFiFjafb595dADtf/9szAAAVzMy60MvEwL3Ew7mwl3orAABTna+YZB4+KgCIm5iUkIt0Yjc0P1Rpko2OloZ4X0ZIJkhQYmt2HgArLQAAAAAAAAAAAAAAAAAAAAAmTlCv2X1YObTT4dXT4MXIwK1+JBhDGpV7ScTIiz0vWXiUqLGuppE2KURLXGVGADEHAAAAAAAAAAAAAAAAAAAAAAAAAAkjkOPg9fz8/+L6/v///97z+fb9+PDi5N7SwKmcmZGHgm5kZklIQCIAAAAAAAAAAHLRxrgfAAAAJQAcycCZimdIRjM8OCIAAAUFBAUAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/5818eaf3519348f86d712977.mp3": {
+      "actor": "ione",
+      "text": "Use your divine sight. The things we try to forget leave the brightest traces.",
+      "seconds": 6.32,
+      "jaw": "AAAAAAAAYqa7w9Pl8vn6///5+fXLiV5QX4K44NS3ZTRLzbaIUTKFrIuGhoaIiYyOi5OXinZKXmVnVUMcam1mYFVLJyQHAAAAAD4ZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADS/vWsjKBcPERGO//7a3f//////wlxUdXKZ28iuTQAsVjsoFUTI0c3EuMLFxKNNusOBEwoQHBJqtqxVNwAAKZ2jmKKvsrOtpkoAAAAVTiYZEwwAAAAAAAAAAAAAAAAAAAAAfa+7vqZqRh0HaLZYMggjKniKh6CdmpyboX1PmJF+ZC9CREo7CwAAIyoiEAJ+dHuDd1crST00Gzs9MB8cAAMlPUlJSzA3MAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/ec7bc2fcb35a4695a7950c5a.mp3": {
+      "actor": "narrator",
+      "text": "Cool water closes your wounds. Beside the basin, a bronze box holds fresh ambrosia portions. Someone has prepared for a difficult return.",
+      "seconds": 11.77
+    },
+    "res://assets/voice/626e64281698f0c9c5c4a6fa.mp3": {
+      "actor": "narrator",
+      "text": "Beyond the arch, a woman's voice is caught beneath a creature's cry. Understand the binding before you enter.",
+      "seconds": 8.12
+    },
+    "res://assets/voice/63e6f22e6fb3d34a196de4f9.mp3": {
+      "actor": "ione",
+      "text": "Thessa. Gods, it feels good to say it.",
+      "seconds": 5.42,
+      "jaw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYMDQYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALJf//3p9Tc3aGP9rgtH1XOT8nEwUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAguP/mwY+bq6qklHkAACCmmZSWjFpPUUM1MTAgGQ4KAAAAr/nxchwYGxxp//////KmfWeDWBsAKrL///mqfFgPYjdCkW+3ybKtZEFral9zcGdqbm5aRBMAIlgwIR0MBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/db1047ac0d8073e42bfb5e45.mp3": {
+      "actor": "ione",
+      "text": "She promised nine safe tides. The elders swore on the Styx they'd let her go after the ninth.",
+      "seconds": 7.37,
+      "jaw": "EEpVKqnEzXwgACc9NzMatP//////+//a1bqqjXheRXuIlXM+AD5VHAAdrsXIv8HHw8jH2OTm4N/fyObi27dsgoiHfSLL5t7UyMqQHRUrAABAGyEldbLI1dzMqYVyZGV2aT8YAB5soJKem31WHQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgvfq2eTfn6fN2+vt8c1zWv//+dC1hEljg5COg4Jza2VdIISws6Ou0PX//////+Da0szBu7vBqszSx8W5fF1dYmBvSAAny9uPYyQlAAA1QmleV2BXLgAAZ8zFq6mRdqC2zN3Y16O20ce2hUoXAAAAAAAAcpGir7HGxsbP1c+ydHBUVQoOAA8AAAAAAAAAAAAAAAAABRptxbqfLiMEAC+exqJjVWWtn5Gdo6fD1dHOxLGbbDAJAAcXISMfFg4KAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "res://assets/voice/9e1068e21aa8ddd287210a20.mp3": {
+      "actor": "ione",
+      "text": "Those chains? My uncle forged them the night before she was due to go free. You can break the bronze. The Styx will deal with the oath.",
+      "seconds": 10.77,
+      "jaw": "AAAAAAAAAACL////44BriGYJbpR7L8+0rKSpqa6xt9He7MJfWmFhVj40JwUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAm/H89+/u/PH7//jx7JooNDjx2aVBJSchGA0Dv9v8///3zmscUmJDAABHDAATp5yRh3R9goqEhYuFhGtwiqrQw72Ra0MRAFa6mjIWEQoBovz///jwrlhaZWpyIJmunoGVpJRzfQAAR5nY4NCQRKelNwgkp8CypIBGDxMYIB4WbXt9im6Fi3x+gY2LhW4sAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/1P/qMgA++PHp//SyYPH////loxkAKm9JHGWmTgA2c4GEd21wZFpRQzkpHg8VVGhja1lLOyIPBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/j86p5lYNqDEn////COwBOXG1sMxAj1+3x8rJMPMn58+XFqoowACdIfT8dB4+zssfTzMuwxZ2HbT4XHw4QGyAkIhMIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "res://assets/voice/7fe346d1f072ae7e3bf46550.mp3": {
+      "actor": "ione",
+      "text": "I'll get everyone uphill. If the sea comes back, it comes back.",
+      "seconds": 5.52,
+      "jaw": "AAAAAAAAAAAAAAAAAAAAi////////2YYW////62L3d3Zyl1PvO/bu56QpM7h48e0pLCwuqAgADRKNTMtVqeTiXh+SFgXAwcfCwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASVItFAAghYVhd2huc15+2tvEaQUwQjl+3u/5///ig1cMAADE7unr9dbJoH1BAAAAMy4GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALGtKAAs2GHONepOPiV81CQAOen9tTkE/GgwAAAAiIxUKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "res://assets/voice/092808838cc0624387f002a6.mp3": {
+      "actor": "ione",
+      "text": "She's your half-sister. I'm sorry you had to meet her like this.",
+      "seconds": 5.37,
+      "jaw": "ADJVbJKWh1T/////////2aaLk7/////589W9s7TCyNXdzqdNQ3iQlYtuLLi0fYuOl4cLSVvDs62fi25JGwYAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQHVkSzRye3BmXDGu6eHt1N7XxtLB0c7LxsLCsoYbHQAAAAAAAACEkZCEf4imv8rSuDwAIz9O6MfB1s7W5t3e1dvTRjIjAH2jqpSHcWlwhoh4eCUAMA0RDXuGeYtpSSskQW11b2tmSRoHBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "res://assets/voice/4e6cebcbed7410f9ef95714c.mp3": {
+      "actor": "narrator",
+      "text": "For a moment the foam takes the shape of a woman's hand.",
+      "seconds": 5.07
+    },
+    "res://assets/voice/f120a40059b0ce289eb5d7cc.mp3": {
+      "actor": "thessa",
+      "text": "I remember the names of every boat. The weight of every child I carried. But my own name—",
+      "seconds": 8.384
+    },
+    "res://assets/voice/b85168b287c5e93d38cfccac.mp3": {
+      "actor": "narrator",
+      "text": "The voice breaks. Somewhere beyond the ruined court, a chain draws tight.",
+      "seconds": 6.12
+    },
+    "res://assets/voice/92d72e11ac45a2fa09d78cf4.mp3": {
+      "actor": "narrator",
+      "text": "A child in red mittens. A promise scratched into a bell. A name you can finally put to the face in the stone.",
+      "seconds": 11.42
+    },
+    "res://assets/voice/67aa6ab1b927c85c3ff5c59f.mp3": {
+      "actor": "narrator",
+      "text": "Thessa kept her promise. Nacre didn't.",
+      "seconds": 4.77
+    },
+    "res://assets/voice/5092b88185f6a65d3d859f85.mp3": {
+      "actor": "narrator",
+      "text": "Celestial bronze can wound the guardian. Moonwort oil might cut through the binding. There's still one thing you need to know.",
+      "seconds": 8.32
+    },
+    "res://assets/voice/73fb526b4bf2ef7c5f47c113.mp3": {
+      "actor": "narrator",
+      "text": "Who put those chains on her? Ask Ione.",
+      "seconds": 3.77
+    },
+    "res://assets/voice/242a1732de1fd47b27a00d99.mp3": {
+      "actor": "narrator",
+      "text": "The path ends where the old temple meets the water. Bronze chains disappear into a pool as still as glass.",
+      "seconds": 8.82
+    },
+    "res://assets/voice/2a3caf06a7483ce74611a182.mp3": {
+      "actor": "narrator",
+      "text": "A voice rises through the stone.",
+      "seconds": 3.62
+    },
+    "res://assets/voice/c8669ec1431b8dfd291a340a.mp3": {
+      "actor": "thessa",
+      "text": "If I stop holding the sea back, who catches it?",
+      "seconds": 6.684
+    },
+    "res://assets/voice/d8be943dcdb435f0d3903d70.mp3": {
+      "actor": "narrator",
+      "text": "Your celestial-bronze blade answers with a low, uncertain hum.",
+      "seconds": 5.42
+    },
+    "res://assets/voice/3f05b5808ab072b201ec8a21.mp3": {
+      "actor": "thessa",
+      "text": "I kept them safe. I kept them safe.",
+      "seconds": 6.984
+    },
+    "res://assets/voice/e3d1c9d726aa271645041a93.mp3": {
+      "actor": "narrator",
+      "text": "The words scrape out of the creature like stones dragged over a seabed. Then, beneath them, a human voice:",
+      "seconds": 9.67
+    },
+    "res://assets/voice/3fc6ab8b9fde689769caf999.mp3": {
+      "actor": "thessa",
+      "text": "Please. Don't let the chains make this choice for me.",
+      "seconds": 5.534
+    },
+    "res://assets/voice/325510be64edc2c3ce699802.mp3": {
+      "actor": "narrator",
+      "text": "The guardian kneels. Beneath the broken shell, a woman watches you without blinking.",
+      "seconds": 8.27
+    },
+    "res://assets/voice/f4005c3199ae349071ac098a.mp3": {
+      "actor": "thessa",
+      "text": "I can hear the sea again. Not orders. Just the sea.",
+      "seconds": 6.475
+    },
+    "res://assets/voice/ff6b65b88abf0c5b5d722bdd.mp3": {
+      "actor": "narrator",
+      "text": "One chain remains. It runs through her heart and into the bedrock beneath Nacre.",
+      "seconds": 6.27
+    },
+    "res://assets/voice/6dad011296f3752da71e9053.mp3": {
+      "actor": "thessa",
+      "text": "I cannot carry them another night. Give me the sea, or give me an ending.",
+      "seconds": 7.826
+    },
+    "res://assets/voice/e28b2f3e1c2895b806643948.mp3": {
+      "actor": "narrator",
+      "text": "Ione touches the worn cord beside your camp beads, then offers a tiny bronze lantern.",
+      "seconds": 5.82
+    },
+    "res://assets/voice/fae16ba2b3ede01e9a8359f3.mp3": {
+      "actor": "ione",
+      "text": "My mother said a lighthouse isn't a place. It's whoever notices you're missing.",
+      "seconds": 6.57,
+      "jaw": "E5q/0dzT5fj5//////9lOv/////41XRik497eDl9oKKlp6qlrq2okEZMSSsIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH3e7fXcv8PK5//s48/cypw3KztedpC0ubCqnIqDY0RaWFRdWVtPSyUGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhpwt/lv4mM0uDn3NyiRAAAJycRTLz4//Dv3tjLqY+IfUJJaHZ9e35+fXJQI6Xcr0gAADRiZmBXQyYXDL7o3bWs0v/z+vV8HkW348+9uZ6as7W1sczJxdfImj6xpnlaYmFfMR6jpqCdkG5CUjZojZiwvKilu8HN0c3Q0Y9TWlBBSEtLUlFjT1UPEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "res://assets/voice/e4d1f24e40ae1cf8d1c0ec8a.mp3": {
+      "actor": "narrator",
+      "text": "They press it into your palm.",
+      "seconds": 3.82
+    },
+    "res://assets/voice/01f5ab50e9c5e712269baf2f.mp3": {
+      "actor": "ione",
+      "text": "I'd like to notice, if you'll let me.",
+      "seconds": 3.07,
+      "jaw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHDWav68kJFV3lqqx0JwPACsmAAAdaTVc3////Pv7+Pn44dmeS4yBbVBZOFRxcXNwam5eNwQAAAAAAAAAAAAAAAAAAAAAL5z095wgHSUyJoDw//DXpZiyt7SdcUQHAA9nq5+ShGpZYEQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/a0b0102b98a74487335da0c1.mp3": {
+      "actor": "narrator",
+      "text": "Morning reaches Nacre before the fishing boats do. For the first time in nine tides, the sea is simply the sea.",
+      "seconds": 11.22
+    },
+    "res://assets/voice/01ec5745692ac2b92f3aaf9d.mp3": {
+      "actor": "narrator",
+      "text": "Ione finds you at the quay.",
+      "seconds": 2.42
+    },
+    "res://assets/voice/ed2d15deb111e3caa63d752f.mp3": {
+      "actor": "ione",
+      "text": "I slept through the tide this morning.",
+      "seconds": 2.47,
+      "jaw": "AAAAAABStNawsa2iiP7//56VkI6ETRqk8fz1+d9LIAAAIS4dAAALe52hoZBLW5xgAQA8QikklMfCxqijmYxxaEw0lbZyVmJLALzYx6ain52IhHZVWExPbKV8CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/7f6d104805988a6630ff3318.mp3": {
+      "actor": "narrator",
+      "text": "They smile, a little.",
+      "seconds": 2.42
+    },
+    "res://assets/voice/a2926be5e3cadbc7c275bb67.mp3": {
+      "actor": "ione",
+      "text": "First time in nine nights.",
+      "seconds": 3.92,
+      "jaw": "AAAAAAAAAAAAAAAAAAAAABMUMkZMTT1GRDY2JSkaFhwMDwkFBAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGOGuca/lURCYVxgUDMAJjIWc7O5ubm9xM3Z2f//3YoyRpXb9//////3+frWv7W5v8PBvcrQ7+3q3N7XyMXBycHCu7mfi1wAAAAAAC9DV1tZRDAfEQYAAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/21273ae56996fa5d1db5ab01.mp3": {
+      "actor": "narrator",
+      "text": "The kit contains a cloth for your celestial bronze, a spare bead cord, and Chiron's careful handwriting.",
+      "seconds": 8.67
+    },
+    "res://assets/voice/f44b4b1890eedcaae21861ac.mp3": {
+      "actor": "chiron",
+      "text": "Nacre asked me to send them a weapon. I have taken the liberty of sending them someone who asks inconvenient questions.\nOne more thing. Your place at the campfire is yours, whatever you decide. Do come home.",
+      "seconds": 16.67
+    },
+    "res://assets/voice/b7ead67ac62f9a728062a5c9.mp3": {
+      "actor": "narrator",
+      "text": "The address says your name. Not “another Percy Jackson.” That matters.",
+      "seconds": 6.57
+    },
+    "res://assets/voice/0c52e1fc2300ab665130ab1f.mp3": {
+      "actor": "narrator",
+      "text": "You offer the waiting drachma to the fountain's rainbow. Mara, an old campmate now working at the infirmary, appears between bands of light.",
+      "seconds": 10.92
+    },
+    "res://assets/voice/8167fcb3c64d2f0e6b1c550d.mp3": {
+      "actor": "mara",
+      "text": "Please tell me that's sea spray, not another medical situation.",
+      "seconds": 6.102
+    },
+    "res://assets/voice/4a0e2efe467d4874008a0877.mp3": {
+      "actor": "mara",
+      "text": "Being Poseidon's child doesn't mean every drowning town gets to claim you. Help because you choose to.",
+      "seconds": 7.852
+    },
+    "res://assets/voice/50f14df3f1b2f62adb7fd87a.mp3": {
+      "actor": "narrator",
+      "text": "For a moment, Nacre feels less far away.",
+      "seconds": 3.92
+    },
+    "res://assets/voice/f1869cfd8b21e534fbc371c7.mp3": {
+      "actor": "oracle",
+      "text": "Nine tides shall hold a borrowed shore.\nThe debtless heart shall owe no more.\nUnmask the name the bronze has chained;\nChoose what is lost, and what is gained.",
+      "seconds": 14.773
+    },
+    "res://assets/voice/c9841ba5c9548e027b59f7f0.mp3": {
+      "actor": "narrator",
+      "text": "You remember these lines from Chiron's sealed packet. They name a cost, not a required sacrifice.",
+      "seconds": 7.42
+    },
+    "res://assets/voice/cf95990a5ee9c2d73dc32d8d.mp3": {
+      "actor": "narrator",
+      "text": "The sea in your blood goes still at “debtless.” Being born to Poseidon was never a debt.",
+      "seconds": 7.92
+    },
+    "res://assets/voice/dab1687af2e0482a61323c04.mp3": {
+      "actor": "narrator",
+      "text": "You say her name, and the sea goes quiet.",
+      "seconds": 3.62
+    },
+    "res://assets/voice/fa8c9cef38977151b4e9d4b7.mp3": {
+      "actor": "narrator",
+      "text": "Thessa rises from the broken shell with salt in her hair and no instructions left in her bones. She does not thank the village. She asks for a boat. By noon, they have built her one.",
+      "seconds": 13.77
+    },
+    "res://assets/voice/6ebcd837f05b8c521db3e3cd.mp3": {
+      "actor": "narrator",
+      "text": "The returning tide takes the lower harbor. Ione gets everyone out; homes will take longer to replace. The oathbreakers still answer to the Styx. Thessa no longer has to answer for them.",
+      "seconds": 13.72
+    },
+    "res://assets/voice/f7eab77f5f37e9b133ccc208.mp3": {
+      "actor": "narrator",
+      "text": "As your boat rounds the headland, the lamp blinks three times. You borrow a mirror from the ferryman and blink back.",
+      "seconds": 9.82
+    },
+    "res://assets/voice/3033466a94d0f7bf7b4ba278.mp3": {
+      "actor": "narrator",
+      "text": "Your story is not finished. But this promise is.",
+      "seconds": 7.82
+    },
+    "res://assets/voice/52c8f287dae602257820147b.mp3": {
+      "actor": "narrator",
+      "text": "The last chain parts. For one clear breath, Thessa is herself.",
+      "seconds": 7.22
+    },
+    "res://assets/voice/32307f8d9b5dfe0f1e965668.mp3": {
+      "actor": "narrator",
+      "text": "She looks past you to the open water.",
+      "seconds": 2.67
+    },
+    "res://assets/voice/dbfc3b79c74a669808b13996.mp3": {
+      "actor": "thessa",
+      "text": "Tell them I was tired.",
+      "seconds": 4.12
+    },
+    "res://assets/voice/367cf3a65eb1327d5be2b743.mp3": {
+      "actor": "narrator",
+      "text": "Then the tide takes her gently.",
+      "seconds": 3.12
+    },
+    "res://assets/voice/278655a789bed65ab739e68c.mp3": {
+      "actor": "narrator",
+      "text": "Her remaining power becomes a reef around the harbor: one last shelter, freely spent. The fishers say it will hold for a generation. At the memorial, the village uncovers her name. The Styx has not forgiven its oathbreakers. They will have to decide what to do with the time she bought.",
+      "seconds": 21.62
+    },
+    "res://assets/voice/b2d6f0323ac6897fa952d52e.mp3": {
+      "actor": "ione",
+      "text": "You missed my uncle. He was here asking how big your sword is. I said I hadn't noticed.",
+      "seconds": 7.02,
+      "jaw": "F3m80OnT2djm6+XQoWJSTA8KRZ/Q0LOkoqO4u8i6opZLACxgzejQvqGfm4pvSg4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACP2dnDvseZXV1kWz3b////+Of/8uzSu6SPhFIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADqkyMG7hVY2AA9sqL/Gv6WUlLLB4deneVnF/+bXqH9fJUZ6jKaoi2NXa2JbWBWbx8za193u4+usXo7i5+TY2NDDuJmGYk1PT0QzGwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8f+dAAAAAAAABxAUFRMXFBQTEBANCQoRBwMAAAAAAAAAAAA43/rv57muo6mQRUVZThfg8ejjnNb5+evcxb3N6vnn4KiPzu3////37f//9vPHhzIgeZ+KhmYuGzY8O0NFHQAhBQAAAAAAAAAAAAAAAAAjAAAAAAAA"
+    },
+    "res://assets/voice/0e2951fe03503cb78429973c.mp3": {
+      "actor": "ione",
+      "text": "The nets are west of us. The bell's east. Take the north path for the memorial. I'll keep the lamp lit.",
+      "seconds": 8.37,
+      "jaw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACy///w/////+7n0sebJAAALmaAomH////33Zd0m+r24satiWR2dntsAAWBZqhwJCCUloxVMiUZFhYzVGducHFtX19BGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGL/1lsAACL//vvm+OPw3+nk8ej53bN4e4dZAE8XAIK2tKyjqq6kYztsoqWccHBsKQAAUlMgCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwaVt3qzlYAFwYAvfLn8d7c0NLV1sfNs4oZCxcAAAtNSK/l2saqllkBFhgJAwOLy7dtabygvcG7vcCrvsXExcbDusK+t62qpJuiholyZ1xnaHBxUR0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAHgvO7+wzoAMT0uv///bQcAHRIZFcj3ysfPxdLMy8W5uK7GuFEHGwBKb4NsY2VmXhMAGB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "res://assets/voice/f4b6152338a62dbd492aa72b.mp3": {
+      "actor": "mara",
+      "text": "Wait. Bronze chains? You can cut those. The oath on the Styx will take care of itself. Just get Ione to clear the lower harbor first. Promise me.",
+      "seconds": 13.952
+    },
+    "res://assets/voice/fd0d9de9e47470bbaaa86689.mp3": {
+      "actor": "ione",
+      "text": "It's yours. You don't owe me anything for it.",
+      "seconds": 4.22,
+      "jaw": "F77pwTsASIV8UlSctM7c1svGw8LPy8Gtr6Kei2g3TFxeaWBfZEQYDQcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABpy83L////yML/////7NrWf1FFsNz8+dzS18vd3eDLzsvCvaCRjJ+wtcW8urizvZM8MiwegKiZjZynlFUAAAgyh5SYo5OLg356a1ErAAAcFwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/641026d2d8ccf8692762f9cc.mp3": {
+      "actor": "ione",
+      "text": "I'll be helping people uphill. If you need anything before you go north, ask.",
+      "seconds": 5.87,
+      "jaw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAJHQ/P35/v/ygksTq/zz89KUgHqrz/H87lEAAF7u6+zq2m4rGVG81LE7ACK03+fv+e72vzQAPRkhIlnD0sq7sbarua+eZBkEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB2tGgkMieL5tv5//rl7vDKiPP+287v8d+mKQEAAKXb2+309/XjytJ6HBsWEQB7xcXLq6yyky4APDDY1sPH0OjjuJuZpr66rKGIYiAZIRQOBCANAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVNK8rqiNeWxTIQ49R05MAAAUFQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "res://assets/voice/7e6596e1e4775fee1c55142a.mp3": {
+      "actor": "ione",
+      "text": "Three short flashes. I'll keep doing it till I see you on that path.",
+      "seconds": 7.32,
+      "jaw": "JOfWgJPg///77PX0/fz5+vrz79fBizEHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFNlVgcnN2So/g4szGtloLFhocIBG88eHPtbeuollZX280AFxuaG12Zoa+w6OMYDUSAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgPL8+emzNQAeHCA9///24kQIAWGEYkWi////8efq3eHgyLWxtbS8w726tq2VbQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABKKFy5k6fHzLamXX6vrpyYZkO1u7S4tL6/yr+s0ufh18jN0Mq/taCIWgAAAAA1Ly8oc2liZFZeU0ctFgsLCgAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "res://assets/voice/309bb05c334d6cc98a41f513.mp3": {
+      "actor": "ione",
+      "text": "And listen. You don't owe Olympus a miracle. Or us. Come back as yourself.",
+      "seconds": 9.12,
+      "jaw": "BQAAAAAAAAAAAAAAAAAABQsMDAwIBwgABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAk///////////vquptoFI2LaTdUYvGQQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATaPg///N///57pxCIgAlp/n//vHdy8Td7N/Fl5qzyq/OuFAJJV2upGRgcXVaD4Z9foB8eH94b3p5gYBtem9BAAAzFRA0aWpkXlBKPTcnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAivv3///LToYKWm4qFgmBuRDl4mKCsnnhXKwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAA09w8bay6PLyrywqE4ANRyKtW5YlsHBnk9SYGE+D4Bxb29lVCMgHSEgHhcPAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "res://assets/voice/5aa615fa1313a8d14c1c33c3.mp3": {
+      "actor": "narrator",
+      "text": "They hand you a cup of tea. It's terrible. You ask for another.",
+      "seconds": 5.57
+    },
+    "res://assets/voice/e270bdb30b47b052b1c6d98f.mp3": {
+      "actor": "narrator",
+      "text": "At the lighthouse, Ione makes room for another chair. Camp Half-Blood is no longer the only place where someone expects you.",
+      "seconds": 9.22
+    },
+    "res://assets/voice/e32b2d3f282785fecc6e57ea.mp3": {
+      "actor": "narrator",
+      "text": "Their hand rests beside yours. This time, you close the distance.",
+      "seconds": 7.02
+    },
+    "res://assets/voice/88e616b204a74a7325fcdc08.mp3": {
+      "actor": "narrator",
+      "text": "Ione leaves two cups on the lighthouse table. When you return, they kiss your salt-cold hand. Nothing is promised forever. Tomorrow is enough.",
+      "seconds": 13.67
+    },
+    "res://assets/voice/4b5ae625104df56965a53125.mp3": {
+      "actor": "ione",
+      "text": "Apollo, huh? Good. I could use a second pair of eyes up here.",
+      "seconds": 5.07,
+      "jaw": "aYUbAAAnSViW//////y6tsP1/+fl2djM4siljHphbIms2unn+PvlpmYlCQkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiGYSkrrXBu7/Fzdb//4SqwoNYKREJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEx/f4mJQQAaWHeKgbnEzur5zoWQ5NKJeHZnT6XwzaY4AKLP0M+rQl2wwtHq497r5eHOcG/q7Pzt7u/Z3b6/s6+rs3JcbS2poaCbKgAlHQ1wlo2JkIuJh3hiThoHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "res://assets/voice/01ae01b48aff16a0136f48c3.mp3": {
+      "actor": "ione",
+      "text": "You heal someone once, they start thinking you can't get tired. You know how that goes.",
+      "seconds": 6.57,
+      "jaw": "AAADY4eRpeD9//////mTWoPO//np6P74zGJvdm9rSKX/8tLAwcS5wMrOtq6utqukpMLO1t3Wurmvk4CCeUFMdIyon6F7Y0YqCQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALb//b/zWN5aFQp6u3u4dakLQAABaHCycPZzG4af9u/rr/SzsfL0tCNFAAmG7XMuaGKXzEAImHr2MtjDAAVSA96qtbn09bJtbOtqbO0sKibknU6EQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFwfoiSmZeUlpqbksjb9f////fgr6a6yeP5+PPYl8bV0ci7nGkbAAAAQ6enrqampZyQgnqBdVdednZzMh0ZHBYTGAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "res://assets/voice/8e6d946d1c63092ca7396832.mp3": {
+      "actor": "narrator",
+      "text": "A small sun is drawn beside your name. No list of miracles follows it.",
+      "seconds": 7.17
+    },
+    "res://assets/voice/046e9734a868353533e8f9ed.mp3": {
+      "actor": "mara",
+      "text": "Apollo's children don't have to shine all the time. You're allowed to need someone else's light.",
+      "seconds": 7.602
+    },
+    "res://assets/voice/a01b1a89d0059d85c754122c.mp3": {
+      "actor": "narrator",
+      "text": "As Apollo's child, you know a clear voice can still carry an uncertain answer.",
+      "seconds": 5.97
+    },
+    "res://assets/voice/e81a974ce6c3df64b87fadcf.mp3": {
+      "actor": "ione",
+      "text": "Hecate's kid. Then you've seen what the Mist does to this place.",
+      "seconds": 4.27,
+      "jaw": "AAAAAAAAAAAAABYxxv//0zkPs//faE+b+/bo4d3Dm2ZuknENADY1I5rPv8LArauoqqiXXoexnHM2IA8KBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhLfV+//5+efktGxggX51S4396+Lm5ePO1ZMfAACGxZzE5Ojp9fnt7d2iYH+DfGYeAABlybe4tZ52YG1NAE5Al4yarrvAtW5ffjIAAAA7FZzl09jT3dLInENfdG9rVUs4AAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "res://assets/voice/8aa020ebf6541e25afc137d5.mp3": {
+      "actor": "ione",
+      "text": "Can you see where the spell ends? I want to know she'll be free to walk away.",
+      "seconds": 5.67,
+      "jaw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCQFf39f/////////5sXWTmo6Ki4WIQ8Hd3ujl6evht5CSscTT4dK0YCujq31qc3NxbYI9AAArq7m3rKmcmpqWm5uKZ0RXfoumrLeuvsTKzsy+bHZ6eHR3blwuAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACmVvfbxvsD9///94ZWN0+/g5t3b09DW2uLe3r2XUV1hY1ZLKcC9uIxTIABmpKGdglMgIB0iJCYlHA14s5WTkpOYqYNDq7eAT1OFjpR2RiIAACM0AFtzX2FoaGVcSERBOkE/Lx0JAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "res://assets/voice/ac1c929a207aed9dca7f89f5.mp3": {
+      "actor": "narrator",
+      "text": "A crossroads marks the margin. Chiron has left every road open.",
+      "seconds": 5.72
+    },
+    "res://assets/voice/75a23c3c67ce8f7575840454.mp3": {
+      "actor": "mara",
+      "text": "Hecate gave you magic, not an obligation to fix every ugly spell alone. Call us before you try.",
+      "seconds": 8.252
+    },
+    "res://assets/voice/0844a3d96520ff7a93a6840a.mp3": {
+      "actor": "narrator",
+      "text": "Hecate's children learn to recognize a crossroads. This one has a person's life at its center.",
+      "seconds": 6.52
+    },
+    "res://assets/voice/038718cbc5563e4eb67c9253.mp3": {
+      "actor": "narrator",
+      "text": "The fishing net has been sliced cleanly. Not torn by claws: cut by celestial bronze. A scrap of red wool snags on a knot. At the edge of the pier, a little girl waves at the sea. Two red mittens.",
+      "seconds": 14.87
+    },
+    "res://assets/voice/f2dcbe3662b1fb89e71ffac8.mp3": {
+      "actor": "narrator",
+      "text": "Someone removed the warning bell's clapper. Beneath the salt, its inscription reads: ONE LIFE FOR NINE SAFE TIDES. Below it, another hand added: BY THE STYX, WE WILL RELEASE HER. Nine tally marks end in a fresh scratch. Someone broke the second promise.",
+      "seconds": 22.92
+    },
+    "res://assets/voice/b31085bbedbdf854d1188c45.mp3": {
+      "actor": "narrator",
+      "text": "The village memorial names Thessa, daughter of Poseidon, lost while defending Nacre. Its reverse tells another story: WE BOUND THE ONE WHO WOULD NOT LEAVE US. A woman's outline has been chiselled into the guardian's stone shadow.",
+      "seconds": 20.17
+    }
+  }
+}

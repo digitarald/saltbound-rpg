@@ -93,11 +93,13 @@ var has_recordings := false
 var _voice_caption: Label
 var _voice_replay: Button
 var _voice_skip: Button
+var _voice_cc: Button
 var _voice_track: TideTrack
 var _voice_speaker: Label
 var _voice_segment := ""
 var _voice_reading := false
 var _prose: ScrollContainer
+var _prose_hint: Label
 var _paragraphs: Array[Label] = []
 var _active_paragraph := -1
 var _manual_scroll := false
@@ -1078,6 +1080,7 @@ func show_dialogue(speaker: String, body: String, choices: Array) -> void:
 	_layout_dialogue()
 	var layout := _hbox(_dialogue_panel, 46)
 	var column := _vbox(layout, 8)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.size_flags_stretch_ratio = 1.45
 	var heading := _hbox(column, 12)
@@ -1185,16 +1188,18 @@ func _reading_pane(parent: Node, body: String, hint: Label, centered: bool = fal
 		text.add_child(line)
 		_paragraphs.append(line)
 	# The hint only occupies space when a scroll range really exists.
+	_prose_hint = hint
 	hint.set_meta("reading_hint", true)
 	hint.text = "Right stick  ·  Scroll text" if controller_active else "Page Up / Down  ·  Scroll text"
-	var bar := _prose.get_v_scroll_bar()
+	var pane := _prose
+	var bar := pane.get_v_scroll_bar()
 	hint.visible = bar.visible
 	bar.visibility_changed.connect(func() -> void:
-		if is_instance_valid(hint): hint.visible = bar.visible)
+		if is_instance_valid(hint): hint.visible = pane.visible and bar.visible)
 	_prose.set_deferred("scroll_vertical", _reading_offset)
 
 func _take_over_scroll() -> void:
-	if not is_instance_valid(_prose) or not _prose.get_v_scroll_bar().visible:
+	if not is_instance_valid(_prose) or not _prose.is_visible_in_tree() or not _prose.get_v_scroll_bar().visible:
 		return
 	_manual_scroll = true
 	if _follow_motion != null and _follow_motion.is_valid():
@@ -1219,7 +1224,7 @@ func _follow_line(line: Label) -> void:
 		_follow_motion.tween_property(_prose, "scroll_vertical", target, .28)
 
 func _voice_toolbar(parent: Node) -> void:
-	_voice_row = _hbox(parent, 10)
+	_voice_row = _hbox(parent, 7)
 	_voice_row.visible = false
 	_voice_speaker = _label("", 14, TEAL)
 	# Keep the playhead anchored as narration hands off to another speaker.
@@ -1234,8 +1239,11 @@ func _voice_toolbar(parent: Node) -> void:
 	_voice_row.add_child(_voice_track)
 	_voice_replay = _button("", _restart_reading)
 	_voice_skip = _button("", _skip_reading)
-	for button: Button in [_voice_replay, _voice_skip]:
-		button.custom_minimum_size = Vector2(74, 34)
+	_voice_cc = _button("", _toggle_subtitles)
+	_voice_cc.toggle_mode = true
+	_voice_cc.add_theme_color_override("font_pressed_color", GOLD)
+	for button: Button in [_voice_replay, _voice_skip, _voice_cc]:
+		button.custom_minimum_size = Vector2(56 if button == _voice_cc else 74, 34)
 		_text_size(button, 13)
 		for state: String in ["normal", "hover", "disabled", "pressed"]:
 			var bg := Color("#25444e") if state in ["hover", "pressed"] else Color.TRANSPARENT
@@ -1249,6 +1257,7 @@ func _update_reading_controls() -> void:
 	if is_instance_valid(_voice_replay):
 		_voice_replay.text = "LB  Replay" if controller_active else "R  Replay"
 		_voice_skip.text = "RB  Skip" if controller_active else "X  Skip"
+		_voice_cc.text = "Y  CC" if controller_active else "T  CC"
 	if is_instance_valid(_choice_hint):
 		_choice_hint.text = "D-pad  ·  A to choose" if controller_active else "↑ ↓  ·  Enter to choose"
 
@@ -1263,6 +1272,33 @@ func _restart_reading() -> void:
 func _skip_reading() -> void:
 	voice_skip_requested.emit()
 	_restore_response_focus()
+
+func _toggle_subtitles() -> void:
+	settings["subtitles"] = not bool(settings.get("subtitles", true))
+	_sync_subtitles()
+	settings_changed.emit(settings.duplicate())
+	_restore_response_focus()
+
+func _sync_subtitles() -> void:
+	# Keep the player's preference intact when the text is the only way to read a scene.
+	var show_text := _voice_cc.disabled or bool(settings.get("subtitles", true))
+	_voice_cc.set_pressed_no_signal(show_text)
+	_voice_cc.tooltip_text = "Hide subtitles" if show_text else "Show subtitles"
+	if _voice_cc.disabled:
+		_voice_cc.tooltip_text = "Text stays visible when speech is muted, unavailable or skipped."
+	if show_text == _prose.visible:
+		return
+	_prose.visible = show_text
+	_prose_hint.visible = show_text and _prose.get_v_scroll_bar().visible
+	_scroll_axis = 0.0
+	if _follow_motion != null and _follow_motion.is_valid():
+		_follow_motion.kill()
+	if show_text and _voice_reading and _active_paragraph >= 0:
+		_manual_scroll = false
+		# A scene opened with captions off has not measured its wrapped lines yet.
+		await get_tree().process_frame
+		if _active_paragraph >= 0:
+			_follow_line(_paragraphs[_active_paragraph])
 
 # Mouse clicks on voice controls shouldn't leave Enter/A repeating the audio.
 func _restore_response_focus() -> void:
@@ -1279,12 +1315,21 @@ func _voice_input(event: InputEvent) -> bool:
 		return false
 	var replay := false
 	var skip := false
+	var captions := false
 	if event is InputEventKey and event.pressed and not event.echo and not event.is_command_or_control_pressed() and not event.alt_pressed:
 		replay = event.keycode == KEY_R
 		skip = event.keycode == KEY_X
+		captions = event.keycode == KEY_T
 	elif event is InputEventJoypadButton and event.pressed:
 		replay = event.button_index == JOY_BUTTON_LEFT_SHOULDER
 		skip = event.button_index == JOY_BUTTON_RIGHT_SHOULDER
+		captions = event.button_index == JOY_BUTTON_Y
+	if replay or skip or captions:
+		# Handled shortcuts never reach the parent input-device detector.
+		set_input_device(event is InputEventJoypadButton)
+	if captions and not _voice_cc.disabled:
+		_toggle_subtitles()
+		return true
 	if replay and not _voice_replay.disabled:
 		_restart_reading()
 		return true
@@ -1293,14 +1338,16 @@ func _voice_input(event: InputEvent) -> bool:
 		return true
 	return false
 
-func set_voice_state(available: bool, speaking: bool, audible: bool) -> void:
+func set_voice_state(available: bool, speaking: bool, audible: bool, complete: bool = false) -> void:
 	if not is_instance_valid(_voice_row) or current_screen not in ["dialogue", "ending"]:
 		return
 	_voice_row.visible = available
 	_voice_caption.text = "AI-generated voices" if audible else "AI voices muted"
 	_voice_replay.disabled = not audible
 	_voice_skip.disabled = not speaking
+	_voice_cc.disabled = not (available and audible and (speaking or complete))
 	_voice_reading = speaking
+	_sync_subtitles()
 	_voice_speaker.visible = speaking
 	_voice_track.self_modulate.a = 1.0 if speaking else 0.0
 	if not speaking:
@@ -1429,8 +1476,9 @@ func _add_settings(parent: Node) -> void:
 	_toggle(parent,"Story mode","Gentler combat. Every story choice remains yours.","story_mode")
 	_toggle(parent,"Mute audio","Silence voices, music, surf, and effects.","muted")
 	if has_recordings:
-		_toggle(parent,"Voice acting","AI-generated performances. The full text always remains visible.","voice_enabled")
+		_toggle(parent,"Voice acting","Hear AI-generated performances in conversations and endings.","voice_enabled")
 		_setting_slider(parent, "Voice volume", "voice_volume", 0.0, 1.0, 0.85)
+		_toggle(parent,"Subtitles","Show the full text alongside voices. Text always appears if you mute or skip speech.","subtitles")
 	_toggle(parent,"Reduced motion","Reduce camera movement and interface transitions.","reduced_motion")
 	_toggle(parent,"Dense vegetation","Full grass and tree detail. Turn off for a lighter scene.","showcase_environment")
 	_toggle(parent,"Larger text","Increase reading size throughout the interface.","large_text")
@@ -1578,6 +1626,7 @@ func show_ending(title: String, body: String) -> void:
 	p.offset_left = -minf(418, root.size.x * .40)
 	p.offset_right = -p.offset_left
 	var c := _vbox(p, 13)
+	c.alignment = BoxContainer.ALIGNMENT_CENTER
 	var sigil := Sigil.new()
 	sigil.custom_minimum_size = Vector2(58, 58)
 	sigil.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1602,8 +1651,8 @@ func show_ending(title: String, body: String) -> void:
 	var return_button := _button("Return to the beginning", func() -> void: title_requested.emit(), true)
 	for button: Button in [morning, return_button]:
 		button.custom_minimum_size.x = 266
+		button.focus_entered.connect(func() -> void: _response_focus = button)
 		actions.add_child(button)
-	_response_focus = return_button
 	return_button.grab_focus()
 	_fade_in(c)
 

@@ -6,6 +6,7 @@ the web game ships ordinary MP3 files and never calls OpenAI.
 """
 import argparse
 from array import array
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import base64
 import hashlib
 import io
@@ -15,7 +16,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import struct
 import subprocess
 import sys
 import tempfile
@@ -105,20 +105,32 @@ def mood(context, actor):
 BEATS = {
     'Last night I watched': 'You saw this yourself. A pause before the last sentence. Almost laugh at the impossible tenderness of it.',
     'We used to sing': 'Keep the memory fond, then drop your eyes at the mention of your uncle. Speak the line, unpitched.',
-    'Thessa. Gods': 'Try her name carefully for the first time in years. Take a breath, relief surprising you.',
+    'Thessa. Gods': 'Breathe in before speaking. Carefully pronounce Thessa, with the clear unvoiced TH of thin and stress on THESS. Take a breath, relief surprising you.',
     'Those chains?': 'A confession. Your own family did this. Speak low and close.',
-    "I'll get everyone uphill": 'Make the decision in the moment. Exhale. A promise to this one person.',
+    "I'll get everyone uphill": 'A promise to this one person. Quiet, determined and kind. Exact words only.',
     'I kept them safe.': 'The first time is an accusation through clenched teeth. The second is to yourself, much softer.',
-    'Please.': 'A single breath after Please. Be quiet, human and very clear.',
+    'Please.': 'Quiet, vulnerable, very clear. Deliver just the line. Plain text, no stage directions.',
     'I can hear the sea': 'The unexpected joy of hearing the water. Let a silence open up before the last three words.',
     'I cannot carry': 'Give a friend permission to let you go. Steady and clear. Nothing left to prove.',
     'My mother said': 'Share something you have not told anyone in years. Ease into a smile.',
-    "I'd like to notice": 'Risk asking for something. A little catch before the conditional, giving them room to say no.',
+    "I'd like to notice": 'Risk asking for something. A soft smile on notice. Say the line smoothly and only once.',
     'I slept through': 'This is a private joke. Still astonished that you were allowed to rest.',
     'First time in nine': 'A half smile on the first word. The relief finally lands.',
-    'Across the harbor': 'Pause to count the flashes. You recognize the signal and the memory warms your voice.',
+    'Across the harbor': 'Recognize a familiar signal. Let that memory warm your voice. Do not count aloud or add words.',
     'Please tell me': 'You see your friend dripping wet. Tease them gently, already checking for injuries.',
-    'Wait. Bronze': 'A thought suddenly clicks. Speak quickly then slow right down for the promise.',
+    'Wait. Bronze': 'A thought suddenly clicks. Give the name Ione all three syllables, eye-OH-nee. Slow down for the promise.',
+    'Beyond the arch': 'Low, clear American English. Give Beyond both syllables distinctly. Use only the supplied words.',
+    'The returning tide': 'Quiet American English. Give Ione all three syllables, eye-OH-nee, with gentle emphasis on the last vowel.',
+    'Thessa rises': 'Tender American English. Enunciate the opening TH, as in thin, in THESS-uh. Separate She asks for a boat from the line before it.',
+    'The sea in your blood': 'Intimate American voice. Enunciate every syllable of Poseidon, poh-SIGH-dun, clearly.',
+    'The village memorial': 'American English. Read the names with particular care. Thessa starts with the TH in thin. Nacre sounds like NAY-ker, with the N of night.',
+    'The voice breaks': 'Keep your usual American accent. A brief pause between sentences and a little dread on the last words.',
+    'The path ends': 'Clear American English, an intimate warning. Articulate each consonant in bronze chains disappear.',
+    'The words scrape': 'A shiver of compassion. Very clear American English. Enunciate dragged, with a distinct D.',
+    'Morning reaches': 'Gentle American English. Nacre is NAY-ker with a clear initial N. A very tired but peaceful morning.',
+    'A voice rises': 'One short sentence, read naturally in American English. Start with A and finish on stone. No introduction.',
+    'Ione touches': 'Warm and observant. Ione has three syllables, eye-OH-nee. The recording must begin with Ione and end with lantern.',
+    'Ione finds': 'One short sentence. Read Ione as eye-OH-nee and quay as key. Stop after quay, with no other words.',
 }
 
 
@@ -201,6 +213,10 @@ def credential():
     raise RuntimeError('OPENAI_API_KEY is not configured. Use secure local key setup; never commit a key.')
 
 
+class TranscriptMismatch(ValueError):
+    """This one take needs editorial review. Other lines can still be recorded."""
+
+
 def request_take(take, key):
     payload = dict(model=take['model'], modalities=['text', 'audio'], store=False,
                    audio=dict(voice=take['voice'], format='wav'),
@@ -222,17 +238,32 @@ def request_take(take, key):
         raise RuntimeError('Incomplete or missing audio response; no take was published.')
     transcript = audio.get('transcript', '')
     if words(transcript) != words(take['text']):
-        raise RuntimeError('Transcript differs from the script; rejected take. Rerun to record a new take.')
+        rejected = WORK / 'rejected'
+        rejected.mkdir(exist_ok=True)
+        stem = digest(take['text'])[:12] + '-' + digest(transcript)[:12]
+        atomic_json(rejected / (stem + '.json'), dict(requested=take['text'], transcript=transcript))
+        (rejected / (stem + '.wav')).write_bytes(base64.b64decode(audio['data'], validate=True))
+        raise TranscriptMismatch('Transcript differs from the script. Review the rejected take in .build/voice/rejected.')
     wav = base64.b64decode(audio['data'], validate=True)
     return wav, dict(transcript=transcript, model=data.get('model', take['model']), usage=data.get('usage', {}))
 
 
 def inspect_wav(data):
     with wave.open(io.BytesIO(data), 'rb') as source:
-        rate, channels, width, frames = source.getframerate(), source.getnchannels(), source.getsampwidth(), source.getnframes()
+        rate, channels, width = source.getframerate(), source.getnchannels(), source.getsampwidth()
         if width != 2 or channels not in (1, 2) or rate < 16000:
             raise ValueError('Expected 16-bit speech audio at 16 kHz or higher.')
-        samples = struct.unpack('<' + 'h' * (frames * channels), source.readframes(frames))
+        # A streamed RIFF may use 0xffffffff for the data size. Never allocate
+        # from that sentinel or use it as the length of the performance.
+        payload = source.readframes(len(data) // (channels * width))
+        if len(payload) % (channels * width):
+            raise ValueError('Truncated PCM frame.')
+        frames = len(payload) // (channels * width)
+        if source.getnframes() not in (frames, 0xffffffff // (channels * width)):
+            raise ValueError('Truncated WAV recording.')
+        samples = array('h', payload)
+        if sys.byteorder != 'little':
+            samples.byteswap()
     duration = frames / rate
     rms = math.sqrt(sum(float(x) ** 2 for x in samples) / max(1, len(samples))) / 32768
     clipped = sum(abs(x) >= 32760 for x in samples) / max(1, len(samples))
@@ -328,12 +359,36 @@ def publish_manifest(plan):
     return len(complete)
 
 
+def record_one(take_id, take, key):
+    raw = WORK / 'takes' / (take_id + '.wav')
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    metadata = take_metadata(take_id)
+    if raw.is_file() and metadata.get('take') == take and metadata.get('raw_sha256') == hashlib.sha256(raw.read_bytes()).hexdigest():
+        wav = raw.read_bytes()
+    else:
+        print(f"Recording {take['actor']}: {take['text'][:72]}", flush=True)
+        wav, metadata = request_take(take, key)
+        # Persist the matched response before processing it. A local decoder
+        # failure must not require a second paid generation.
+        raw.write_bytes(wav)
+        metadata.update(take=take, raw_sha256=hashlib.sha256(wav).hexdigest())
+        atomic_json(raw.with_suffix('.json'), metadata)
+    metadata.update(inspect_wav(wav))
+    encoded = ASSETS / (take_id + '.mp3')
+    metadata['cue'] = master(take, raw, encoded)
+    metadata['file_sha256'] = hashlib.sha256(encoded.read_bytes()).hexdigest()
+    atomic_json(raw.with_suffix('.json'), metadata)
+    return metadata['seconds']
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['plan', 'record', 'check'])
     parser.add_argument('--godot', default=shutil.which('godot') or '/Applications/Godot.app/Contents/MacOS/Godot')
     parser.add_argument('--limit', type=int, default=1, help='Maximum new takes; default is one audition. No automatic retries.')
     parser.add_argument('--actor', choices=CAST, help='Record only this actor for auditions.')
+    parser.add_argument('--auditions', action='store_true', help='Limit the batch to one first take for each actor.')
+    parser.add_argument('--jobs', type=int, default=1, choices=range(1, 7), help='Concurrent recording requests, default 1.')
     args = parser.parse_args()
     if args.limit < 1:
         parser.error('--limit must be positive')
@@ -368,27 +423,42 @@ def main():
         raise RuntimeError('ffmpeg is required to normalize and encode recordings.')
     key = credential()
     ASSETS.mkdir(parents=True, exist_ok=True)
-    count = 0
+    batch = {}
+    seen = set()
     for take_id, take in plan['takes'].items():
-        if (args.actor and take['actor'] != args.actor) or valid_take(take_id, take):
+        actor = take['actor']
+        if (args.actor and actor != args.actor) or (args.auditions and actor in seen):
             continue
-        print(f"Recording {take['actor']}: {take['text'][:72]}", flush=True)
-        wav, metadata = request_take(take, key)
-        metadata.update(inspect_wav(wav))
-        # Keep the original take for listening/review outside the public export.
-        raw = WORK / 'takes' / (take_id + '.wav')
-        raw.parent.mkdir(parents=True, exist_ok=True)
-        raw.write_bytes(wav)
-        encoded = ASSETS / (take_id + '.mp3')
-        metadata['cue'] = master(take, raw, encoded)
-        metadata.update(take=take, file_sha256=hashlib.sha256(encoded.read_bytes()).hexdigest())
-        atomic_json(raw.with_suffix('.json'), metadata)
-        count += 1
-        complete = publish_manifest(plan)
-        print(f"Saved {metadata['seconds']:.1f}s · {complete}/{len(plan['scenes'])} scenes complete", flush=True)
-        if count >= args.limit:
+        seen.add(actor)
+        if valid_take(take_id, take):
+            continue
+        batch[take_id] = take
+        if len(batch) >= args.limit:
             break
-    print(f"Recorded {count} takes. {publish_manifest(plan)}/{len(plan['scenes'])} scenes ready.")
+    count = 0
+    rejected = []
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        pending = {pool.submit(record_one, ident, take, key): ident for ident, take in batch.items()}
+        try:
+            for job in as_completed(pending):
+                try:
+                    seconds = job.result()
+                except TranscriptMismatch as error:
+                    rejected.append(pending[job])
+                    print(f"Rejected {pending[job]}: {error}", flush=True)
+                    continue
+                count += 1
+                print(f"Saved {pending[job]} · {seconds:.1f}s · {count}/{len(batch)}", flush=True)
+        except BaseException:
+            for job in pending:
+                job.cancel()
+            raise
+        finally:
+            pool.shutdown(wait=True)
+            complete = publish_manifest(plan)
+            print(f"{complete}/{len(plan['scenes'])} scenes ready.")
+    if rejected:
+        raise RuntimeError(f"{len(rejected)} take(s) failed transcript review. No automatic retries.")
 
 
 if __name__ == '__main__':

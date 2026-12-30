@@ -22,6 +22,7 @@ var muted := false
 var volume := 0.85
 var paused := false
 var speaking := false
+var completed := false
 var available := false
 var _catalogue: Dictionary = {}
 var _clips: Array = []
@@ -90,6 +91,7 @@ func replay() -> void:
 		return
 	_player.stop()
 	paused = false
+	completed = false
 	_index = 0
 	_offset = 0.0
 	progress = 0.0
@@ -107,12 +109,14 @@ func stop() -> void:
 	_index = 0
 	paused = false
 	available = false
+	completed = false
 	current_key = ""
 	_set_speaking(false)
 	state_changed.emit()
 
 func skip() -> void:
 	_player.stop()
+	completed = false
 	_index = _clips.size()
 	_clear_segment()
 	_set_speaking(false)
@@ -130,6 +134,7 @@ func _sync_pause() -> void:
 func _next() -> void:
 	if _index >= _clips.size():
 		progress = 1.0
+		completed = true
 		_clear_segment()
 		_set_speaking(false)
 		state_changed.emit()

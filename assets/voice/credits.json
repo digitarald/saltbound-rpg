@@ -1,0 +1,1296 @@
+{
+  "schema": 1,
+  "provider": "OpenAI",
+  "disclosure": "AI-generated voices",
+  "source": "Original Saltbound script; original synthetic performances, no voice cloning.",
+  "recordings": {
+    "54b1e6d55c8e2d9e12f888c3": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Years after Camp Half-Blood, your camp beads still knock against your collar. Chiron sent a letter, a prophecy, and absolutely no ferry timetable.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Invite the listener into a beautiful, uneasy place. A small amused turn on the ferry timetable.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Years after Camp Half-Blood, your camp beads still knock against your collar. Chiron sent a letter, a prophecy, and absolutely no ferry timetable.",
+      "seconds": 12.05,
+      "file_sha256": "0a4364f145a5928c3ca2af53cd3b86e8d21d13c007a9704c1147fecc82c933e1",
+      "cue_sha256": "7e4499f1cbea2bea63044e74f511ba089e91cbf9c71beab4a1dde04e1bf6b131"
+    },
+    "c93d208da0946e4ead4721cb": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The Mist hides Nacre's broken temples from mortal eyes. You see the chains.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Invite the listener into a beautiful, uneasy place. A small amused turn on the ferry timetable.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The Mist hides Nacre's broken temples from mortal eyes. You see the chains.",
+      "seconds": 6.85,
+      "file_sha256": "c34e01fe17a94c588907b618c343390a839f9fe7f399422d2d5ec80395c06433",
+      "cue_sha256": "d68acc678ca460097ecf08ef03b452268dbf8643368fed1fcccc418ea79a30cc"
+    },
+    "6a4412fc7c493861202d9a17": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "You could turn around. You're grown now. Camp doesn't get to send you anywhere.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Invite the listener into a beautiful, uneasy place. A small amused turn on the ferry timetable.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You could turn around. You're grown now. Camp doesn't get to send you anywhere.",
+      "seconds": 5.45,
+      "file_sha256": "4cd23dc1e2944e98b0f94d365a8cbf122141245d5508313c8fda716055726f42",
+      "cue_sha256": "df7a61e9e16c422492f2fe4d72bdf9f435262ee1fafb8afef1fc6a81cc876048"
+    },
+    "2d51ad1af7a1080e143ce2a5": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Across the harbor, someone blinks a lamp. Three short flashes. The old signal for a camper coming home.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Recognize a familiar signal. Let that memory warm your voice. Do not count aloud or add words.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Across the harbor, someone blinks a lamp. Three short flashes. The old signal for a camper coming home.",
+      "seconds": 9.3,
+      "file_sha256": "3bea524f33de6e629838a70878347074bd6d306ed3a437ec8220873e606594ea",
+      "cue_sha256": "3852cc157ded0f340628d7ade95ddd6f0f343a673bbb9001ff5fb36314113d67"
+    },
+    "6aeb557760e289a201cfa179": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "I'm Ione. They, them. You saw the light? I was starting to think I'd got the signal backwards.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A guarded welcome: test whether this stranger will listen before drawing a sword.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I'm Ione. They, them. You saw the light? I was starting to think I'd got the signal backwards.",
+      "seconds": 7.7,
+      "file_sha256": "d0a622e4737b6038a0bcaf924ba8598089ce58c7ddd841924cf356442b42ead9",
+      "cue_sha256": "9dfacb8461b6c5e30befc1a0d5b95cfb4ab574de5b92d9fc4b66314903f28580"
+    },
+    "7a12c10f0810a05916f3c1fb": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Poseidon's kid, huh? All right. Tell me what you make of this.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A guarded welcome: test whether this stranger will listen before drawing a sword.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Poseidon's kid, huh? All right. Tell me what you make of this.",
+      "seconds": 5.9,
+      "file_sha256": "bdac9f7391e3583725bcfb35e32e2adbaa07227741ce3de8b0bcf1d009dc7f4d",
+      "cue_sha256": "2d10a6758a7e64695621c2530240b00e89e0939b986c983ed25475ef9a862cfd"
+    },
+    "cbec46b1a8fcfb0a3ccf830e": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Every night, something walks out of the tide. The elders want you to kill it.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A guarded welcome: test whether this stranger will listen before drawing a sword.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Every night, something walks out of the tide. The elders want you to kill it.",
+      "seconds": 5.25,
+      "file_sha256": "124569c4b7d259583def4817f2b83640ba6640aa2d47ce13198c4e78922749a1",
+      "cue_sha256": "3d293d5eaf46b8de1c6993976664b0448ed4b2563f7b371bfe8615fa63127c52"
+    },
+    "2149194cb9ca70702513dc8a": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Last night I watched it carry a little girl out of the surf. It went back for her mitten.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: You saw this yourself. A pause before the last sentence. Almost laugh at the impossible tenderness of it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Last night I watched it carry a little girl out of the surf. It went back for her mitten.",
+      "seconds": 7.85,
+      "file_sha256": "88f705d2eda28c4e9621a79fe0ef47fd2b0c63081ace7fd750d10617bcbec324",
+      "cue_sha256": "709ac9d42c64242641b8fb50edf5ab64d715f7b894d65d7146b01483ab1ae939"
+    },
+    "7f12dd7a965abaf0de8829c2": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "See the brass ring halfway up the tower? That's where we tied the boats. Nine tides ago. A daughter of Poseidon held the water there until it fell.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: Admit a painful history; shame gives way to a small stubborn hope.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "See the brass ring halfway up the tower? That's where we tied the boats. Nine tides ago. A daughter of Poseidon held the water there until it fell.",
+      "seconds": 12.65,
+      "file_sha256": "4714665a289c5a43dda49fff85a7c31e8aaca464ac1edc0cbb6861d17fb48fc4",
+      "cue_sha256": "518021f87fdbb28c7703cbe98c5da28a08f3c89dcd3560720c7db1bdac37e32f"
+    },
+    "8b5a8923d6bbe5ffbe909656": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "We used to sing her name every time a boat came in. Now if I so much as hum the tune, my uncle leaves the room.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: Keep the memory fond, then drop your eyes at the mention of your uncle. Speak the line, unpitched.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "We used to sing her name every time a boat came in. Now if I so much as hum the tune, my uncle leaves the room.",
+      "seconds": 8.4,
+      "file_sha256": "c9f20d2d456f99c0a1be12f66cb37f2a2f30cf1f27f5993a17abf102d641b1ee",
+      "cue_sha256": "f9f94717cef6c2646c66144ef5bb8b572e8d3a29f34a7ae8368e6b266560f682"
+    },
+    "d1e7c553431dac709a15ca67": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Try the nets, the old bell and the memorial. And if anyone asks who sent you, tell them it was me.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: Admit a painful history; shame gives way to a small stubborn hope.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Try the nets, the old bell and the memorial. And if anyone asks who sent you, tell them it was me.",
+      "seconds": 8.0,
+      "file_sha256": "e0dd0a39fdb23c148d3b479acb93332ab459df5f80a3b6ec9a4ef5e2e7317ad4",
+      "cue_sha256": "e2b104dd165da59c73a3366fa667ca08f8bc6bbd4db0179eca5ec976251ae42f"
+    },
+    "7d72968fa3255a05c0da6933": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "I could tell you what I think. Trouble is, half the people I'd be accusing are family.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: Clear practical directions, with confidence in the listener.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I could tell you what I think. Trouble is, half the people I'd be accusing are family.",
+      "seconds": 6.8,
+      "file_sha256": "92515cb1e10f4e5c516b401457c922d0da920ced2d187f5d8572f5e33a8a160e",
+      "cue_sha256": "5f5f914da1807d72456c413b6da2ae6d6b9ffc40ead315632715f711e3ece688"
+    },
+    "7c04627c5ad0dde31877470e": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Look at the nets out west, the bell to the east, and the memorial up north.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: Clear practical directions, with confidence in the listener.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Look at the nets out west, the bell to the east, and the memorial up north.",
+      "seconds": 5.0,
+      "file_sha256": "52ec2c996899e872a92837859b47e4c1a59caf9fb4991835ad9f39229e73160f",
+      "cue_sha256": "dcfe174d0caef49dde123a52d08aad149b595fc093feb77b2c6ba02ff3d1793a"
+    },
+    "5818eaf3519348f86d712977": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Use your divine sight. The things we try to forget leave the brightest traces.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: Clear practical directions, with confidence in the listener.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Use your divine sight. The things we try to forget leave the brightest traces.",
+      "seconds": 6.2,
+      "file_sha256": "043f46081cf167f536f3bc30e9fe68e85af0e3f0092f6441ed1272e33764cbe1",
+      "cue_sha256": "28c1581077ff2a2a7c84ae8e0a38f5f534bc59e4e9b00d5fcbedb2cdc03993b7"
+    },
+    "ec7bc2fcb35a4695a7950c5a": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Cool water closes your wounds. Beside the basin, a bronze box holds fresh ambrosia portions. Someone has prepared for a difficult return.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Cool water closes your wounds. Beside the basin, a bronze box holds fresh ambrosia portions. \n\nSomeone has prepared for a difficult return.",
+      "seconds": 11.65,
+      "file_sha256": "2caba621334f7c39163425fa861b87cf577e6f3f3098ea61a174ae0b51d9d763",
+      "cue_sha256": "82a725882ace2182d47904ceabe3cbdbb309f193d0456a7f3569133d0ac5b266"
+    },
+    "626e64281698f0c9c5c4a6fa": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Beyond the arch, a woman's voice is caught beneath a creature's cry. Understand the binding before you enter.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Low, clear American English. Give Beyond both syllables distinctly. Use only the supplied words.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Beyond the arch, a woman's voice is caught beneath a creature's cry. Understand the binding before you enter.",
+      "seconds": 8.0,
+      "file_sha256": "57bfd0d52fbce0b8e3e16432e81f8300bff03d2e27db6e7d47e256a8727de1cc",
+      "cue_sha256": "e059098c0620260b3e93b28965974379900750a72997d6798dfba4f5408e974f"
+    },
+    "63e6f22e6fb3d34a196de4f9": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Thessa. Gods, it feels good to say it.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: Breathe in before speaking. Carefully pronounce Thessa, with the clear unvoiced TH of thin and stress on THESS. Take a breath, relief surprising you.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Thessa. Gods, it feels good to say it.",
+      "seconds": 5.3,
+      "file_sha256": "c0391f7a1f9c257db54c865f39fd90be2d34115acf706dca153686c2651ec45f",
+      "cue_sha256": "4ab2cd5cdcb8e90e0e0abaa3a5c436067d632cba2df6064f0ebb1c4028063c1f"
+    },
+    "db1047ac0d8073e42bfb5e45": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "She promised nine safe tides. The elders swore on the Styx they'd let her go after the ninth.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: The truth finally spoken aloud. Grief turns into a decision to act.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She promised nine safe tides. The elders swore on the Styx they'd let her go after the ninth.",
+      "seconds": 7.25,
+      "file_sha256": "78bc98c68d1310efaa1a5b3d4329118fb1c3dcbbae658d61c9d7acbb73819383",
+      "cue_sha256": "c93b935cadadec3f4c41778e45b4ac49b1d2986931055978540ed0c79657a267"
+    },
+    "9e1068e21aa8ddd287210a20": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Those chains? My uncle forged them the night before she was due to go free. You can break the bronze. The Styx will deal with the oath.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A confession. Your own family did this. Speak low and close.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Those chains? My uncle forged them the night before she was due to go free. You can break the bronze. The Styx will deal with the oath.",
+      "seconds": 10.65,
+      "file_sha256": "dcd84db5686fbea1277bfbaf5f8e7288b4f3123ffa6342b0d078a02d029cf00e",
+      "cue_sha256": "2b5b10cc7f743c1f471a5fc1f820a31af1a9996f36a627782fb7688a80dae18a"
+    },
+    "7fe346d1f072ae7e3bf46550": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "I'll get everyone uphill. If the sea comes back, it comes back.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A promise to this one person. Quiet, determined and kind. Exact words only.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I'll get everyone uphill. If the sea comes back, it comes back.",
+      "seconds": 5.4,
+      "file_sha256": "cad2122149c64edaf01ac8fe52de4e09b96832aaedaff9b2f912affe5218f795",
+      "cue_sha256": "bb87686ed9633c1ac027d73e063b4f7e494dacf89ca6923c9b1d13af6fd73c37"
+    },
+    "092808838cc0624387f002a6": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "She's your half-sister. I'm sorry you had to meet her like this.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: The truth finally spoken aloud. Grief turns into a decision to act.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She's your half-sister. I'm sorry you had to meet her like this.",
+      "seconds": 5.25,
+      "file_sha256": "e75fe87f995591c0b43ff388bf23e457c668362b23db52e7b07ab0b1a621032e",
+      "cue_sha256": "7f4a72cf6ccf317bbfb49827a65ae12811b9f07718e62dd2161848bc33c5de07"
+    },
+    "4e6cebcbed7410f9ef95714c": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "For a moment the foam takes the shape of a woman's hand.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Lower the voice slightly; observe with compassion. Tension comes from restraint, not volume.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "For a moment the foam takes the shape of a woman's hand.",
+      "seconds": 4.95,
+      "file_sha256": "01928b7cad2274d49ed01b3c6a8cc710af1f9f1d23a4700c5bf115ca1603e3c6",
+      "cue_sha256": "664f2707a97f7f60920d80e8c8de36f9116e39c13cafc5e6b1e496e63d5cdd1c"
+    },
+    "f120a40059b0ce289eb5d7cc": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "I remember the names of every boat. The weight of every child I carried. But my own name—",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Thessa, an adult daughter of Poseidon, exhausted after protecting a village that imprisoned her. A grounded human voice underneath strain. Defiant dignity, fragile breath, no monster filter, no melodramatic sobbing. Scene direction: Reach for a memory that slips away. The unfinished final phrase catches in the breath.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I remember the names of every boat. The weight of every child I carried. But my own name—",
+      "seconds": 8.05,
+      "file_sha256": "c0f4e32dcdf2c7f13ad7b4e6feccd1081b9190e5a04b2eecc3d2bb36a4676add",
+      "cue_sha256": "05151f6c643d6333265115096b614b8139d04c097c4826c6becf2b42b492b315"
+    },
+    "b85168b287c5e93d38cfccac": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The voice breaks. Somewhere beyond the ruined court, a chain draws tight.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Keep your usual American accent. A brief pause between sentences and a little dread on the last words.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The voice breaks. Somewhere beyond the ruined court, a chain draws tight.",
+      "seconds": 6.0,
+      "file_sha256": "6f770ad762434c32a43f0b08a104afec03b3ae2d13f07ab0fca42c9feb2b568d",
+      "cue_sha256": "6e021d09d6d14daf176653417862d8abfd43087026cab528d474fc3f849521f6"
+    },
+    "92d72e11ac45a2fa09d78cf4": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "A child in red mittens. A promise scratched into a bell. A name you can finally put to the face in the stone.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "A child in red mittens. \n\nA promise scratched into a bell. \n\nA name you can finally put to the face in the stone.",
+      "seconds": 11.3,
+      "file_sha256": "245f441a1bc0d548b0bd83f0ab1ea0892cb246d2b03f01a115b5f26ae6dbd687",
+      "cue_sha256": "85b77f5dea89cff3b79aaba7a9061b7063c376e0dca3bff53234065898391d86"
+    },
+    "67aa6ab1b927c85c3ff5c59f": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Thessa kept her promise. Nacre didn't.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Thessa kept her promise.\n\nNacre didn't.",
+      "seconds": 4.65,
+      "file_sha256": "0893dd6b7851ae99e22248c33eccd8ec5fc7185fc820c38c5a09cde5b8e64511",
+      "cue_sha256": "b35a0e040f71acc9d34f7aa5dfe66357baedae5c5c249d2a97f8f730bd9acb68"
+    },
+    "5092b88185f6a65d3d859f85": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Celestial bronze can wound the guardian. Moonwort oil might cut through the binding. There's still one thing you need to know.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Celestial bronze can wound the guardian. Moonwort oil might cut through the binding. There's still one thing you need to know.",
+      "seconds": 8.2,
+      "file_sha256": "14a93c89b3d7d0a63fd5a4158db87a1c5a7584f0105595912411e78e223a9333",
+      "cue_sha256": "a769c86d87dd128a2ab48ba9bca59130b4f78ae10e69345d99759ae3f12261ed"
+    },
+    "73fb526b4bf2ef7c5f47c113": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Who put those chains on her? Ask Ione.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Who put those chains on her? Ask Ione.",
+      "seconds": 3.65,
+      "file_sha256": "d9983d0639358baadb07cca6c104fbc4e6f6b3977ef8d8fb06a1f4438e484899",
+      "cue_sha256": "293603528c5d829dec0719ab198b00e3bfde6d8d46dcce655f5ef589f9fd916e"
+    },
+    "242a1732de1fd47b27a00d99": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The path ends where the old temple meets the water. Bronze chains disappear into a pool as still as glass.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Clear American English, an intimate warning. Articulate each consonant in bronze chains disappear.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The path ends where the old temple meets the water. Bronze chains disappear into a pool as still as glass.",
+      "seconds": 8.7,
+      "file_sha256": "507415d35de7c2434e9c86e5101469d8066637dcec80945b3901c59125ce94df",
+      "cue_sha256": "9929719a650270df991257cbac5cccd4d3bd3e41de8a46e09a8dafe4eb25e51b"
+    },
+    "2a3caf06a7483ce74611a182": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "A voice rises through the stone.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: One short sentence, read naturally in American English. Start with A and finish on stone. No introduction.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "A voice rises through the stone.",
+      "seconds": 3.5,
+      "file_sha256": "d8964ed78261a0e572628ad26860ac99f56bdd67671ef18416d7cdafd7c1e5f1",
+      "cue_sha256": "2ecd92b040942051a4978b9266c346b07b3b322691977c8c82107f98e50f0e3b"
+    },
+    "c8669ec1431b8dfd291a340a": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "If I stop holding the sea back, who catches it?",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Thessa, an adult daughter of Poseidon, exhausted after protecting a village that imprisoned her. A grounded human voice underneath strain. Defiant dignity, fragile breath, no monster filter, no melodramatic sobbing. Scene direction: Ask a real, frightened question. Who will protect everyone if you finally stop?",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "If I stop holding the sea back, who catches it?",
+      "seconds": 6.35,
+      "file_sha256": "d8d87000edbb5ab0d1989642e1d0be4f4ccc1545411d80949fbd5c4b3158c243",
+      "cue_sha256": "6ac74b2d1f5ed29fa0f14dbb8776a476fd3bd582babc64a754f503ab922b5587"
+    },
+    "d8be943dcdb435f0d3903d70": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Your celestial-bronze blade answers with a low, uncertain hum.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Lower the voice slightly; observe with compassion. Tension comes from restraint, not volume.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Your celestial-bronze blade answers with a low, uncertain hum.",
+      "seconds": 5.3,
+      "file_sha256": "4ed0f77efd3572351427409f54f4de3784180652a289d0c439857389172ef857",
+      "cue_sha256": "5677c8166945ab2e625394c61527758214f733fb77ae38ddc5ba0f016e433136"
+    },
+    "3f05b5808ab072b201ec8a21": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "I kept them safe. I kept them safe.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Thessa, an adult daughter of Poseidon, exhausted after protecting a village that imprisoned her. A grounded human voice underneath strain. Defiant dignity, fragile breath, no monster filter, no melodramatic sobbing. Scene direction: The first time is an accusation through clenched teeth. The second is to yourself, much softer.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I kept them safe. I kept them safe.",
+      "seconds": 6.65,
+      "file_sha256": "33ce8415d8627f64f934ee95e2ffaaeb0192ceacf8b628f2a740d96829367361",
+      "cue_sha256": "c925582ec4da6dcace9de56b0a4ba85b46b3fedaec62f933773d770d6e9ce075"
+    },
+    "e3d1c9d726aa271645041a93": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The words scrape out of the creature like stones dragged over a seabed. Then, beneath them, a human voice:",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: A shiver of compassion. Very clear American English. Enunciate dragged, with a distinct D.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The words scrape out of the creature like stones dragged over a seabed. Then, beneath them, a human voice:",
+      "seconds": 9.55,
+      "file_sha256": "b327b2802e7fb5e383b6c00fd70787e417d6c0c43b3e10890d7696ef115ff499",
+      "cue_sha256": "60e9bfa597d75eca29c1c9b9fdabae30013e6f3e4bcba993cd5ac53b0e153052"
+    },
+    "3fc6ab8b9fde689769caf999": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "Please. Don't let the chains make this choice for me.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Thessa, an adult daughter of Poseidon, exhausted after protecting a village that imprisoned her. A grounded human voice underneath strain. Defiant dignity, fragile breath, no monster filter, no melodramatic sobbing. Scene direction: Quiet, vulnerable, very clear. Deliver just the line. Plain text, no stage directions.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Please. Don't let the chains make this choice for me.",
+      "seconds": 5.2,
+      "file_sha256": "62211f54ccf274cfcea08a88cbf1ad8da3bb2421b5a63da03222b9ce0c60f28a",
+      "cue_sha256": "67e28b4c6e18100f147295421be67c4d17d32e3b10278fcb92dc8c0f529e939c"
+    },
+    "325510be64edc2c3ce699802": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The guardian kneels. Beneath the broken shell, a woman watches you without blinking.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Lower the voice slightly; observe with compassion. Tension comes from restraint, not volume.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The guardian kneels. Beneath the broken shell, a woman watches you without blinking.",
+      "seconds": 8.15,
+      "file_sha256": "3675885add55a01f25ff99930b0a6fe741f676bc734b780f35569238eb27bbe1",
+      "cue_sha256": "1853f7c140a13411bd1f09555ca98e6bb0380d724128caf4e33897dc71385ad1"
+    },
+    "f4005c3199ae349071ac098a": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "I can hear the sea again. Not orders. Just the sea.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Thessa, an adult daughter of Poseidon, exhausted after protecting a village that imprisoned her. A grounded human voice underneath strain. Defiant dignity, fragile breath, no monster filter, no melodramatic sobbing. Scene direction: The unexpected joy of hearing the water. Let a silence open up before the last three words.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I can hear the sea again. Not orders. Just the sea.",
+      "seconds": 6.25,
+      "file_sha256": "68a6844abc7911caf1a4f5232607dd1ac7223dfff7e59bc771b6803a537f24bb",
+      "cue_sha256": "dc3b24bb07dbed0ddfb8093e70c031c438232da1be966133ddeb8c5768e4bb48"
+    },
+    "ff6b65b88abf0c5b5d722bdd": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "One chain remains. It runs through her heart and into the bedrock beneath Nacre.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Lower the voice slightly; observe with compassion. Tension comes from restraint, not volume.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "One chain remains. It runs through her heart and into the bedrock beneath Nacre.",
+      "seconds": 6.15,
+      "file_sha256": "79be3112de6d22d925650378c19feecfe5d2c3e75e085550d12c161fa7e88807",
+      "cue_sha256": "405419942169559db1a6489e652eb74e303490aacc078c4e8048087f192b0f26"
+    },
+    "6dad011296f3752da71e9053": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "I cannot carry them another night. Give me the sea, or give me an ending.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Thessa, an adult daughter of Poseidon, exhausted after protecting a village that imprisoned her. A grounded human voice underneath strain. Defiant dignity, fragile breath, no monster filter, no melodramatic sobbing. Scene direction: Give a friend permission to let you go. Steady and clear. Nothing left to prove.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I cannot carry them another night. Give me the sea, or give me an ending.",
+      "seconds": 7.6,
+      "file_sha256": "d2c99ada7e9725231b1a6361f08c2455b95c3894532bc1579c2f683e85af3288",
+      "cue_sha256": "0cc5c417a14319dc11bdd996f91460cf455e8372ba5d2a93351699bb977a881e"
+    },
+    "e28b2f3e1c2895b806643948": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Ione touches the worn cord beside your camp beads, then offers a tiny bronze lantern.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Warm and observant. Ione has three syllables, eye-OH-nee. The recording must begin with Ione and end with lantern.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Ione touches the worn cord beside your camp beads, then offers a tiny bronze lantern.",
+      "seconds": 5.7,
+      "file_sha256": "6d5e74d9daaca8a5975bd7a62827a664bb6e06b986afde23d1696ee705df8186",
+      "cue_sha256": "4460ee62561d5759379265415de1bdf0a7e6cc877700c1ffca4be486334c6c10"
+    },
+    "fae16ba2b3ede01e9a8359f3": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "My mother said a lighthouse isn't a place. It's whoever notices you're missing.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: Share something you have not told anyone in years. Ease into a smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "My mother said a lighthouse isn't a place. It's whoever notices you're missing.",
+      "seconds": 6.45,
+      "file_sha256": "a81e9e600cdb7151d6de60378425e5df3088ff668ea96b46c286223f3b38e1de",
+      "cue_sha256": "763721af08fd2f96e772adc2f2aacf20a100e2fc537ef7ecbc5da84507dc4adb"
+    },
+    "e4d1f24e40ae1cf8d1c0ec8a": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "They press it into your palm.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "They press it into your palm.",
+      "seconds": 3.7,
+      "file_sha256": "6a69aae74ac71efb53c355c1039fb2157f7db7be3d189e134341534e30275f68",
+      "cue_sha256": "8058cf43bf4a75a548fd86168224a8caaa4eac674342344d4c7c7e65d19c67e1"
+    },
+    "01f5ab50e9c5e712269baf2f": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "I'd like to notice, if you'll let me.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: Risk asking for something. A soft smile on notice. Say the line smoothly and only once.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I'd like to notice, if you'll let me.",
+      "seconds": 2.95,
+      "file_sha256": "bdf87ad5d911e173c04656f159fe2af10ab81ad966e3ea2c4c417b2410a7ae54",
+      "cue_sha256": "e1b35ac01d166de8ba33cfde045cbb6b5a8c81b5b2499d150f26c49a58ed1ea8"
+    },
+    "a0b0102b98a74487335da0c1": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Morning reaches Nacre before the fishing boats do. For the first time in nine tides, the sea is simply the sea.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Gentle American English. Nacre is NAY-ker with a clear initial N. A very tired but peaceful morning.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Morning reaches Nacre before the fishing boats do.\n\nFor the first time in nine tides, the sea is simply the sea.",
+      "seconds": 11.1,
+      "file_sha256": "a46daee29f99aeb9f50c9679d909a5cd6954c741e607b702e009ec7a2417fa68",
+      "cue_sha256": "393b25a20440c97cfdb15efa1a9ae15b34421baf267371d76bb5613af71fe410"
+    },
+    "01ec5745692ac2b92f3aaf9d": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Ione finds you at the quay.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: One short sentence. Read Ione as eye-OH-nee and quay as key. Stop after quay, with no other words.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Ione finds you at the quay.",
+      "seconds": 2.3,
+      "file_sha256": "d2f64e04044a3ee13486905935189fa3bbc3fad82eedd7f891d9dc75a22cf126",
+      "cue_sha256": "1f7f1e2d4b23e92d7c0a9fd90a1eeda548ad2761347b92234382921b1cc42f82"
+    },
+    "ed2d15deb111e3caa63d752f": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "I slept through the tide this morning.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: This is a private joke. Still astonished that you were allowed to rest.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I slept through the tide this morning.",
+      "seconds": 2.35,
+      "file_sha256": "27a4904cbac36f1f72367377e69f024c22302f943deb0b1e5b0f1f6ccd6ff4a7",
+      "cue_sha256": "a28452b7c7b6b3d30873769e4b82559a16b8c7731cb0487b4ba2d1a50c6c7488"
+    },
+    "7f6d104805988a6630ff3318": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "They smile, a little.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "They smile, a little.",
+      "seconds": 2.3,
+      "file_sha256": "6272f37ac2a01b50044d8cc2f37f3d26e26c024caa592a9411aaf396bcf3cd45",
+      "cue_sha256": "9db6e386a47375ebd0ccfd699612a6bbf980230f98bd5f645e5b58f7914b2523"
+    },
+    "a2926be5e3cadbc7c275bb67": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "First time in nine nights.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A half smile on the first word. The relief finally lands.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "First time in nine nights.",
+      "seconds": 3.8,
+      "file_sha256": "e6a72904b6218b541610bcf1863af0c20cdc426d90941fdca1bcbf1fc6e149b5",
+      "cue_sha256": "47610badae4a236a9c6afa43748ef8cd140ea8b6e96fe54421f15bfc475a45c4"
+    },
+    "21273ae56996fa5d1db5ab01": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The kit contains a cloth for your celestial bronze, a spare bead cord, and Chiron's careful handwriting.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The kit contains a cloth for your celestial bronze, a spare bead cord, and Chiron's careful handwriting.",
+      "seconds": 8.55,
+      "file_sha256": "480a772d7a331566c205cc0d38654be2e616cb481369e47502f5a69f02c73660",
+      "cue_sha256": "d57c9f437770e39c81fd1e0836e89fcfe2db408ba7a35e0116ac8592bebfb8a7"
+    },
+    "f44b4b1890eedcaae21861ac": {
+      "take": {
+        "actor": "chiron",
+        "voice": "ash",
+        "text": "Nacre asked me to send them a weapon. I have taken the liberty of sending them someone who asks inconvenient questions.\nOne more thing. Your place at the campfire is yours, whatever you decide. Do come home.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An original performance of a wise, patient mentor reading a personal letter. Steady, humane, gently authoritative. The recipient matters more than their mission. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Nacre asked me to send them a weapon. I have taken the liberty of sending them someone who asks inconvenient questions.\n\nOne more thing. Your place at the campfire is yours, whatever you decide. Do come home.",
+      "seconds": 16.55,
+      "file_sha256": "2d0916167ec4385f4d805e1d23d5de87176e61131175ea6b4edf5714fc2e00f1",
+      "cue_sha256": "148a82a37a42628e871ebd3c4ba5212f07b34aa585dd1f0f3a64c09f17398965"
+    },
+    "b7ead67ac62f9a728062a5c9": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The address says your name. Not “another Percy Jackson.” That matters.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The address says your name. Not \"another Percy Jackson.\" That matters.",
+      "seconds": 6.45,
+      "file_sha256": "ceba6d9bad2620ccdb3c66361f0fe5f4279f05eff431bec65f44737546d3c1d6",
+      "cue_sha256": "4176d275d4dc7a522718200c0a62829994f98554bb4ecea1a7995b50579ea48a"
+    },
+    "0c52e1fc2300ab665130ab1f": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "You offer the waiting drachma to the fountain's rainbow. Mara, an old campmate now working at the infirmary, appears between bands of light.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You offer the waiting drachma to the fountain's rainbow. \n\nMara, an old campmate now working at the infirmary, appears between bands of light.",
+      "seconds": 10.8,
+      "file_sha256": "a7b2f3f48b95f639bd81b788fe87071800d65d241d696fe1001b3c0b89da7767",
+      "cue_sha256": "4156f25eeb0018f245640dc349d5eb7b506671f53a531fc4f84d85e0ba3ad01d"
+    },
+    "8167fcb3c64d2f0e6b1c550d": {
+      "take": {
+        "actor": "mara",
+        "voice": "coral",
+        "text": "Please tell me that's sea spray, not another medical situation.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Mara, an adult camp medic and old friend, they/them. Bright, quick, familiar. A joke covers a real worried question. Turn practical and reassuring when it matters. Scene direction: You see your friend dripping wet. Tease them gently, already checking for injuries.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Please tell me that's sea spray, not another medical situation.",
+      "seconds": 5.95,
+      "file_sha256": "c85bdb0f741b808e31e0b008267f6342b0497cbb094b83cf85bc974f9e06be1b",
+      "cue_sha256": "e2d7f7029215abea609e443be28b45dd5896ae21bc097bed28cfee44216a00db"
+    },
+    "4a0e2efe467d4874008a0877": {
+      "take": {
+        "actor": "mara",
+        "voice": "coral",
+        "text": "Being Poseidon's child doesn't mean every drowning town gets to claim you. Help because you choose to.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Mara, an adult camp medic and old friend, they/them. Bright, quick, familiar. A joke covers a real worried question. Turn practical and reassuring when it matters. Scene direction: You have just connected over a shaky magical call. Let your voice brighten when you see your friend, then lean in close to give advice.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Being Poseidon's child doesn't mean every drowning town gets to claim you. Help because you choose to.",
+      "seconds": 7.7,
+      "file_sha256": "ae44978e4103ed3ca03bfcc4095df055f610c0bfb74b5e540c411127a41fc3e1",
+      "cue_sha256": "b21a19757c869d8e0473828d4a6d2dad0f6f03afb4c25d5cb772c9e282acf5e6"
+    },
+    "50f14df3f1b2f62adb7fd87a": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "For a moment, Nacre feels less far away.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "For a moment, Nacre feels less far away.",
+      "seconds": 3.8,
+      "file_sha256": "11d0b92746bb9332ec323a75426bed02435585f69e463c4eb1f1543d425dfa56",
+      "cue_sha256": "cecc524909a50407d619202c90d8cddad76db0b8df059015b1a3f710fbc94a7d"
+    },
+    "f1869cfd8b21e534fbc371c7": {
+      "take": {
+        "actor": "oracle",
+        "voice": "ballad",
+        "text": "Nine tides shall hold a borrowed shore.\nThe debtless heart shall owe no more.\nUnmask the name the bronze has chained;\nChoose what is lost, and what is gained.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. A quiet oracle delivering four consequential lines. Lucid, unhurried, almost musical cadence without singing. Leave the listener freedom to choose. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Nine tides shall hold a borrowed shore.\n\nThe debtless heart shall owe no more.\n\nUnmask the name the bronze has chained;\n\nChoose what is lost, and what is gained.",
+      "seconds": 14.4,
+      "file_sha256": "317dc0c2a2799b8245a535898634a73356eb730bf05b5d4a405905bdb68e2845",
+      "cue_sha256": "88428edc988e6fbf0abbb4ecee038e273c397968d4fbab70d3c4d1b8236f93cf"
+    },
+    "c9841ba5c9548e027b59f7f0": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "You remember these lines from Chiron's sealed packet. They name a cost, not a required sacrifice.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You remember these lines from Chiron's sealed packet. They name a cost, not a required sacrifice.",
+      "seconds": 7.3,
+      "file_sha256": "df297db09f9323624cf991ec5d145ed993aa255af100d3a48600d5a8016597ea",
+      "cue_sha256": "ffdd346ff420721442ae326309f0c984df06a21d56f4c53756803cd49a47fd08"
+    },
+    "cf95990a5ee9c2d73dc32d8d": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The sea in your blood goes still at “debtless.” Being born to Poseidon was never a debt.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Intimate American voice. Enunciate every syllable of Poseidon, poh-SIGH-dun, clearly.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The sea in your blood goes still at “debtless.” Being born to Poseidon was never a debt.",
+      "seconds": 7.8,
+      "file_sha256": "7614b3f05f0d5877956e5c5049d0d41a29d50d9b31ace271682b4fd2911ffe21",
+      "cue_sha256": "746621dbc7cc7d16315f1b92725962a0a561e3eecd2d4345e4ea95585b4fa9f3"
+    },
+    "dab1687af2e0482a61323c04": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "You say her name, and the sea goes quiet.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You say her name, and the sea goes quiet.",
+      "seconds": 3.5,
+      "file_sha256": "e459208b7ac247f0804ae4a3243684611b8d15311d3efc0fb13e9357955c160b",
+      "cue_sha256": "a38ebb447c845486402f0f6d8ba71a567b5f53d3641afce24d2eea1a5e218bd0"
+    },
+    "fa8c9cef38977151b4e9d4b7": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Thessa rises from the broken shell with salt in her hair and no instructions left in her bones. She does not thank the village. She asks for a boat. By noon, they have built her one.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Tender American English. Enunciate the opening TH, as in thin, in THESS-uh. Separate She asks for a boat from the line before it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Thessa rises from the broken shell with salt in her hair and no instructions left in her bones. She does not thank the village. \n\nShe asks for a boat. \n\nBy noon, they have built her one.",
+      "seconds": 13.65,
+      "file_sha256": "63bba23e7dc09536c7c02eb6eb77935a402759c742d3d18e3709310d12fe19ec",
+      "cue_sha256": "2546d38c15420fb9a33b68454f6f4ed47773ba8877b979b8e9b1a2e34fc5c68a"
+    },
+    "6ebcd837f05b8c521db3e3cd": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The returning tide takes the lower harbor. Ione gets everyone out; homes will take longer to replace. The oathbreakers still answer to the Styx. Thessa no longer has to answer for them.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Quiet American English. Give Ione all three syllables, eye-OH-nee, with gentle emphasis on the last vowel.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The returning tide takes the lower harbor.\n\nIone gets everyone out; homes will take longer to replace.\n\nThe oathbreakers still answer to the Styx.\n\nThessa no longer has to answer for them.",
+      "seconds": 13.6,
+      "file_sha256": "46cce1b53a2cfcae35963db5cf8a3000ed516ac2fd250f75e50504afeda0f55e",
+      "cue_sha256": "633530c163ba7b1bd38fe9fa8d02fd26897b15df0fc62fc06c0daa3c6d5d9f6a"
+    },
+    "f7eab77f5f37e9b133ccc208": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "As your boat rounds the headland, the lamp blinks three times. You borrow a mirror from the ferryman and blink back.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "As your boat rounds the headland, the lamp blinks three times. You borrow a mirror from the ferryman and blink back.",
+      "seconds": 9.7,
+      "file_sha256": "7f999760fb147d5fa2dd62f801604f08b5d43cad89ae950c1402c1f4c5b5416b",
+      "cue_sha256": "a7cc54a58922f91508d36e7ccfccc827e96fcba7c3c78d50f25c1910dd2768f2"
+    },
+    "3033466a94d0f7bf7b4ba278": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Your story is not finished. But this promise is.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Your story is not finished. But this promise is.",
+      "seconds": 7.7,
+      "file_sha256": "aee2c1d5006d9b6870aa0fbc583059e9cdd9c333f7cd95e2bc7b42d02969fe10",
+      "cue_sha256": "9027969a269f934cb129835ef1ccd7a9753f1d1bdac598e3eca9023d57bcae39"
+    },
+    "52c8f287dae602257820147b": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The last chain parts. For one clear breath, Thessa is herself.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The last chain parts. For one clear breath, Thessa is herself.",
+      "seconds": 7.1,
+      "file_sha256": "7723acfd42e82071cbe6be170034e465fadd8b406c998e5dda1150e4ea6f3014",
+      "cue_sha256": "3aea92e9969fb05034bc8969d20017812ec11bf226004f8a679245e2b8fdd162"
+    },
+    "32307f8d9b5dfe0f1e965668": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "She looks past you to the open water.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She looks past you to the open water.",
+      "seconds": 2.55,
+      "file_sha256": "0d6c6771afcd96ffa8c20f0e9be45f23508409c40da380d549f5e953e6cab623",
+      "cue_sha256": "8a56897bc1e25a1c30fd3f017fbac1017c29234bc59b22664a6eec780e0689a8"
+    },
+    "dbfc3b79c74a669808b13996": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "Tell them I was tired.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Thessa, an adult daughter of Poseidon, exhausted after protecting a village that imprisoned her. A grounded human voice underneath strain. Defiant dignity, fragile breath, no monster filter, no melodramatic sobbing. Scene direction: One lucid, soft sentence. No bitterness, no flourish. Let the final word rest.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Tell them I was tired.",
+      "seconds": 4.0,
+      "file_sha256": "9ec27c764965a0715a49c3b64c0b6e6fbad7ba8b89e405e6c3313f0a22392cc2",
+      "cue_sha256": "f94955f994feddf89a4de8a60f3e0941c2b735f410323e06bfe3e5373d37a3eb"
+    },
+    "367cf3a65eb1327d5be2b743": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Then the tide takes her gently.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Then the tide takes her gently.",
+      "seconds": 3.0,
+      "file_sha256": "f1a7c74521841804d2295988612a75aa47305992328ad978d473745ed841b434",
+      "cue_sha256": "c4a5fd505aaa2eb5c18dd615b993c7ee9ebc30950baef5686e77be8c6b603cb7"
+    },
+    "278655a789bed65ab739e68c": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Her remaining power becomes a reef around the harbor: one last shelter, freely spent. The fishers say it will hold for a generation. At the memorial, the village uncovers her name. The Styx has not forgiven its oathbreakers. They will have to decide what to do with the time she bought.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Her remaining power becomes a reef around the harbor: one last shelter, freely spent. The fishers say it will hold for a generation. At the memorial, the village uncovers her name. The Styx has not forgiven its oathbreakers. They will have to decide what to do with the time she bought.",
+      "seconds": 21.5,
+      "file_sha256": "7fa86c2ff5a5c4a7452d511108f1afb6b17add8b3e95f061740d85d64549f03c",
+      "cue_sha256": "f44ca29e5112e4a0760afc0d1895b81c99f1595637844dc682b63a69afcb8133"
+    },
+    "b2d6f0323ac6897fa952d52e": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "You missed my uncle. He was here asking how big your sword is. I said I hadn't noticed.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A guarded welcome: test whether this stranger will listen before drawing a sword.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You missed my uncle. He was here asking how big your sword is. \nI said I hadn't noticed.",
+      "seconds": 6.9,
+      "file_sha256": "82177b7fa9dd45c69378bf90e79636049406d3fff6edc13a93be3ce33cc9775a",
+      "cue_sha256": "824f024af3f10f63edd23c4eb75ae17873f34e96947ea9bdf03d72bd7b50b784"
+    },
+    "0e2951fe03503cb78429973c": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "The nets are west of us. The bell's east. Take the north path for the memorial. I'll keep the lamp lit.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A guarded welcome: test whether this stranger will listen before drawing a sword.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The nets are west of us. The bell's east. Take the north path for the memorial. I'll keep the lamp lit.",
+      "seconds": 8.25,
+      "file_sha256": "4a09fcc3c1f09221fa89636c20ae24705fb2b2e3eb877fd2b34e182477832c0a",
+      "cue_sha256": "d41515d95cdf9a9b03475182daca13f6083a37b6323790ad353d46eb0bc588d0"
+    },
+    "f4b6152338a62dbd492aa72b": {
+      "take": {
+        "actor": "mara",
+        "voice": "coral",
+        "text": "Wait. Bronze chains? You can cut those. The oath on the Styx will take care of itself. Just get Ione to clear the lower harbor first. Promise me.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Mara, an adult camp medic and old friend, they/them. Bright, quick, familiar. A joke covers a real worried question. Turn practical and reassuring when it matters. Scene direction: A thought suddenly clicks. Give the name Ione all three syllables, eye-OH-nee. Slow down for the promise.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Wait. Bronze chains? You can cut those. The oath on the Styx will take care of itself. Just get Ione to clear the lower harbor first. Promise me.",
+      "seconds": 13.8,
+      "file_sha256": "4d8f393127f6343deb3e3c3baf0bf1d8e2611eddc211418389a4603779190af6",
+      "cue_sha256": "4ca86c0a5403512ed65e19829f1590ef8b9694d7c6a8488f12e9cd7abd8b7b97"
+    },
+    "fd0d9de9e47470bbaaa86689": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "It's yours. You don't owe me anything for it.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A private moment. Offer kindness with no obligation. Let warmth through the defenses.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "It's yours. You don't owe me anything for it.",
+      "seconds": 4.1,
+      "file_sha256": "1180bc765ebbbfa17a6b60fa9cd75a86d6231aba0a5f26be06ccf1343a4d0cb0",
+      "cue_sha256": "b888a0c4124a2d29fb81b1a4110bfc540cee5e15c88f8f464d6a974a83366b5f"
+    },
+    "641026d2d8ccf8692762f9cc": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "I'll be helping people uphill. If you need anything before you go north, ask.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A private moment. Offer kindness with no obligation. Let warmth through the defenses.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I'll be helping people uphill. If you need anything before you go north, ask.",
+      "seconds": 5.75,
+      "file_sha256": "4d58f69fd3aaed6b5bad31e7c85ebc2fae7e1e7c2bb8720ffee816d296bec2e5",
+      "cue_sha256": "6ca6eb2c1e3138f9e32835a51924173e0608c99b3b3ebf17f75d8db12a096b5a"
+    },
+    "7e6596e1e4775fee1c55142a": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Three short flashes. I'll keep doing it till I see you on that path.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A private moment. Offer kindness with no obligation. Let warmth through the defenses.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Three short flashes. I'll keep doing it till I see you on that path.",
+      "seconds": 7.2,
+      "file_sha256": "dec37bd8ebc7ad53e513cf5a5a1c07a7d860ef467456caed1d43a0f50eb42e66",
+      "cue_sha256": "d6b4e79a3218656b0d5df89adb07bc094c635fe1b198c15a3c8c35c95a33bc5b"
+    },
+    "309bb05c334d6cc98a41f513": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "And listen. You don't owe Olympus a miracle. Or us. Come back as yourself.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A private moment. Offer kindness with no obligation. Let warmth through the defenses.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "And listen. You don't owe Olympus a miracle. Or us. Come back as yourself.",
+      "seconds": 9.0,
+      "file_sha256": "6bb50568a26d8c13ec79e6a989b6d438c0b29281a24a9b600fb548789a1634a3",
+      "cue_sha256": "5f46656042a5f36250686f4484d6203d9f8d7fb2ffacfd7c9552c17eef580834"
+    },
+    "5aa615fa1313a8d14c1c33c3": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "They hand you a cup of tea. It's terrible. You ask for another.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "They hand you a cup of tea. It's terrible. You ask for another.",
+      "seconds": 5.45,
+      "file_sha256": "6549b5e3d13f8628bbac1d5e1d7004a8e0d30490505ac09d901a94efe8041b3c",
+      "cue_sha256": "85f6b888639a33df39446dcbc29eece703df4a618a30b7c9f3cfa2481d1a6fc0"
+    },
+    "e270bdb30b47b052b1c6d98f": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "At the lighthouse, Ione makes room for another chair. Camp Half-Blood is no longer the only place where someone expects you.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "At the lighthouse, Ione makes room for another chair. Camp Half-Blood is no longer the only place where someone expects you.",
+      "seconds": 9.1,
+      "file_sha256": "d48cc88ae5bed866ef4c237622efa6e3bcb5c92aa8f763fe80ae19911173252d",
+      "cue_sha256": "b767286c7300ab2b0e855bbf20f1f4ed5b2c3b144adf20e08f461612edc4f997"
+    },
+    "e32b2d3f282785fecc6e57ea": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Their hand rests beside yours. This time, you close the distance.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Their hand rests beside yours.\n\nThis time, you close the distance.",
+      "seconds": 6.9,
+      "file_sha256": "5bb133d21b9aef060adf1da523b298c4a42f67b9945ad177b6a24eda15948bff",
+      "cue_sha256": "bf0f4b730c81fa923379e3482c5951ae444a00d274495f915e3ec26848236c8f"
+    },
+    "88e616b204a74a7325fcdc08": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Ione leaves two cups on the lighthouse table. When you return, they kiss your salt-cold hand. Nothing is promised forever. Tomorrow is enough.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Make room for the aftermath. Tender, clear, bittersweet, without announcing a moral.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Ione leaves two cups on the lighthouse table.\n\nWhen you return, they kiss your salt-cold hand.\n\nNothing is promised forever.\n\nTomorrow is enough.",
+      "seconds": 13.55,
+      "file_sha256": "3fd842eff02d249d22b11b1d92647ae02fc33529a734d0ccd889d35b43fa0a43",
+      "cue_sha256": "c4ff205882163f206b8872724a67f1ea903e64d7389d3228bf8fc1bb46c3ec15"
+    },
+    "4b5ae625104df56965a53125": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Apollo, huh? Good. I could use a second pair of eyes up here.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A guarded welcome: test whether this stranger will listen before drawing a sword.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Apollo, huh? Good. I could use a second pair of eyes up here.",
+      "seconds": 4.95,
+      "file_sha256": "c7ee78d793d70a3ac79a9762b633477edf989d8ec335b182252ebe45413802fd",
+      "cue_sha256": "14ce09c026492fff2ef2a352ca33d6888e5e11cceeab9c839301992668fd60ca"
+    },
+    "01ae01b48aff16a0136f48c3": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "You heal someone once, they start thinking you can't get tired. You know how that goes.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: The truth finally spoken aloud. Grief turns into a decision to act.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You heal someone once, they start thinking you can't get tired. You know how that goes.",
+      "seconds": 6.45,
+      "file_sha256": "1b23c661477f605dc5b082f423946d983e4fd364531c425e3c7bc76e2ee4206a",
+      "cue_sha256": "9158c5bf4741bb9c38cdc3bde6ad0173b64108d868cb9403c402666e2684b931"
+    },
+    "8e6d946d1c63092ca7396832": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "A small sun is drawn beside your name. No list of miracles follows it.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "A small sun is drawn beside your name. No list of miracles follows it.",
+      "seconds": 7.05,
+      "file_sha256": "3f7fa9482fcc0d0d2bae647cd282a6125545864c3f3c0698f16c612a8c4341b4",
+      "cue_sha256": "9c603a90b21bd3b8067f732eedfd201fd61f3d1e8628a4d04a89ffcd1790e129"
+    },
+    "046e9734a868353533e8f9ed": {
+      "take": {
+        "actor": "mara",
+        "voice": "coral",
+        "text": "Apollo's children don't have to shine all the time. You're allowed to need someone else's light.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Mara, an adult camp medic and old friend, they/them. Bright, quick, familiar. A joke covers a real worried question. Turn practical and reassuring when it matters. Scene direction: You have just connected over a shaky magical call. Let your voice brighten when you see your friend, then lean in close to give advice.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Apollo's children don't have to shine all the time. You're allowed to need someone else's light.",
+      "seconds": 7.45,
+      "file_sha256": "42c3bbf5a73937829fad9482ebd0d7a66f72ea33ab2f164a68b404d79f0aa961",
+      "cue_sha256": "3bdaaddad67deae8a9514ba731c1fdb472944289b2e8fd05f5829fc4784e4d6e"
+    },
+    "a01b1a89d0059d85c754122c": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "As Apollo's child, you know a clear voice can still carry an uncertain answer.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "As Apollo's child, you know a clear voice can still carry an uncertain answer.",
+      "seconds": 5.85,
+      "file_sha256": "f93c8e11ef447355cf3239a81b335b87bdd7dfc6f041d1c2e966ecdc3925ddf2",
+      "cue_sha256": "14e988c343eed69547316c35c7dacaa130c5a27fa1ec7ff6020d4fecaa5a2f2d"
+    },
+    "e81a974ce6c3df64b87fadcf": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Hecate's kid. Then you've seen what the Mist does to this place.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: A guarded welcome: test whether this stranger will listen before drawing a sword.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Hecate's kid. Then you've seen what the Mist does to this place.",
+      "seconds": 4.15,
+      "file_sha256": "5b2ec296ad11a611b11f428a7d077dea3e83b5a06410110baef9674885f328dc",
+      "cue_sha256": "4518f5a8892c8a3659ee5cf1114ffcdcd9a8bc582b1b48cbbbfcb42dffc10f58"
+    },
+    "8aa020ebf6541e25afc137d5": {
+      "take": {
+        "actor": "ione",
+        "voice": "marin",
+        "text": "Can you see where the spell ends? I want to know she'll be free to walk away.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Ione, an adult lighthouse keeper who uses they/them pronouns. Warm, slightly husky, conversational, quick dry humor. Courage costs them effort. Affection is tentative and freely offered, never seductive or possessive. Scene direction: The truth finally spoken aloud. Grief turns into a decision to act.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Can you see where the spell ends? I want to know she'll be free to walk away.",
+      "seconds": 5.55,
+      "file_sha256": "8832fc721bf94c2b39316a9313213b0647909c8366d76a64e09e9482c1b424cb",
+      "cue_sha256": "cbea37d9933757deff179aec626f41bc00caf3903d9a822b33f335467500ea95"
+    },
+    "ac1c929a207aed9dca7f89f5": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "A crossroads marks the margin. Chiron has left every road open.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "A crossroads marks the margin. Chiron has left every road open.",
+      "seconds": 5.6,
+      "file_sha256": "ac39a50ed1ac35786cdc0e0b7c3179d8454478e206f1e781a45f109d6587a1b3",
+      "cue_sha256": "6d298e4bdc5524a8774ae34fef91722949e1144bf2fe243efdb63b52d716ae37"
+    },
+    "75a23c3c67ce8f7575840454": {
+      "take": {
+        "actor": "mara",
+        "voice": "coral",
+        "text": "Hecate gave you magic, not an obligation to fix every ugly spell alone. Call us before you try.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. Mara, an adult camp medic and old friend, they/them. Bright, quick, familiar. A joke covers a real worried question. Turn practical and reassuring when it matters. Scene direction: You have just connected over a shaky magical call. Let your voice brighten when you see your friend, then lean in close to give advice.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Hecate gave you magic, not an obligation to fix every ugly spell alone. Call us before you try.",
+      "seconds": 8.1,
+      "file_sha256": "f21b568d5eedae90c2217de76c200288c418fd3077c8d3c9bd1fd7ce2fa3d917",
+      "cue_sha256": "2463f7c2a3f9eebe25b7cac2795e51495bb121bc5e045f693f51ae64339b993c"
+    },
+    "0844a3d96520ff7a93a6840a": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Hecate's children learn to recognize a crossroads. This one has a person's life at its center.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Hecate's children learn to recognize a crossroads. This one has a person's life at its center.",
+      "seconds": 6.4,
+      "file_sha256": "34ab8781faf1740bce11fa1e76bcdd99bedbabf5798ab2fe5041a86f076601ef",
+      "cue_sha256": "7a12b152b9f460821bd9c196d75484eed6d374e07940a6609b6a3ba4457723e3"
+    },
+    "038718cbc5563e4eb67c9253": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The fishing net has been sliced cleanly. Not torn by claws: cut by celestial bronze. A scrap of red wool snags on a knot. At the edge of the pier, a little girl waves at the sea. Two red mittens.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The fishing net has been sliced cleanly. Not torn by claws: cut by celestial bronze. A scrap of red wool snags on a knot. At the edge of the pier, a little girl waves at the sea. Two red mittens.",
+      "seconds": 14.75,
+      "file_sha256": "05af604add5e7b1b3d6fb92ed3ebd79f0eb50fadbc6322ae3d7a66e164c01962",
+      "cue_sha256": "b6dc37865cec1fc9fd8ce1afc3db41fc9d5cfe5ce4f40eb50f51e95c3dd75717"
+    },
+    "f2dcbe3662b1fb89e71ffac8": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "Someone removed the warning bell's clapper. Beneath the salt, its inscription reads: ONE LIFE FOR NINE SAFE TIDES. Below it, another hand added: BY THE STYX, WE WILL RELEASE HER. Nine tally marks end in a fresh scratch. Someone broke the second promise.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: Natural spoken storytelling. Give important discoveries a little space, without slowing every sentence.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Someone removed the warning bell's clapper. \n\nBeneath the salt, its inscription reads: ONE LIFE FOR NINE SAFE TIDES.\n\nBelow it, another hand added: BY THE STYX, WE WILL RELEASE HER. \n\nNine tally marks end in a fresh scratch. Someone broke the second promise.",
+      "seconds": 22.8,
+      "file_sha256": "56703ee7b2c2caefbf2de04186f43670da3597c429b987f4e550dfc4d1bd9609",
+      "cue_sha256": "30a80b8268caac13c5b740853c5c534447f3b47bc84f698981657d80d4e9ec38"
+    },
+    "b31085bbedbdf854d1188c45": {
+      "take": {
+        "actor": "narrator",
+        "voice": "cedar",
+        "text": "The village memorial names Thessa, daughter of Poseidon, lost while defending Nacre. Its reverse tells another story: WE BOUND THE ONE WHO WOULD NOT LEAVE US. A woman's outline has been chiselled into the guardian's stone shadow.",
+        "direction": "Record ONLY the supplied script verbatim as an expressive English game voice performance. No introduction, commentary, extra words, sound effects, music, or spoken stage directions. These are fictional adult characters. Use your own original delivery, not an impersonation of any real actor or existing film performance. Natural breaths and emotional changes are welcome; every scripted word must remain intact. Keep a consistent voice across takes. Pronunciations: Ione eye-OH-nee; Thessa THESS-uh; Nacre NAY-ker; Chiron KYE-ron; Hecate HEK-uh-tee; Styx sticks; drachma DRAK-muh. An intimate storyteller, grounded and observant. Dry wit lands lightly. Speak to one person beside a fire, never an epic movie-trailer announcer. Scene direction: American English. Read the names with particular care. Thessa starts with the TH in thin. Nacre sounds like NAY-ker, with the N of night.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The village memorial names Thessa, daughter of Poseidon, lost while defending Nacre. Its reverse tells another story: WE BOUND THE ONE WHO WOULD NOT LEAVE US. A woman's outline has been chiselled into the guardian's stone shadow.",
+      "seconds": 20.05,
+      "file_sha256": "e6353558504372876884bd69335e6a9ac05fdd5d9b1f46883f11832e5a7b2931",
+      "cue_sha256": "ede42c695c8fcef21982cf6185ed198203e58b7ade8c50ee5455ae6741705fb6"
+    }
+  }
+}

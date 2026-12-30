@@ -1,5 +1,7 @@
 """Casting and transcript regressions. No network, provider credentials or charges."""
 import importlib.util
+import io
+import wave
 from pathlib import Path
 import unittest
 import tempfile
@@ -12,6 +14,34 @@ SPEC.loader.exec_module(voice)
 
 
 class VoicePipelineTests(unittest.TestCase):
+    def test_streamed_wav_duration_uses_actual_pcm(self):
+        buffer = io.BytesIO()
+        with wave.open(buffer, 'wb') as wav:
+            wav.setparams((1, 2, 24000, 0, 'NONE', ''))
+            wav.writeframes(b'\x00\x08' * 12000)
+        raw = bytearray(buffer.getvalue())
+        expected = voice.inspect_wav(raw)
+        self.assertEqual(expected['seconds'], .5)
+        with self.assertRaisesRegex(ValueError, 'Truncated'):
+            voice.inspect_wav(raw[:-2])
+        raw[4:8] = raw[40:44] = b'\xff' * 4
+        self.assertEqual(voice.inspect_wav(raw), expected)
+
+    def test_failed_master_recovers_without_regeneration(self):
+        take = dict(actor='ione', text='Stay.')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(voice, 'WORK', Path(tmp)), patch.object(voice, 'ASSETS', Path(tmp)):
+            def encode(take, raw, output):
+                output.write_bytes(b'encoded fixture')
+                return {'seconds':1}
+            with patch.object(voice, 'request_take', return_value=(b'fixture', {'transcript':'Stay.'})) as generate, \
+                 patch.object(voice, 'inspect_wav', return_value={'seconds':1}):
+                with patch.object(voice, 'master', side_effect=ValueError('bad encoder')), self.assertRaises(ValueError):
+                    voice.record_one('fixture', take, 'unused')
+                with patch.object(voice, 'master', side_effect=encode):
+                    voice.record_one('fixture', take, 'unused')
+                generate.assert_called_once()
+                self.assertTrue(voice.valid_take('fixture', take))
+
     def test_mentor_quote_does_not_capture_quote_in_narration(self):
         parts = list(voice.pieces('camp_letter', 'The letter.\n\n“Come home.”\n\nNot “another Percy Jackson.”'))
         self.assertEqual([p[0] for p in parts], ['narrator', 'chiron', 'narrator'])
