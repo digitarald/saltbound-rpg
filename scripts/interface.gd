@@ -11,6 +11,8 @@ signal retry_requested
 signal title_requested
 signal settings_changed(settings: Dictionary)
 signal preview_changed(profile: Dictionary)
+signal voice_replay_requested
+signal voice_skip_requested
 
 const INK := Color("#071c28")
 const PANEL := Color(0.025, 0.085, 0.115, 0.95)
@@ -86,6 +88,35 @@ var _modal_focus_memory: Dictionary = {}
 var _last_dialogue_key := ""
 var _journal_scroll := 0
 var _dialogue_panel: PanelContainer
+var _voice_row: HBoxContainer
+var has_recordings := false
+var _voice_caption: Label
+var _voice_replay: Button
+var _voice_skip: Button
+var _voice_track: TideTrack
+var _voice_speaker: Label
+var _voice_segment := ""
+var _voice_reading := false
+var _prose: ScrollContainer
+var _paragraphs: Array[Label] = []
+var _active_paragraph := -1
+var _manual_scroll := false
+var _reading_offset := 0
+var _follow_motion: Tween
+var _choice_hint: Label
+var _response_focus: Button
+
+# A glint along a fine tide line marks the playhead, including on a silent pause.
+class TideTrack extends Control:
+	var progress := 0.0
+	func _draw() -> void:
+		var y := size.y * .5
+		var x := lerpf(4.0, size.x - 4.0, progress)
+		draw_line(Vector2(4, y), Vector2(size.x - 4, y), Color("#475b5d"), 1.0)
+		draw_line(Vector2(4, y), Vector2(x, y), Color("#dbbc7f"), 1.5)
+		var point := Vector2(x, y)
+		draw_colored_polygon(PackedVector2Array([point + Vector2.UP * 5, point + Vector2.RIGHT * 3,
+			point + Vector2.DOWN * 5, point + Vector2.LEFT * 3]), Color("#f7d996"))
 
 class Sigil extends Control:
 	var color: Color = Color("#d7b776")
@@ -142,6 +173,9 @@ func _ready() -> void:
 	_build_feedback()
 
 func _input(event: InputEvent) -> void:
+	if current_screen in ["dialogue", "ending"] and _voice_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	# Reading panes have a dedicated scroll route; left stick/D-pad still navigate.
 	if current_screen in ["creator", "dialogue", "journal", "settings", "pause", "ending"]:
 		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_RIGHT_Y:
@@ -198,6 +232,7 @@ func set_input_device(controller: bool) -> void:
 		_controls_label.text = _control_hint()
 	set_prompt(_raw_prompt)
 	_refresh_device_labels(root)
+	_update_reading_controls()
 
 func device_text(text: String) -> String:
 	if not controller_active:
@@ -239,6 +274,8 @@ func _register_scroll(scroll: ScrollContainer) -> void:
 func _scroll_reading(amount: float, page: bool = false) -> void:
 	for scroll in _scroll_panes:
 		if is_instance_valid(scroll) and scroll.is_visible_in_tree():
+			if scroll == _prose:
+				_take_over_scroll()
 			var pixels := maxf(60.0, scroll.size.y * 0.8) if page else 400.0
 			_scroll_remainder += amount * pixels
 			var whole_pixels := int(_scroll_remainder)
@@ -1011,63 +1048,295 @@ func _overlay(darken: float = .38) -> Control:
 func show_dialogue(speaker: String, body: String, choices: Array) -> void:
 	_remember_focus()
 	var dialogue_key := speaker + body
-	if dialogue_key != _last_dialogue_key:
+	var returning := current_screen == "journal" and dialogue_key == _last_dialogue_key
+	if not returning:
 		_modal_focus_memory.erase("dialogue")
+		_reading_offset = 0
+		_manual_scroll = false
 	_last_dialogue_key = dialogue_key
 	current_screen = "dialogue"
 	_dialogue_choices = choices.duplicate(true)
-	var layer_control := _overlay(.18)
-	var p := _panel(layer_control,Color(.012,.045,.062,.90),30,Color(.84,.72,.46,.32))
-	_dialogue_panel = p
-	p.anchor_left = .12
-	p.anchor_right = .88
-	p.anchor_top = 1.0
-	p.anchor_bottom = 1.0
-	p.set_meta("desired_height", clampf(360.0 + float(body.length()) * .25 + choices.size() * 30.0, 480.0, 650.0))
+	if is_instance_valid(hud):
+		hud.hide()
+	var layer_control := _overlay(.03)
+	# Feather the edge into the shot. The camera keeps faces in the upper half.
+	var veil := _top_veil(1.0, .98)
+	veil.flip_v = true
+	veil.anchor_top = 1.0
+	veil.anchor_bottom = 1.0
+	veil.offset_bottom = 0
+	(veil.texture as GradientTexture2D).gradient.offsets = PackedFloat32Array([0, .37, .68, 1])
+	(veil.texture as GradientTexture2D).gradient.colors = PackedColorArray([
+		Color("#031019"), Color("#041621fa"), Color("#04151de8"), Color("#06151c00")])
+	layer_control.add_child(veil)
+	_dialogue_panel = _panel(layer_control, Color.TRANSPARENT, 0, Color.TRANSPARENT)
+	_dialogue_panel.anchor_right = 1.0
+	_dialogue_panel.anchor_top = 1.0
+	_dialogue_panel.anchor_bottom = 1.0
+	_dialogue_panel.set_meta("veil", veil)
+	_dialogue_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_layout_dialogue()
-	var column := _vbox(p,9)
-	column.add_child(_label(speaker,25,GOLD,true))
-	var prose_scroll := ScrollContainer.new()
-	_register_scroll(prose_scroll)
-	prose_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	prose_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	prose_scroll.custom_minimum_size.y = 80
-	column.add_child(prose_scroll)
-	prose_scroll.add_child(_body(body,18,PAPER))
-	_reading_hint(column)
-	_line(column)
-	var buttons := _vbox(column,5)
+	var layout := _hbox(_dialogue_panel, 46)
+	var column := _vbox(layout, 8)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_stretch_ratio = 1.45
+	var heading := _hbox(column, 12)
+	var emblem := Sigil.new()
+	emblem.custom_minimum_size = Vector2(38, 38)
+	heading.add_child(emblem)
+	var names := speaker.split(" · ", true, 1)
+	var title := names[0].left(1) + names[0].substr(1).to_lower()
+	var heading_text := _vbox(heading, 0)
+	heading_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if names.size() > 1:
+		heading_text.add_child(_shadowed(_body(names[1], 12, GOLD)))
+	var heading_title := _shadowed(_body(title, 28, PAPER))
+	heading_title.add_theme_font_override("font", TITLE_FONT)
+	heading_text.add_child(heading_title)
+	var hint := _label("", 11, MUTED)
+	hint.size_flags_horizontal = Control.SIZE_SHRINK_END
+	heading.add_child(hint)
+	_reading_pane(column, body, hint)
+	_voice_toolbar(column)
+
+	var replies := _vbox(layout, 8)
+	replies.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	replies.alignment = BoxContainer.ALIGNMENT_CENTER
+	var choices_header := _hbox(replies, 12)
+	choices_header.add_child(_eyebrow("Your reply" if names[0] in ["IONE", "THESSA"] else "Your choice"))
+	_choice_hint = _label("", 12, MUTED)
+	_choice_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_choice_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	choices_header.add_child(_choice_hint)
+	_update_reading_controls()
 	var choice_controls: Array[Button] = []
 	var first: Button
 	for i in range(choices.size()):
 		var choice: Dictionary = choices[i]
-		var id: String = str(choice.get("id","leave"))
-		var text: String = str(choice.get("text","Continue"))
-		var detail: String = str(choice.get("detail",""))
-		var b := _button("%d  ·  %s" % [i+1,text],func() -> void: choice_selected.emit(id))
-		b.set_meta("focus_key", "choice:" + id)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size.y = 38
-		_text_size(b,16)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_stylebox_override("normal",_style(Color(.1,.19,.23,.75),Color(.52,.63,.63,.28),3,9))
+		var id: String = str(choice.get("id", "leave"))
+		var text: String = str(choice.get("text", "Continue"))
+		var detail: String = str(choice.get("detail", ""))
+		var answer := _vbox(replies, 3)
+		var button := _button("%d    %s" % [i+1, text], func() -> void: choice_selected.emit(id))
+		button.set_meta("focus_key", "choice:" + id)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.custom_minimum_size.y = 41
+		_text_size(button, 16)
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.add_theme_font_override("font", preload("res://assets/fonts/Inter-Medium.ttf"))
+		button.focus_entered.connect(func() -> void: _response_focus = button)
+		for state: String in ["normal", "hover", "focus", "pressed"]:
+			var selected := state != "normal"
+			var plate := _style(Color("#bb994733") if selected else Color("#35506040"), Color.TRANSPARENT, 1, 9)
+			plate.content_margin_left = 16
+			plate.border_color = GOLD if selected else Color("#567277")
+			plate.border_width_left = 3 if selected else 1
+			button.add_theme_stylebox_override(state, plate)
+		answer.add_child(button)
+		choice_controls.append(button)
 		if not detail.is_empty():
-			b.tooltip_text = detail
-		buttons.add_child(b)
-		choice_controls.append(b)
-		if not detail.is_empty():
-			buttons.add_child(_device_label(detail, 12, MUTED))
-		if i == 0 or str(b.get_meta("focus_key")) == str(_modal_focus_memory.get("dialogue", "")):
-			first = b
+			var indent := MarginContainer.new()
+			indent.add_theme_constant_override("margin_left", 16)
+			answer.add_child(indent)
+			indent.add_child(_device_label(detail, 13, Color("#b0c4ca")))
+		if i == 0 or str(button.get_meta("focus_key")) == str(_modal_focus_memory.get("dialogue", "")):
+			first = button
 	_focus_column(choice_controls)
-	_fade_in(p)
 	if first != null:
 		first.grab_focus()
+	if not bool(settings.get("reduced_motion", false)):
+		_dialogue_panel.modulate.a = 0.0
+		_dialogue_panel.create_tween().tween_property(_dialogue_panel, "modulate:a", 1.0, .19)
 
 func _layout_dialogue() -> void:
-	if is_instance_valid(_dialogue_panel) and is_instance_valid(root):
-		_dialogue_panel.offset_top = -minf(float(_dialogue_panel.get_meta("desired_height", 560.0)), maxf(400.0, root.size.y - 70.0))
-		_dialogue_panel.offset_bottom = -26.0
+	if not is_instance_valid(_dialogue_panel) or not _dialogue_panel.is_inside_tree():
+		return
+	var height := clampf(root.size.y * .355, 306.0, 350.0)
+	if settings.get("large_text", false):
+		height += 42.0
+	var edge := maxf(32.0, (root.size.x - 1320.0) * .5)
+	_dialogue_panel.offset_left = edge
+	_dialogue_panel.offset_right = -edge
+	_dialogue_panel.offset_top = -height - 32.0
+	_dialogue_panel.offset_bottom = -32.0
+	var veil: TextureRect = _dialogue_panel.get_meta("veil")
+	veil.offset_top = -(height + 32.0) * 1.56
+
+func _reading_pane(parent: Node, body: String, hint: Label, centered: bool = false) -> void:
+	_prose = ScrollContainer.new()
+	_register_scroll(_prose)
+	_prose.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_prose.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	parent.add_child(_prose)
+	var text := _vbox(_prose, 12 if centered else 8)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if centered:
+		text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		text.alignment = BoxContainer.ALIGNMENT_CENTER
+	_paragraphs.clear()
+	_active_paragraph = -1
+	_voice_segment = ""
+	_voice_reading = false
+	for paragraph: String in body.split("\n\n", false):
+		var line := _body(paragraph, 19, PAPER)
+		line.add_theme_constant_override("line_spacing", 1)
+		if centered:
+			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		text.add_child(line)
+		_paragraphs.append(line)
+	# The hint only occupies space when a scroll range really exists.
+	hint.set_meta("reading_hint", true)
+	hint.text = "Right stick  ·  Scroll text" if controller_active else "Page Up / Down  ·  Scroll text"
+	var bar := _prose.get_v_scroll_bar()
+	hint.visible = bar.visible
+	bar.visibility_changed.connect(func() -> void:
+		if is_instance_valid(hint): hint.visible = bar.visible)
+	_prose.set_deferred("scroll_vertical", _reading_offset)
+
+func _take_over_scroll() -> void:
+	if not is_instance_valid(_prose) or not _prose.get_v_scroll_bar().visible:
+		return
+	_manual_scroll = true
+	if _follow_motion != null and _follow_motion.is_valid():
+		_follow_motion.kill()
+
+func _follow_line(line: Label) -> void:
+	if not _voice_reading or _manual_scroll or not is_instance_valid(line) or not line.is_visible_in_tree():
+		return
+	var start := line.position.y
+	var top := _prose.scroll_vertical
+	var viewport := _prose.size.y
+	if start >= top and start + line.size.y <= top + viewport:
+		return
+	var bar := _prose.get_v_scroll_bar()
+	var target := maxi(0, mini(roundi(start - viewport * .16), roundi(bar.max_value - bar.page)))
+	if _follow_motion != null and _follow_motion.is_valid():
+		_follow_motion.kill()
+	if settings.get("reduced_motion", false):
+		_prose.scroll_vertical = target
+	else:
+		_follow_motion = _prose.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_follow_motion.tween_property(_prose, "scroll_vertical", target, .28)
+
+func _voice_toolbar(parent: Node) -> void:
+	_voice_row = _hbox(parent, 10)
+	_voice_row.visible = false
+	_voice_speaker = _label("", 14, TEAL)
+	# Keep the playhead anchored as narration hands off to another speaker.
+	_voice_speaker.custom_minimum_size.x = 86 if settings.get("large_text", false) else 72
+	_voice_row.add_child(_voice_speaker)
+	_voice_caption = _label("AI-generated voices", 12, MUTED)
+	_voice_row.add_child(_voice_caption)
+	_voice_track = TideTrack.new()
+	_voice_track.custom_minimum_size = Vector2(28, 12)
+	_voice_track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_voice_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_voice_row.add_child(_voice_track)
+	_voice_replay = _button("", _restart_reading)
+	_voice_skip = _button("", _skip_reading)
+	for button: Button in [_voice_replay, _voice_skip]:
+		button.custom_minimum_size = Vector2(74, 34)
+		_text_size(button, 13)
+		for state: String in ["normal", "hover", "disabled", "pressed"]:
+			var bg := Color("#25444e") if state in ["hover", "pressed"] else Color.TRANSPARENT
+			button.add_theme_stylebox_override(state, _style(bg, Color.TRANSPARENT, 2, 6))
+		_voice_row.add_child(button)
+	_voice_replay.tooltip_text = "Replay this scene and follow the speaker again."
+	_voice_skip.tooltip_text = "Stop speech and keep your choices open."
+	_update_reading_controls()
+
+func _update_reading_controls() -> void:
+	if is_instance_valid(_voice_replay):
+		_voice_replay.text = "LB  Replay" if controller_active else "R  Replay"
+		_voice_skip.text = "RB  Skip" if controller_active else "X  Skip"
+	if is_instance_valid(_choice_hint):
+		_choice_hint.text = "D-pad  ·  A to choose" if controller_active else "↑ ↓  ·  Enter to choose"
+
+func _restart_reading() -> void:
+	_take_over_scroll()
+	_manual_scroll = false
+	_prose.scroll_vertical = 0
+	_voice_segment = ""
+	voice_replay_requested.emit()
+	_restore_response_focus()
+
+func _skip_reading() -> void:
+	voice_skip_requested.emit()
+	_restore_response_focus()
+
+# Mouse clicks on voice controls shouldn't leave Enter/A repeating the audio.
+func _restore_response_focus() -> void:
+	if is_instance_valid(_response_focus) and _response_focus.is_visible_in_tree():
+		_response_focus.grab_focus()
+
+func _voice_input(event: InputEvent) -> bool:
+	if event is InputEventPanGesture and _prose.get_global_rect().has_point(event.position):
+		_take_over_scroll()
+	elif event is InputEventMouseButton and event.pressed and _prose.get_global_rect().has_point(event.position):
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or _prose.get_v_scroll_bar().get_global_rect().has_point(event.position):
+			_take_over_scroll()
+	if not is_instance_valid(_voice_row) or not _voice_row.is_visible_in_tree():
+		return false
+	var replay := false
+	var skip := false
+	if event is InputEventKey and event.pressed and not event.echo and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		replay = event.keycode == KEY_R
+		skip = event.keycode == KEY_X
+	elif event is InputEventJoypadButton and event.pressed:
+		replay = event.button_index == JOY_BUTTON_LEFT_SHOULDER
+		skip = event.button_index == JOY_BUTTON_RIGHT_SHOULDER
+	if replay and not _voice_replay.disabled:
+		_restart_reading()
+		return true
+	if skip and not _voice_skip.disabled:
+		_skip_reading()
+		return true
+	return false
+
+func set_voice_state(available: bool, speaking: bool, audible: bool) -> void:
+	if not is_instance_valid(_voice_row) or current_screen not in ["dialogue", "ending"]:
+		return
+	_voice_row.visible = available
+	_voice_caption.text = "AI-generated voices" if audible else "AI voices muted"
+	_voice_replay.disabled = not audible
+	_voice_skip.disabled = not speaking
+	_voice_reading = speaking
+	_voice_speaker.visible = speaking
+	_voice_track.self_modulate.a = 1.0 if speaking else 0.0
+	if not speaking:
+		if _follow_motion != null and _follow_motion.is_valid():
+			_follow_motion.kill()
+		_voice_speaker.text = ""
+		_voice_segment = ""
+		_highlight_paragraph(-1)
+
+func set_voice_progress(actor: String, progress: float, segment: String) -> void:
+	if not _voice_reading or not is_instance_valid(_voice_track) or current_screen not in ["dialogue", "ending"]:
+		return
+	_voice_track.progress = clampf(progress, 0.0, 1.0)
+	_voice_track.queue_redraw()
+	if _voice_segment == segment and actor == _voice_speaker.text:
+		return
+	_voice_speaker.text = actor
+	_voice_segment = segment
+	# Spoken addresses omit the player's chosen name. The rest of that line
+	# remains identical, including when narration hands off mid-paragraph.
+	var text := segment.strip_edges()
+	for i in _paragraphs.size():
+		var line := _paragraphs[i]
+		if not text.is_empty() and (line.text.contains(text) or (text.length() > 24 and line.text.contains(text.right(24)))):
+			_highlight_paragraph(i)
+			_follow_line.call_deferred(line)
+			return
+	_highlight_paragraph(-1)
+
+func _highlight_paragraph(index: int) -> void:
+	if _active_paragraph == index:
+		return
+	_active_paragraph = index
+	for i in _paragraphs.size():
+		var color := PAPER if index < 0 else (Color("#fff1cd") if index == i else Color("#b6c8cc"))
+		_paragraphs[i].add_theme_color_override("font_color", color)
 
 func close_dialogue() -> void:
 	_scroll_panes.clear()
@@ -1077,6 +1346,8 @@ func close_dialogue() -> void:
 		overlay.queue_free()
 		overlay = null
 	current_screen = "hud"
+	if is_instance_valid(hud):
+		hud.show()
 
 func _center_panel(width: float = 480, darken: float = .58) -> VBoxContainer:
 	var o := _overlay(darken)
@@ -1156,31 +1427,36 @@ func _show_title_settings(has_save: bool) -> void:
 
 func _add_settings(parent: Node) -> void:
 	_toggle(parent,"Story mode","Gentler combat. Every story choice remains yours.","story_mode")
-	_toggle(parent,"Mute audio","Silence music, surf, and effects.","muted")
+	_toggle(parent,"Mute audio","Silence voices, music, surf, and effects.","muted")
+	if has_recordings:
+		_toggle(parent,"Voice acting","AI-generated performances. The full text always remains visible.","voice_enabled")
+		_setting_slider(parent, "Voice volume", "voice_volume", 0.0, 1.0, 0.85)
 	_toggle(parent,"Reduced motion","Reduce camera movement and interface transitions.","reduced_motion")
 	_toggle(parent,"Dense vegetation","Full grass and tree detail. Turn off for a lighter scene.","showcase_environment")
 	_toggle(parent,"Larger text","Increase reading size throughout the interface.","large_text")
 	_toggle(parent,"Invert camera Y","Reverse vertical mouse and right-stick look.","invert_y")
+	_setting_slider(parent, "Look sensitivity", "look_sensitivity", .35, 2.0, 1.0)
+	parent.add_child(_body("Click Return to the shore to capture the mouse. If capture is unavailable, hold Alt while moving the mouse, or drag with the middle button, to look around.",12,MUTED))
+
+func _setting_slider(parent: Node, title: String, key: String, low: float, high: float, fallback: float) -> void:
 	var row := _hbox(parent,14)
-	var caption := _label("Look sensitivity",15)
-	row.add_child(caption)
+	row.add_child(_label(title,15))
 	var slider := HSlider.new()
-	slider.min_value = .35
-	slider.max_value = 2.0
+	slider.min_value = low
+	slider.max_value = high
 	slider.step = .05
-	slider.value = float(settings.get("look_sensitivity",1.0))
+	var value: Variant = settings.get(key, fallback)
+	slider.value = clampf(float(value), low, high) if (value is float or value is int) and is_finite(float(value)) else fallback
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.custom_minimum_size = Vector2(140,28)
 	row.add_child(slider)
 	var amount := _label("%.0f%%" % (slider.value*100.0),13,MUTED)
 	amount.custom_minimum_size.x = 42
 	row.add_child(amount)
-	slider.value_changed.connect(func(value: float) -> void:
-		settings["look_sensitivity"] = value
-		amount.text = "%.0f%%" % (value*100.0)
+	slider.value_changed.connect(func(level: float) -> void:
+		settings[key] = level
+		amount.text = "%.0f%%" % (level*100.0)
 		settings_changed.emit(settings.duplicate()))
-
-	parent.add_child(_body("Click Return to the shore to capture the mouse. If capture is unavailable, hold Alt while moving the mouse, or drag with the middle button, to look around.",12,MUTED))
 
 func _toggle(parent: Node, title: String, detail: String, key: String) -> void:
 	var row := _hbox(parent,15)
@@ -1205,6 +1481,8 @@ func _apply_text_scale(node: Node) -> void:
 		_apply_text_scale(child)
 
 func show_journal(data: Dictionary) -> void:
+	if current_screen == "dialogue" and is_instance_valid(_prose):
+		_reading_offset = _prose.scroll_vertical
 	_remember_focus()
 	if current_screen == "journal" and not _scroll_panes.is_empty() and is_instance_valid(_scroll_panes[0]):
 		_journal_scroll = _scroll_panes[0].scroll_vertical
@@ -1289,45 +1567,44 @@ func show_journal(data: Dictionary) -> void:
 
 func show_ending(title: String, body: String) -> void:
 	_reset_screen("ending")
-	_gradient(screen,Color(.015,.05,.07,.98),Color(.015,.05,.07,.45))
-	var p := _panel(screen,Color(.02,.065,.09,.94),28,Color(.84,.72,.46,.5))
-	p.anchor_left = .17
-	p.anchor_right = .83
-	p.anchor_top = .06
-	p.anchor_bottom = .94
-	var c := _vbox(p,10)
+	_manual_scroll = false
+	_reading_offset = 0
+	_gradient(screen, Color(.01,.035,.048,.87), Color(.01,.035,.048,.77))
+	var p := _panel(screen, Color.TRANSPARENT, 0, Color.TRANSPARENT)
+	p.anchor_left = .5
+	p.anchor_right = .5
+	p.anchor_top = .05
+	p.anchor_bottom = .95
+	p.offset_left = -minf(418, root.size.x * .40)
+	p.offset_right = -p.offset_left
+	var c := _vbox(p, 13)
 	var sigil := Sigil.new()
-	sigil.custom_minimum_size = Vector2(56,56)
+	sigil.custom_minimum_size = Vector2(58, 58)
 	sigil.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	c.add_child(sigil)
-	var kicker := _eyebrow("The Ninth Tide · Journey complete")
+	var kicker := _eyebrow("The Ninth Tide   ·   Journey complete")
 	kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	c.add_child(kicker)
-	var heading := _label(title,39,PAPER,true)
+	var heading := _shadowed(_label(title, 50, PAPER, true))
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	c.add_child(heading)
 	_line(c)
-	var scroll := ScrollContainer.new()
-	_register_scroll(scroll)
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	c.add_child(scroll)
-	var prose := _body(body,17,PAPER)
-	prose.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(prose)
-	var quote := _label("Some promises deserve to become something else.",18,GOLD,true)
-	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	c.add_child(quote)
-	var return_button := _button("Return to the beginning",func() -> void: title_requested.emit(),true)
-	c.add_child(return_button)
+	var hint := _label("", 12, MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reading_pane(c, body, hint, true)
+	c.add_child(hint)
+	_voice_toolbar(c)
+	_line(c)
+	var actions := _hbox(c, 16)
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	var morning := _button("Meet Ione at dawn", func() -> void: choice_selected.emit("farewell"))
+	var return_button := _button("Return to the beginning", func() -> void: title_requested.emit(), true)
+	for button: Button in [morning, return_button]:
+		button.custom_minimum_size.x = 266
+		actions.add_child(button)
+	_response_focus = return_button
 	return_button.grab_focus()
-	_reading_hint(c)
-	var credit := _label("SALTBOUND · An original adventure made with Godot",11,MUTED)
-	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	c.add_child(credit)
 	_fade_in(c)
 
 func show_death() -> void:

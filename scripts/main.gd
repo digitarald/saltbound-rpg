@@ -7,8 +7,10 @@ const Visual = preload("res://scripts/character_visual.gd")
 const Interface = preload("res://scripts/interface.gd")
 const Story = preload("res://content/story.gd")
 const Soundscape = preload("res://scripts/soundscape.gd")
+const DialogueVoice = preload("res://scripts/dialogue_voice.gd")
 const SaveData = preload("res://scripts/save_data.gd")
 const CameraRig = preload("res://scripts/camera_rig.gd")
+const DialogueCamera = preload("res://scripts/dialogue_camera.gd")
 const Island = preload("res://content/island.gd")
 const Defaults = preload("res://content/defaults.gd")
 const Controls = preload("res://content/controls.gd")
@@ -25,8 +27,10 @@ var hero: CharacterBody3D
 const PORTRAIT := Vector3(.35,-.035,23.4)
 var camera: Camera3D
 var camera_rig: Node
+var _dialogue_camera := DialogueCamera.new()
 var ui: CanvasLayer
 var sound: Node
+var dialogue_voice: Node
 var keeper: Node3D
 var preview: Node3D
 var boss: CharacterBody3D
@@ -143,6 +147,13 @@ func _ready() -> void:
 	add_child(sound)
 	sound.add_to_group("soundscape")
 	sound.start()
+	dialogue_voice = DialogueVoice.new()
+	add_child(dialogue_voice)
+	ui.has_recordings = dialogue_voice.has_recordings()
+	dialogue_voice.speaking_changed.connect(sound.set_dialogue_active)
+	dialogue_voice.state_changed.connect(_update_voice_controls)
+	ui.voice_replay_requested.connect(dialogue_voice.replay)
+	ui.voice_skip_requested.connect(dialogue_voice.skip)
 	_load_settings()
 	return_title()
 	var browser_session := BrowserSession.new()
@@ -222,6 +233,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		interact()
 
 func _process(delta: float) -> void:
+	dialogue_voice.sample()
+	if dialogue_voice.speaking:
+		ui.set_voice_progress(dialogue_voice.actor, dialogue_voice.progress, dialogue_voice.segment)
 	if hitstop_until > 0 and Time.get_ticks_msec() >= hitstop_until:
 		Engine.time_scale = 1.0
 		hitstop_until = 0
@@ -274,6 +288,10 @@ func _process(delta: float) -> void:
 	elif mode=="dialogue":
 		_update_dialogue_camera(delta)
 	if keeper and keeper.has_method("animate"):
+		var exchange := mode in ["dialogue", "journal"] and current_dialogue in DialogueCamera.IONE
+		var scene := "companion" if current_dialogue == "keeper" and flags.get("truth", false) else current_dialogue
+		keeper.set_dialogue_performance(exchange, dialogue_voice.speaking and dialogue_voice.actor == "Ione",
+			dialogue_voice.intensity, scene)
 		# Nobody can read a breathing cycle across the island.
 		_keeper_debt += delta
 		var span := camera.position.distance_to(keeper.position)
@@ -305,26 +323,10 @@ func _update_portrait(delta: float) -> void:
 	camera.look_at(PORTRAIT+Vector3(-.98,1.10,0).lerp(Vector3(-.39,head-.075,0),near))
 
 func _update_dialogue_camera(delta: float) -> void:
-	var focus: Vector3
-	var offset: Vector3
-	if current_dialogue in ["keeper","keeper_bargain","keeper_guidance","keeper_truth","companion","farewell"]:
-		# Keep the face and shoulders above the dialogue panel at eye level.
-		# Over the hero's shoulder, with Ione turning to whoever is speaking.
-		var toward := (hero.position-keeper.position)*Vector3(1,0,1)
-		toward = toward.normalized() if toward.length()>.2 else Vector3(0,0,1)
-		keeper.rotation.y = lerp_angle(keeper.rotation.y,atan2(-toward.x,-toward.z),1.0-exp(-delta*4.0))
-		var across := toward.cross(Vector3.UP)
-		focus = keeper.position+Vector3(0,1.27,0)+across*.10
-		offset = toward*1.95+across*-.62+Vector3(0,.30,0)
-	elif current_dialogue in ["guardian","guardian_choice"]:
-		focus = Island.GUARDIAN + Vector3(0,2.0,-1)
-		offset = Vector3(6,5,11)
-	else:
-		return
-	var weight := 1.0 if settings.get("reduced_motion",false) else 1.0-exp(-delta*2.8)
-	camera.position = camera.position.lerp(focus+offset,weight)
-	camera.look_at(focus)
-	camera.fov = lerpf(camera.fov,40.0,weight)
+	if current_dialogue == "arrival":
+		_dialogue_camera.cue(world, dialogue_voice.segment, dialogue_voice.segment_time, dialogue_voice.segment_duration,
+			dialogue_voice.speaking, settings.get("reduced_motion", false))
+	_dialogue_camera.update(delta, camera, keeper, settings.get("reduced_motion", false))
 
 func _on_impact(kind: String, strength: float, _at: Vector3) -> void:
 	if not is_instance_valid(ui) or mode != "play": return
@@ -348,6 +350,13 @@ func _set_mode(value: String) -> void:
 	Engine.time_scale = 1.0
 	hitstop_until = 0
 	mode=value
+	if mode not in ["dialogue", "journal"]:
+		_dialogue_camera.close(hero)
+	if is_instance_valid(dialogue_voice):
+		if mode in ["pause", "journal"]:
+			dialogue_voice.set_paused(true)
+		elif mode != "dialogue":
+			dialogue_voice.stop()
 	if mode in ["dialogue","title","creator"]:
 		for marker in world.markers.values(): marker.visible = false
 	var active := mode=="play"
@@ -428,7 +437,7 @@ func resume_game() -> void:
 	if mode in ["title","creator","ending","dead"]: return
 	if mode == "journal" and not _journal_return.is_empty():
 		var context := _journal_return.duplicate(true)
-		_present_dialogue(context.id,context.data)
+		_present_dialogue(context.id,context.data,true)
 		return
 	_journal_return.clear()
 	current_dialogue = ""
@@ -459,13 +468,18 @@ func open_journal() -> void:
 func _show_dialogue(id: String) -> void:
 	_present_dialogue(id,Story.dialogue(id,profile,flags))
 
-func _present_dialogue(id: String, data: Dictionary) -> void:
+func _present_dialogue(id: String, data: Dictionary, resume_voice: bool = false) -> void:
 	current_dialogue=id
 	_dialogue_data = data.duplicate(true)
 	_journal_return.clear()
 	_set_mode("dialogue")
+	if not resume_voice:
+		var shot: String = "companion" if id == "keeper" and flags.get("truth", false) else data.get("shot", id)
+		_dialogue_camera.begin(shot, camera, hero, keeper, boss, settings.get("reduced_motion", false))
 	ui.show_dialogue(data.speaker,data.body,data.choices)
-	sound.cue("interact")
+	dialogue_voice.present(str(data.get("voice_key", "")), resume_voice)
+	if not resume_voice and id not in ["clue", "iris_message", "camp_letter", "prophecy"]:
+		sound.cue("interact")
 
 func _read_lore(id: String) -> void:
 	flags["lore_"+id] = true
@@ -477,6 +491,7 @@ func _read_lore(id: String) -> void:
 	save_game()
 
 func _reset_transients() -> void:
+	if is_instance_valid(dialogue_voice): dialogue_voice.stop()
 	_adventure_generation += 1
 	transition_busy = false
 	_journal_return.clear()
@@ -492,6 +507,13 @@ func _on_choice(id: String) -> void:
 	match id:
 		"read_letter":
 			_read_lore("camp_letter")
+		"hear_echo":
+			_show_dialogue("echo")
+		"farewell":
+			if mode == "ending" and flags.has("spared"):
+				hero.position = _surface_position(World.POINTS.keeper + Vector3(1.8,0,1.6))
+				ui.show_hud(profile)
+				_show_dialogue("farewell")
 		"clues_reveal":
 			_show_dialogue("clues_complete")
 		"accept_contract":
@@ -539,7 +561,10 @@ func _on_choice(id: String) -> void:
 		"spare","sever":
 			complete_story(id=="spare")
 		"finish":
-			show_ending()
+			# The dawn scene follows the credits. Don't restart the entire
+			# ending narration when the player closes the chapter.
+			return_title()
+			return
 		_:
 			resume_game()
 			if previous in ["arrival","camp_letter"] and not flags.get("arrival_done",false) and not flags.get("contract",false):
@@ -618,7 +643,9 @@ func discover_clue(id: String) -> void:
 			var choices: Array = [{"id":"leave","text":"Remember this","detail":str(clue_count())+" / 3 traces recovered · recorded in your journal."}]
 			if clue_count()==3:
 				choices=[{"id":"clues_reveal","text":"Put the pieces together","detail":"The hunt is about to change."}]
-			_present_dialogue("clue",{"speaker":"TRACE "+str(clue_count())+" OF 3 · "+str(item.title).to_upper(),"body":item.body,"choices":choices})
+			elif clue_count()==2:
+				choices.append({"id":"hear_echo","text":"Listen to the water","detail":"Someone is trying to speak through the waves."})
+			_present_dialogue("clue",{"shot":id,"speaker":"TRACE "+str(clue_count())+" OF 3 · "+str(item.title).to_upper(),"body":item.body,"choices":choices,"voice_key":str(item.body).sha256_text()})
 			break
 
 func clue_count() -> int:
@@ -748,6 +775,13 @@ func show_ending() -> void:
 	_set_mode("ending")
 	var ending: Dictionary=Story.ending(flags.get("spared",false),profile,flags)
 	ui.show_ending(ending.title,ending.body)
+	dialogue_voice.present(ending.voice_key)
+
+func _update_voice_controls() -> void:
+	ui.set_voice_state(dialogue_voice.available, dialogue_voice.speaking,
+		dialogue_voice.enabled and not dialogue_voice.muted and dialogue_voice.volume > 0.0)
+	if dialogue_voice.speaking:
+		ui.set_voice_progress(dialogue_voice.actor, dialogue_voice.progress, dialogue_voice.segment)
 
 func _on_feedback(message: String) -> void:
 	if mode=="play":
@@ -759,6 +793,7 @@ func _on_settings(value: Dictionary) -> void:
 	ui.settings.merge(settings,true)
 	hero.damage_received_multiplier = .45 if settings.get("story_mode",false) else 1.0
 	sound.set_muted(settings.get("muted",false))
+	dialogue_voice.configure(settings)
 	_apply_camera_settings()
 	var f:=FileAccess.open(settings_path,FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(settings))
@@ -770,6 +805,7 @@ func _load_settings() -> void:
 	ui.settings.merge(settings,true)
 	hero.damage_received_multiplier = .45 if settings.get("story_mode",false) else 1.0
 	sound.set_muted(settings.get("muted",false))
+	dialogue_voice.configure(settings)
 	_apply_camera_settings()
 
 func _apply_camera_settings() -> void:

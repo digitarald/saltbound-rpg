@@ -134,6 +134,36 @@ func run()->void:
 	ui.show_journal(router.journal_data);await frames()
 	ui.show_dialogue(d.speaker,d.body,d.choices);await frames()
 	check("journal return restores conversation choice",str(focused().get_meta("focus_key",""))==prior_choice and prior_choice=="choice:prepare",focus_text())
+	# A played conversation remains navigable while a performer speaks.
+	var performances: Array = []
+	ui.voice_skip_requested.connect(func(): performances.append("skip"))
+	ui.voice_replay_requested.connect(func(): performances.append("replay"))
+	ui.show_hud(ui.current_profile)
+	var script := "At the quay.\n\n".repeat(20) + "They smile. “Stay.”"
+	ui.show_dialogue("IONE · AT THE QUAY", script, d.choices)
+	ui.set_voice_state(true,true,true)
+	await frames()
+	var reply := focused() as Button
+	pane = ui._scroll_panes[0]
+	ui.set_voice_progress("Ione", .9, "Stay.")
+	await frames()
+	check("speaker and reading position follow a quoted line", ui._voice_speaker.text == "Ione" and pane.scroll_vertical > 0 and not ui.hud.visible, pane.scroll_vertical)
+	await key(KEY_PAGEUP)
+	prior = pane.scroll_vertical
+	ui.set_voice_progress("Narrator", .95, "They smile.")
+	await frames()
+	check("spoken handoff respects manual reading position", pane.scroll_vertical == prior, pane.scroll_vertical)
+	await key(KEY_X)
+	await key(KEY_R)
+	await joy(JOY_BUTTON_RIGHT_SHOULDER)
+	await joy(JOY_BUTTON_LEFT_SHOULDER)
+	check("voice shortcuts never advance the conversation", performances == ["skip","replay","skip","replay"] and focused() == reply and pane.scroll_vertical == 0, performances)
+	ui._voice_replay.grab_focus()
+	await joy(JOY_BUTTON_A)
+	check("replay returns focus to the original response", focused() == reply and performances.size() == 5, focus_text())
+	ui.set_voice_state(false,false,false)
+	await key(KEY_R)
+	check("unrecorded text hides playback and ignores shortcuts", not ui._voice_row.visible and performances.size() == 5)
 	# Shared typography and bounds at desktop and shorter browser logical viewports.
 	root.content_scale_size=Vector2i.ZERO
 	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
@@ -154,7 +184,10 @@ func run()->void:
 			check("creator Return stays within viewport "+str(viewport)+str(large),root.get_visible_rect().encloses(find_text(ui.root,"Return to title").get_global_rect()),find_text(ui.root,"Return to title").get_global_rect())
 			ui.show_hud(ui.current_profile)
 			d=Story.dialogue("keeper_truth",ui.current_profile,{})
-			ui.show_dialogue(d.speaker,d.body,d.choices);await frames(8)
+			ui.show_dialogue(d.speaker,d.body,d.choices)
+			ui.set_voice_state(true,true,true)
+			ui.set_voice_progress("Ione",.05,d.body.get_slice("\n\n",0))
+			await frames(8)
 			var choice_button=find_text(ui.root,"We'll give her the choice")
 			check("dialogue choice scales "+str(viewport)+str(large),choice_button.get_theme_font_size("font_size")== (19 if large else 16),choice_button.get_theme_font_size("font_size"))
 			check("dialogue panel fits "+str(viewport)+str(large),root.get_visible_rect().encloses(ui._dialogue_panel.get_global_rect()),ui._dialogue_panel.get_global_rect())
@@ -163,7 +196,9 @@ func run()->void:
 			check("repeated scale is idempotent "+str(viewport)+str(large),choice_button.get_theme_font_size("font_size")== (19 if large else 16),choice_button.get_theme_font_size("font_size"))
 			ui.show_journal(router.journal_data);await frames(8)
 			check("journal controls fit "+str(viewport)+str(large),controls(ui.overlay).filter(func(c):return c is Button).all(func(c):return root.get_visible_rect().encloses(c.get_global_rect())),"full button hit rectangles")
-			ui.show_ending("The unbound shore", "Ending prose. ".repeat(100));await frames(8)
+			ui.show_ending("The unbound shore", "Ending prose. ".repeat(100))
+			ui.set_voice_state(true,true,true)
+			await frames(8)
 			check("ending return fits "+str(viewport)+str(large),root.get_visible_rect().encloses(find_text(ui.root,"Return to the beginning").get_global_rect()),find_text(ui.root,"Return to the beginning").get_global_rect())
 	# Device hints update without rebuilding gameplay or changing focus.
 	ui.show_hud(ui.current_profile);ui.update_hud({"potions":2,"clues":1})

@@ -7,11 +7,16 @@ uniform vec4 tone : source_color = vec4(0.10, 0.07, 0.06, 1.0);
 uniform float camera_visibility : hint_range(0.0, 1.0) = 1.0;
 uniform vec3 blink_down = vec3(0.0);
 uniform vec3 blink_out = vec3(0.0);
+uniform vec3 brow_lift = vec3(0.0);
 varying vec3 fibre;
 varying vec3 tint;
 varying float shift;
 varying float open;
-void vertex() { VERTEX += blink_down * UV2.x + blink_out * UV2.y; }
+void vertex() {
+	// Forge card IDs distinguish brows (.5) from hair (0) and lashes (1).
+	float brow = step(0.25, COLOR.b) - step(0.75, COLOR.b);
+	VERTEX += blink_down * UV2.x + blink_out * UV2.y + brow_lift * brow;
+}
 float grain4(vec2 p) { return fract(52.9829189 * fract(dot(floor(p), vec2(0.06711056, 0.00583715)))); }
 void fragment() {
 	if (camera_visibility < grain4(FRAGCOORD.xy)) discard;
@@ -19,18 +24,20 @@ void fragment() {
 	// Distant mips average thin strands away; give the coverage back.
 	vec2 texel = fwidth(UV) * vec2(textureSize(strands, 0));
 	float blur = clamp(log2(max(max(texel.x, texel.y * 0.25), 1.0)), 0.0, 5.0);
-	ALPHA = clamp(s.a * (1.0 + blur * 0.42), 0.0, 1.0);
+	// Thinner tips leave daylight between the lashes in close portraits.
+	float lash = step(0.75, COLOR.b);
+	float coverage = 1.0 - lash * mix(0.10, 0.35, COLOR.a);
+	ALPHA = clamp(s.a * coverage * (1.0 + blur * 0.42), 0.0, 1.0);
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 	ALPHA_ANTIALIASING_EDGE = 0.30;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(strands, 0));
-	float lash = step(0.75, COLOR.b);
 	float brow = step(0.25, COLOR.b) * (1.0 - lash);
 	float along = COLOR.a;
 	open = COLOR.r * mix(0.60, 1.0, smoothstep(0.0, 0.30, along)) * mix(0.55, 1.0, s.b);
 	vec3 base = tone.rgb * mix(0.72, 1.24, s.r) * (1.0 + (COLOR.g - 0.5) * 0.30 + (s.g - 0.5) * 0.24);
 	// Ends are drier and sun-lightened.
 	base = mix(base, base * vec3(1.42, 1.28, 1.10) + 0.006, smoothstep(0.45, 1.0, along) * 0.35);
-	base = mix(base, vec3(0.012, 0.009, 0.008), lash);
+	base = mix(base, vec3(0.023, 0.016, 0.012), lash);
 	// Brows run darker than the hair above them.
 	base = mix(base, base * vec3(0.86, 0.74, 0.66), brow);
 	tint = base;

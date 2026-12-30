@@ -31,7 +31,10 @@ var _flora: Dictionary = {}
 var _beacons: Dictionary = {}
 var _shafts: Dictionary = {}
 var _clock := 0.0
-var _beam: Node3D
+var _beam: OmniLight3D
+var _lens: StandardMaterial3D
+var _halo: StandardMaterial3D
+var _signal_strength := -1.0
 var _flame_lights: Array[OmniLight3D] = []
 
 func _ready() -> void:
@@ -129,9 +132,9 @@ func _village() -> void:
 	_house("house_b", 9.2, 15, -.12, Vector3(5.5, 5.6, 5.5), "ivy")
 	_house("chapel", 17, 8, -.55, Vector3(4.4, 4.2, 4.6), "bougainvillea")
 	_house("house_a", -18, 7, .75, Vector3(5.6, 3.8, 5.0), "ivy")
-	put("lighthouse", -23, 15, 1.1, 1.0, .1, {}, 70.0)
+	var tower := put("lighthouse", -23, 15, 1.1, 1.0, .1, {}, 70.0)
 	solid_cylinder(at(-23, 15, 6), 2.95, 12.0, "LighthouseObstacle")
-	_lighthouse_beam(at(-23, 15, 13.4))
+	_lighthouse_beam(tower)
 	put("arch", -.9, 4, 0.0, 1.0, .06)
 	for sx in [-1, 1]:
 		solid_box(at(-.9 + sx * 3.17, 4, 2.4), Vector3(1.3, 4.8, 1.3), 0.0, "ArchPier")
@@ -440,16 +443,53 @@ func _boundary() -> void:
 		put("drywall", q[0], q[1], q[2], .92, .08)
 		solid_box(at(q[0], q[1], .5), Vector3(3.9, 1.0, .6), q[2], "Drywall")
 
-func _lighthouse_beam(where: Vector3) -> void:
-	_beam = Node3D.new()
-	_beam.position = where
-	add_child(_beam)
-	var lamp := OmniLight3D.new()
-	lamp.position = where
-	lamp.light_color = Color("ffd9a0")
-	lamp.light_energy = 1.6
-	lamp.omni_range = 7.0
-	add_child(lamp)
+func _lighthouse_beam(tower: Node3D) -> void:
+	# One emissive lens across both tower LODs. Keep every other lamp in the
+	# village on its original shared material when the keeper sends a signal.
+	_lens = Kit.material("lamp").duplicate()
+	for piece: MeshInstance3D in tower.get_children():
+		for surface in piece.mesh.get_surface_count():
+			if piece.mesh.surface_get_name(surface) == "lamp":
+				piece.set_surface_override_material(surface, _lens)
+	_beam = OmniLight3D.new()
+	_beam.position = Vector3.UP * 13.45
+	_beam.light_color = Color("ffd9a0")
+	_beam.omni_range = 7.0
+	tower.add_child(_beam)
+
+	# Small, depth-tested haze around the lens. It reads in WebGL without
+	# screen-space bloom, and the bronze rails still silhouette against it.
+	var falloff := GradientTexture2D.new()
+	falloff.fill = GradientTexture2D.FILL_RADIAL
+	falloff.fill_from = Vector2(.5, .5)
+	falloff.fill_to = Vector2(1.0, .5)
+	falloff.gradient = Gradient.new()
+	falloff.gradient.offsets = PackedFloat32Array([0.0, .22, .56, 1.0])
+	falloff.gradient.colors = PackedColorArray([Color.WHITE, Color("ffffffe0"), Color("ffffff35"), Color("ffffff00")])
+	_halo = StandardMaterial3D.new()
+	_halo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_halo.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_halo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_halo.albedo_texture = falloff
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * 4.1
+	var glow := MeshInstance3D.new()
+	glow.mesh = quad
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.material_override = _halo
+	_beam.add_child(glow)
+	set_lighthouse_signal(0.0)
+
+func lighthouse_position() -> Vector3:
+	return _beam.global_position
+
+func set_lighthouse_signal(strength: float) -> void:
+	if is_equal_approx(strength, _signal_strength): return
+	_signal_strength = strength
+	_beam.light_energy = 1.6 + strength * 5.6
+	_lens.emission_energy_multiplier = 3.2 + strength * 7.0
+	_halo.albedo_color = Color(1.0, .75, .39, strength * .88)
 
 # ------------------------------------------------------- interaction markers
 func _points() -> void:

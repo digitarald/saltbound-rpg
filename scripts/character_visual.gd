@@ -13,6 +13,7 @@ const EYE_SHADER: Shader = preload("res://assets/shaders/eye.gdshader")
 const OUTFIT_SHADER: Shader = preload("res://assets/shaders/outfit.gdshader")
 const Timing = preload("res://scripts/action_timing.gd")
 const Motion = preload("res://scripts/character_motion.gd")
+const PerformanceLayer = preload("res://scripts/dialogue_performance.gd")
 const Regalia = preload("res://scripts/nacre/regalia.gd")
 signal footstep(side: float)
 const BLINK := 0.16
@@ -45,15 +46,18 @@ var _mantle_material: ShaderMaterial
 var _cloth_travel: float = 0.0
 var regalia: RefCounted
 var _lids: Array[ShaderMaterial] = []
+var _brows: ShaderMaterial
 var _lid_clock := 1.5
 var _eyes: ShaderMaterial
 var _glance := Vector2.ZERO
 var _glance_clock := 0.0
+var _performance: PerformanceLayer
 
 func _ready() -> void:
 	configure(appearance)
 
 func configure(profile: Dictionary) -> void:
+	_clear_performance()
 	appearance = profile.duplicate(true)
 	_dead = false
 	_action_remaining = 0.0
@@ -191,6 +195,7 @@ func _cache_appearance_targets() -> void:
 	var hair := _material(HAIR_SHADER,{"strands":"hair_strands"},"hair")
 	var eyes := _material(EYE_SHADER,{},"eye")
 	_lids = [skin,hair]
+	_brows = hair
 	_eyes = eyes
 	for candidate: Node in model.find_children("*","MeshInstance3D",true,false):
 		var mesh: MeshInstance3D = candidate as MeshInstance3D
@@ -325,9 +330,27 @@ func _advance_lids(delta: float) -> void:
 		_glance_clock = 1.2
 	_glance_clock -= delta
 	var level := clampf(-(turn*Vector3(0,0,1)).y,-.25,.45)
-	_eyes.set_shader_parameter("gaze",Vector2(_glance.x,_glance.y+level*.42))
+	var gaze := Vector2(_glance.x,_glance.y+level*.42)
+	if _performance != null:
+		gaze = _performance.gaze(gaze)
+		_brows.set_shader_parameter("brow_lift",turn.y * _performance.brow_lift())
+	_eyes.set_shader_parameter("gaze",gaze)
+
+## Only an unarmed conversation partner needs the additional expression targets.
+func set_dialogue_performance(in_dialogue: bool, speaking: bool, intensity: float, scene_id: String) -> void:
+	if _performance == null:
+		if not in_dialogue or weapon_visible or not using_authored_rig: return
+		_performance = PerformanceLayer.new(skeleton,animation_player.get_animation(_clip("heal")),_loaded_body)
+	_performance.cue(in_dialogue, speaking, intensity, scene_id)
+
+func _clear_performance() -> void:
+	if _performance == null: return
+	_performance.reset_face()
+	_brows.set_shader_parameter("brow_lift",Vector3.ZERO)
+	_performance = null
 
 func set_weapon_visible(value: bool) -> void:
+	if value: _clear_performance()
 	weapon_visible = value
 	if motion != null:
 		motion.set_armed(value)
@@ -363,6 +386,11 @@ func animate(delta: float, speed: float, _attacking: bool = false) -> void:
 	# Explicit controller events are authoritative. A boolean attack flag cannot
 	# identify successive swings and must never synthesize a duplicate action.
 	motion.advance(delta,speed)
+	if _performance != null:
+		if motion.action.is_empty() and speed < .12:
+			_performance.advance(delta)
+		else:
+			_clear_performance()
 	_advance_lids(delta)
 	_cloth_travel = lerpf(_cloth_travel,clampf(speed/7.6,0.0,1.0),1.0-exp(-delta*5.0))
 	if _mantle_material != null:

@@ -6,7 +6,7 @@ const PROFILE := {
 	"skin":2, "hair":0, "cloak":0, "style":0, "body":0
 }
 const SETTINGS := {
-	"story_mode":false, "muted":false, "reduced_motion":false,
+	"story_mode":false, "muted":false, "voice_enabled":true, "voice_volume":0.85, "reduced_motion":false,
 	"large_text":false, "showcase_environment":true,
 	"look_sensitivity":1.0, "invert_y":false
 }

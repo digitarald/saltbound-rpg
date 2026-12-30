@@ -4,6 +4,8 @@ A complete short action RPG for desktop browsers, built with **Godot 4.7.2 Stand
 
 This is an unofficial Percy Jackson fan adventure. Chiron's letter, an Iris Message, camp beads and celestial bronze connect an original coastal mystery to Camp Half-Blood. All named relationship characters are adults. See [credits and licenses](docs/CREDITS.md).
 
+Conversations use directed camera shots, character gestures and a full transcript. This build uses written dialogue while the OpenAI performances are pending. See [voice direction and workflow](docs/VOICE_ACTING.md).
+
 **[Play in your browser](https://digitarald.github.io/saltbound-rpg/)** · [Deployment status](https://github.com/digitarald/saltbound-rpg/actions/workflows/pages.yml)
 
 ## Start hacking
@@ -32,6 +34,8 @@ Import `project.godot` in Godot for the quickest edit/run loop. The editor uses 
 | Want to change… | Start here |
 | --- | --- |
 | Dialogue, gifts, clues, lore or endings | `content/story.gd` |
+| Dialogue staging and facial animation | `scripts/dialogue_camera.gd`, `scripts/dialogue_performance.gd` |
+| Casting, recording and playback | `tools/voice/record.py`, `scripts/dialogue_voice.gd` |
 | Encounters, checkpoints or interaction locations | `content/island.gd` |
 | Initial character or settings | `content/defaults.gd` |
 | Keyboard, mouse or controller bindings | `content/controls.gd` |

@@ -88,6 +88,10 @@ def run_engine(executable, name, arguments, editor=False, project=ROOT):
 
 def build(executable, debug=False):
     require_templates()
+    voice_manifest = ROOT / 'assets/voice/manifest.json'
+    if voice_manifest.exists() or any((ROOT / 'assets/voice').glob('*.mp3')):
+        # Auditions are local work. A release with voices must cover every branch.
+        subprocess.run([sys.executable, str(ROOT / 'tools/voice/record.py'), 'check', '--godot', executable], check=True)
     WEB.mkdir(parents=True, exist_ok=True)
     run_engine(executable, 'import', ['--editor', '--quit'], editor=True)
     run_engine(executable, 'export', ['--export-debug' if debug else '--export-release', 'Web', str(WEB / 'index.html')], editor=True)
@@ -99,7 +103,8 @@ def build(executable, debug=False):
     probe = BUILD / 'pack-check'
     probe.mkdir(exist_ok=True)
     run_engine(executable, 'web-pack', ['--main-pack', str(WEB / 'index.pck'),
-               '--script', str(ROOT / 'tools/check_export.gd')], project=probe)
+               '--script', str(ROOT / 'tools/check_export.gd'), '--',
+               '--expect-voice' if voice_manifest.exists() else '--text-only'], project=probe)
     shutil.copyfile(ROOT / 'web/_headers', WEB / '_headers')
     notices = [ROOT / path for path in ('LICENSE', 'docs/CREDITS.md', 'docs/GODOT-LICENSES.txt',
                'assets/fonts/OFL.txt', 'assets/materials/SOURCES.md')]
@@ -143,6 +148,10 @@ def test(executable, full=False):
     # Use simulated frame time so scene startup/load cannot skip the fade midpoint.
     run_engine(executable, 'web-contract', ['--fixed-fps', '60', '--script', 'res://tests/web_contract.gd'])
     run_engine(executable, 'topography-restore', ['--script', 'res://tests/topography_restore.gd'])
+    run_engine(executable, 'voice', ['--script', 'res://tests/voice_test.gd'])
+    for suite in ('dialogue_camera_test', 'dialogue_performance_test'):
+        run_engine(executable, suite, ['--script', 'res://tests/' + suite + '.gd'])
+    subprocess.run([sys.executable, str(ROOT / 'tests/test_voice_pipeline.py')], check=True)
     run_engine(executable, 'controls', ['--script', 'res://tests/controls_test.gd'])
     run_engine(executable, 'integration', ['--', '--autotest'])
     if full:
@@ -161,7 +170,7 @@ def source_archive():
         for path in sorted(ROOT.rglob('*')):
             relative = path.relative_to(ROOT)
             if not path.is_file() or {'.godot', '.git', '.build', '.web-templates', '__pycache__'}.intersection(relative.parts): continue
-            if path.suffix in ('.log', '.pyc') or path.name == '.DS_Store': continue
+            if path.is_symlink() or path.suffix in ('.log', '.pyc') or path.name == '.DS_Store' or path.name.startswith('.env'): continue
             output.write(path, str(Path('saltbound') / relative))
         for path in sorted((BUILD / 'test-results').rglob('*.json')):
             if any(word in path.name for word in ('save', 'settings', 'fixture')): continue

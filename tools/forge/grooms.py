@@ -88,7 +88,11 @@ def buns(S, rng):
             line, n = S.grow(r, L, K, lambda p, n, t: unit(q - p) + np.array([0, .10, 0]) * (1 - t), lambda t: .0010 + high * smoothstep(0, .35, t) + .008 * smoothstep(.72, 1, t)); d = np.linalg.norm(line - q, axis=1); stop = max(int(np.argmin(d)) + 1, 3); line, n = line[:stop], n[:stop]
             put(C, S, line, n, .0135 * rng.uniform(.8, 1.15), rng.choice((0, 0, 1, 1, 2)) if layer < 2 else rng.choice((3, 3, 4)), shade * np.interp(np.linspace(0, 1, stop), [0, .3, 1], [.70, .95, .88]), rng, .16, taper=.45)
     for s in (1., -1.):   # each bun is hair wound around itself, not a ball
-        axis = unit(np.array([s * .62, .74, -.26])); u = unit(np.cross(axis, [0, 0, 1.])); w = np.cross(axis, u); c = hub * [s, 1, 1] + axis * R * .62; core = []
+        # The combing target sits above the crown. Wind the bun at the point
+        # where the locks actually gather, with its inner coils in the roots.
+        root, _, _ = S.near(hub * [s, 1, 1])
+        axis = unit(np.array([s * .62, .74, -.26])); u = unit(np.cross(axis, [0, 0, 1.])); w = np.cross(axis, u)
+        c = root + axis * R * .56
         for i in range(120):
             lat = rng.uniform(-.75, 1.25); a0 = rng.uniform(0, 6.283); span = rng.uniform(1.5, 2.5); inner = i < 45; K = 8; line, nn = [], []
             for t in np.linspace(0, 1, K):

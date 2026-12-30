@@ -19,6 +19,28 @@ func run() -> void:
 	var valid: bool = game.mode == "title" and is_instance_valid(game.hero) and is_instance_valid(game.ui)
 	valid = valid and not str(game.save_path).begins_with("user://") and not str(game.settings_path).begins_with("user://")
 	valid = valid and ResourceLoader.exists("res://content/story.gd")
+	valid = valid and not FileAccess.file_exists("res://.env.local")
+	var expect_voice := "--expect-voice" in OS.get_cmdline_user_args()
+	valid = valid and game.dialogue_voice.has_recordings() == expect_voice
+	if expect_voice:
+		var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/voice/manifest.json"))
+		valid = valid and manifest is Dictionary and manifest.get("schema") == 1
+		if manifest is Dictionary:
+			var checked := {}
+			for sequence: Array in manifest.get("scenes", {}).values():
+				for path: String in sequence:
+					if checked.has(path): continue
+					checked[path] = true
+					var stream := load(path) as AudioStream
+					valid = valid and stream != null and stream.get_length() > 0.0
+					if stream:
+						var cue: Dictionary = manifest.cues[path]
+						valid = valid and absf(stream.get_length() - float(cue.seconds)) < .2
+		game.dialogue_voice.configure({})
+		game.start_new(game._default_profile())
+		await process_frame
+		valid = valid and game.dialogue_voice.speaking and game.dialogue_voice.actor == "Narrator"
+		game.dialogue_voice.stop()
 	for folder in ["tests", "tools", "docs", "web"]:
 		valid = valid and not DirAccess.dir_exists_absolute("res://" + folder)
 	game.sound.shutdown()

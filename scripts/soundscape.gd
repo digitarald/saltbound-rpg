@@ -13,6 +13,8 @@ var _started: bool = false
 var _muted: bool = false
 var _target_tension: float = 0.0
 var _tension: float = 0.0
+var _dialogue_active := false
+var _dialogue_duck := 0.0
 var _score: AudioStreamPlayer
 var _surf: AudioStreamPlayer
 var _threat: AudioStreamPlayer
@@ -43,6 +45,10 @@ func start() -> void:
 
 func set_tension(value: float) -> void:
 	_target_tension = clampf(value, 0.0, 1.0)
+
+
+func set_dialogue_active(value: bool) -> void:
+	_dialogue_active = value
 
 
 func set_muted(value: bool) -> void:
@@ -83,9 +89,10 @@ func _process(delta: float) -> void:
 	if not _started:
 		return
 	_tension = move_toward(_tension, _target_tension, delta * 0.28)
-	_score.volume_db = -18.5 - _tension * 5.5
-	_surf.volume_db = -21.0 + _tension * 1.0
-	_threat.volume_db = -60.0 + _tension * 40.0
+	_dialogue_duck = move_toward(_dialogue_duck, -9.0 if _dialogue_active else 0.0, delta * (60.0 if _dialogue_active else 18.0))
+	_score.volume_db = -18.5 - _tension * 5.5 + _dialogue_duck
+	_surf.volume_db = -21.0 + _tension * 1.0 + _dialogue_duck * 0.7
+	_threat.volume_db = -60.0 + _tension * 40.0 + _dialogue_duck
 
 
 func _player(stream: AudioStreamWAV, level: float) -> AudioStreamPlayer:

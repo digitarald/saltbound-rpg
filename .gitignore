@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 *.log
 .DS_Store
+
+# Recording credentials stay local and are never exported.
+.env
+.env.*

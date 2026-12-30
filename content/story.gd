@@ -7,7 +7,7 @@ const TITLE: String = "SALTBOUND"
 const SUBTITLE: String = "THE NINTH TIDE"
 const PROPHECY: String = "Nine tides shall hold a borrowed shore.\nThe debtless heart shall owe no more.\nUnmask the name the bronze has chained;\nChoose what is lost, and what is gained."
 const LORE_ENTRIES: Dictionary = {
-	"camp_letter": "A LETTER FROM CHIRON — The field kit smells faintly of cedar and Camp Half-Blood's strawberry fields. Chiron has included celestial-bronze maintenance notes, a spare cord for my camp beads, and a letter addressed to me rather than my divine parent. He asks me to investigate Nacre, not to repay it for existing. Camp taught us how to survive monsters; it should also have taught us that being useful is not the price of belonging. I am an adult now, free to leave its gates. I still get to call it home. Someone has underlined the instruction to return.",
+	"camp_letter": "A LETTER FROM CHIRON — The field kit smells faintly of cedar and Camp Half-Blood's strawberry fields. There's a polishing cloth, a spare cord for my beads, and a letter in Chiron's careful hand. Nacre asked him for a weapon. Apparently my talent for asking inconvenient questions has made it into my permanent record. I read the last line three times. “Do come home.” I can almost see my place at the campfire.",
 	"iris_message": "ONE DRACHMA, ONE FAMILIAR VOICE — A coin offered into the fountain's rainbow connects me to Mara, an old campmate now helping at the infirmary. Their first question is whether the water on my face is sea spray or another medical situation. Typical Mara: a joke with a worried question underneath. They remind me that my divine parent does not make every stranger's crisis my obligation. I can choose to help without having to manage everything alone. I promise to call again. For a moment, Nacre feels less far away.",
 	"prophecy": "THE ORACLE'S FOUR LINES — Nine tides shall hold a borrowed shore. The debtless heart shall owe no more. Unmask the name the bronze has chained; choose what is lost, and what is gained. The prophecy arrived in Chiron's sealed packet. A copy stands here beside the northern path, where Ione hoped someone would finally read it. It names neither a destined killer nor a required sacrifice. A prophecy can describe a crossroads without choosing the road. The word that keeps troubling me is debtless. If someone has already kept their promise, why is the village still collecting?"
 }
@@ -16,7 +16,7 @@ const CLUES: Array = [
 	{
 		"id": "clue_net",
 		"title": "A net cut from the inside",
-		"body": "The fishing net has been sliced cleanly. Not torn by claws: cut by celestial bronze. Inside its knots, a child's red mitten is folded around a shell. Whatever came ashore stopped to free someone."
+		"body": "The fishing net has been sliced cleanly. Not torn by claws: cut by celestial bronze. A scrap of red wool snags on a knot. At the edge of the pier, a little girl waves at the sea. Two red mittens."
 	},
 	{
 		"id": "clue_bell",
@@ -48,6 +48,15 @@ static func intro(profile: Dictionary) -> Dictionary:
 
 
 static func dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dictionary:
+	var data := _dialogue(id, profile, flags)
+	# Record a neutral address once; never send player-entered names to a service.
+	var recording_profile := profile.duplicate()
+	recording_profile.name = "{hero}"
+	data.voice_key = str(_dialogue(id, recording_profile, flags).body).sha256_text()
+	return data
+
+
+static func _dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dictionary:
 	var hero_name: String = str(profile.get("name", "Rowan")).strip_edges()
 	if hero_name.is_empty():
 		hero_name = "Rowan"
@@ -55,7 +64,7 @@ static func dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dict
 		"arrival":
 			return _line(
 				"NACRE · THE NINTH EVENING",
-				"Years after Camp Half-Blood, your camp beads still knock against your collar. Chiron sent a letter, a prophecy, and absolutely no ferry timetable.\n\nThe Mist hides Nacre's broken temples from mortal eyes. You see the chains.\n\nYou came as an adult, by choice. At the lighthouse, someone has left a lamp burning for you.",
+				"Years after Camp Half-Blood, your camp beads still knock against your collar. Chiron sent a letter, a prophecy, and absolutely no ferry timetable.\n\nThe Mist hides Nacre's broken temples from mortal eyes. You see the chains.\n\nYou could turn around. You're grown now. Camp doesn't get to send you anywhere.\n\nAcross the harbor, someone blinks a lamp. Three short flashes. The old signal for a camper coming home.",
 				[
 					_choice("leave", "Follow the lamplight", "Find the lighthouse keeper in the harbor."),
 					_choice("read_letter", "Read Chiron's letter first", "Open the field kit at your feet. Record the letter in your journal.")
@@ -63,11 +72,11 @@ static func dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dict
 			)
 		"keeper":
 			if bool(flags.get("truth", false)):
-				return dialogue("companion", profile, flags)
+				return _dialogue("companion", profile, flags)
 			if bool(flags.get("contract", false)):
 				return _line(
 					"IONE · LIGHTHOUSE KEEPER",
-					"I've kept the lamp lit. The Mist can hide a monster from tourists; it can't make a missing fisher come home.\n\nLook at the torn nets west of the harbor, the bell to the east, and the memorial north of here. The sea leaves evidence. People are the ones who hide it.",
+					"You missed my uncle. He was here asking how big your sword is. I said I hadn't noticed.\n\nThe nets are west of us. The bell's east. Take the north path for the memorial. I'll keep the lamp lit.",
 					[
 						_choice("leave", "I'll follow the evidence", "Three places. One missing story."),
 						_choice("ask_keeper", "What aren't you telling me?", "Ask about the bargain.")
@@ -75,7 +84,7 @@ static func dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dict
 				)
 			return _line(
 				"IONE · LIGHTHOUSE KEEPER",
-				"You're " + hero_name + "? Ione. They or them. Chiron said a former camper would come.\n\n" + _parent_reply(profile, "keeper") + "\n\nSomething walks out of the tide each night. Our elders call it a monster. Last night it saved a child. I need someone who'll ask a question before reaching for celestial bronze.",
+				"You're " + hero_name + "? I'm Ione. They, them. You saw the light? I was starting to think I'd got the signal backwards.\n\n" + _parent_reply(profile, "keeper") + "\n\nEvery night, something walks out of the tide. The elders want you to kill it.\n\nLast night I watched it carry a little girl out of the surf. It went back for her mitten.",
 				[
 					_choice("accept_contract", "Then let's find out what it wants", "Accept the hunt. Investigate before confronting the guardian."),
 					_choice("ask_keeper", "What happened here nine tides ago?", "Ask about the village's bargain."),
@@ -84,11 +93,11 @@ static func dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dict
 			)
 		"keeper_bargain":
 			return _line("IONE · AN OLD DEBT",
-				"Nine tides ago, the sea rose above the rooftops. A daughter of Poseidon turned it back. Our elders called that a blessing.\n\nNow they won't say her name. Start with what they couldn't hide: the nets, the old bell, and the memorial.\n\nChiron sent someone who could listen. I hope we can still learn how.",
+				"See the brass ring halfway up the tower? That's where we tied the boats. Nine tides ago. A daughter of Poseidon held the water there until it fell.\n\nWe used to sing her name every time a boat came in. Now if I so much as hum the tune, my uncle leaves the room.\n\nTry the nets, the old bell and the memorial. And if anyone asks who sent you, tell them it was me.",
 				[_choice("accept_contract","I'll find what they buried","Investigate the three traces."),_choice("leave","Give me a moment","Return to the harbor.")])
 		"keeper_guidance":
 			return _line("IONE · FOLLOW THE EVIDENCE",
-				"I have guesses. You need evidence. Look for the net west of the harbor, the drowned bell to the east, and the memorial north of here.\n\nUse your divine sight. The things we try to forget leave the brightest traces.",
+				"I could tell you what I think. Trouble is, half the people I'd be accusing are family.\n\nLook at the nets out west, the bell to the east, and the memorial up north.\n\nUse your divine sight. The things we try to forget leave the brightest traces.",
 				[_choice("leave","I'll follow the traces","Q toggles divine sight; E investigates.")])
 		"moonwell_unready":
 			return _line("THE MOONWELL",
@@ -97,7 +106,7 @@ static func dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dict
 		"keeper_truth":
 			return _line(
 				"IONE · THE NAME THEY TOOK",
-				"Thessa is a daughter of Poseidon. She gave us nine safe tides. Our elders swore on the Styx to release her. Then they broke their oath.\n\nThese chains aren't the Styx. They're a separate binding the elders forged to keep using her.\n\nI inherited this lighthouse. I don't have to inherit their silence. I'll get everyone above the flood line. If the water returns, let us face it together." + "\n\n" + _parent_reply(profile, "truth"),
+				"Thessa. Gods, it feels good to say it.\n\nShe promised nine safe tides. The elders swore on the Styx they'd let her go after the ninth.\n\nThose chains? My uncle forged them the night before she was due to go free. You can break the bronze. The Styx will deal with the oath.\n\nI'll get everyone uphill. If the sea comes back, it comes back." + "\n\n" + _parent_reply(profile, "truth"),
 				[
 					_choice("keeper_truth", "We'll give her the choice they took", "Record the truth. A different ending becomes possible."),
 					_choice("take_charm", "Help me reach her", "Accept Ione's keepsake and their trust.")
@@ -115,7 +124,7 @@ static func dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dict
 		"clues_complete":
 			return _line(
 				"THE HUNT CHANGES",
-				"A rescued child. An oath on the Styx. A daughter of Poseidon erased from her own memorial.\n\nThessa kept her promise. Nacre didn't. Celestial bronze can wound the guardian; moonwort oil can weaken the elders' binding. Neither can decide what justice means.\n\nReturn to Ione. The difference between the oath and the chains matters.",
+				"A child in red mittens. A promise scratched into a bell. A name you can finally put to the face in the stone.\n\nThessa kept her promise. Nacre didn't.\n\nCelestial bronze can wound the guardian. Moonwort oil might cut through the binding. There's still one thing you need to know.\n\nWho put those chains on her? Ask Ione.",
 				[
 					_choice("leave", "Find Ione", "The keeper waits by the lighthouse."),
 					_choice("prepare", "Prepare moonwort oil", "You need two sprigs of moonwort. Open the journal to craft.")
@@ -167,10 +176,10 @@ static func dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dict
 		"companion":
 			if bool(flags.get("charm",false)) and not bool(flags.get("companion",false)):
 				return _line("IONE · A LIGHT FREELY GIVEN",
-					"The lantern is yours. No promise attached.\n\nI'll be helping people uphill. If you need anything before you go north, ask.",
+					"It's yours. You don't owe me anything for it.\n\nI'll be helping people uphill. If you need anything before you go north, ask.",
 					[_choice("leave","Thank you, Ione","Continue on your own terms."),_choice("prepare","Check my preparations","Review your supplies.")])
 			if bool(flags.get("companion", false)):
-				var repeat_body: String = "The lamp will stay lit until you're home.\n\nAnd " + hero_name + "? You don't owe Olympus a miracle. Or us. Come back as yourself."
+				var repeat_body: String = "Three short flashes. I'll keep doing it till I see you on that path.\n\nAnd " + hero_name + "? You don't owe Olympus a miracle. Or us. Come back as yourself."
 				return _line("IONE · A LIGHT TO COME HOME TO", repeat_body, [
 					_choice("leave", "I'll follow your light", "Return to the northern path."),
 					_choice("prepare", "Help me check my preparations", "Open the journal.")
@@ -185,11 +194,11 @@ static func dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dict
 				]
 			)
 		"farewell":
-			var body: String = "Morning reaches Nacre before the fishing boats do. For the first time in nine tides, the sea is simply the sea.\n\nIone finds you at the quay. “No one here knows what comes next.” They smile, a little. “I think that might be the point.”"
+			var body: String = "Morning reaches Nacre before the fishing boats do. For the first time in nine tides, the sea is simply the sea.\n\nIone finds you at the quay. “I slept through the tide this morning.” They smile, a little. “First time in nine nights.”"
 			if bool(flags.get("romance", false)):
 				body += "\n\nTheir hand rests beside yours. This time, you close the distance."
 			elif bool(flags.get("companion", false)):
-				body += "\n\nThey pass you a cup of tea, and sit."
+				body += "\n\nThey hand you a cup of tea. It's terrible. You ask for another."
 			return _line("IONE · THE TENTH MORNING", body, [
 				_choice("finish", "Stay for the sunrise", "Close this chapter."),
 				_choice("leave", "Walk the shore a little longer", "Return to Nacre.")
@@ -200,6 +209,14 @@ static func dialogue(id: String, profile: Dictionary, flags: Dictionary) -> Dict
 
 
 static func ending(spared: bool, profile: Dictionary, flags: Dictionary) -> Dictionary:
+	var data := _ending(spared, profile, flags)
+	var recording_profile := profile.duplicate()
+	recording_profile.name = "{hero}"
+	data.voice_key = str(_ending(spared, recording_profile, flags).body).sha256_text()
+	return data
+
+
+static func _ending(spared: bool, profile: Dictionary, flags: Dictionary) -> Dictionary:
 	var hero_name: String = str(profile.get("name", "Rowan")).strip_edges()
 	if hero_name.is_empty():
 		hero_name = "Rowan"
@@ -216,7 +233,7 @@ static func ending(spared: bool, profile: Dictionary, flags: Dictionary) -> Dict
 	elif bool(flags.get("companion", false)):
 		body += "\n\nAt the lighthouse, Ione makes room for another chair. Camp Half-Blood is no longer the only place where someone expects you."
 	else:
-		body += "\n\nAt dawn, Ione keeps the lamp burning until your boat clears the headland. You carry its light farther than they know."
+		body += "\n\nAs your boat rounds the headland, the lamp blinks three times. You borrow a mirror from the ferryman and blink back."
 	body += "\n\n" + hero_name + "'s story is not finished. But this promise is."
 	return {
 		"title": title,
@@ -236,13 +253,13 @@ static func journal_entries(flags: Dictionary, profile: Dictionary = {}) -> Arra
 		var heritage := gift(int(profile.get("affinity",0)))
 		entries[2] = "MY GIFT — "+str(heritage.epithet)+". "+str(heritage.description)+" My parentage does not decide whom I love or who I become."
 	if bool(flags.get("contract", false)):
-		entries.append("THE HUNT — Ione hired me to investigate the creature walking out of the tide. The nets, warning bell, and memorial may tell me why it spares some people.")
+		entries.append("THE HUNT — The elders want the creature dead. Ione saw it pull a little girl from the sea, then go back for her mitten. I promised to check the nets, the warning bell and the memorial before I draw my sword.")
 	# Exact evidence lives in the journal's Collected Traces section, once.
 	var complete: bool = bool(flags.get("clue_net", false)) and bool(flags.get("clue_bell", false)) and bool(flags.get("clue_memorial", false))
 	if complete:
 		entries.append("A HUNTER'S PREPARATION — Moonwort disrupts divine bindings. Two sprigs will make an oil for my bronze blade. The bright leaves grow beside the paths.")
 	if bool(flags.get("truth", false)):
-		entries.append("THE TRUTH — Thessa kept her nine-tide promise. The elders broke their Styx oath to release her and imprisoned her with a separate bronze binding. Breaking those chains does not erase their oath or its consequences. Her name identifies the person beneath their spell.")
+		entries.append("THE TRUTH — Thessa kept her nine-tide promise. The elders broke their Styx oath to release her. Ione's uncle forged the bronze chains the night before she was due to go free. I can cut the bronze. The Styx will remember who broke the oath. Ione is getting everyone uphill.")
 	if bool(flags.get("oil", false)):
 		entries.append("MOONWORT OIL — Applied to my blade. The binding will be vulnerable for the rest of this hunt.")
 	if bool(flags.get("romance", false)):
@@ -272,13 +289,13 @@ static func lore(id: String, profile: Dictionary, flags: Dictionary) -> Dictiona
 		"camp_letter":
 			return _line(
 				"CHIRON'S LETTER · CAMP HALF-BLOOD FIELD KIT",
-				"The kit contains a cloth for your celestial bronze, a spare bead cord, and Chiron's careful handwriting.\n\n“Nacre requested a weapon. I am sending a person who can decide what is needed. Investigate the covenant. Return when you can. Your place here is not payment for a successful quest.”\n\n" + _parent_reply(profile, "letter"),
+				"The kit contains a cloth for your celestial bronze, a spare bead cord, and Chiron's careful handwriting.\n\n“Nacre asked me to send them a weapon. I have taken the liberty of sending them someone who asks inconvenient questions.\nOne more thing. Your place at the campfire is yours, whatever you decide. Do come home.”\n\n" + _parent_reply(profile, "letter"),
 				[_choice("leave", "Fold the letter carefully", "Recorded in your journal. Camp remains a place to come home to.")]
 			)
 		"iris_message":
 			var reply: String = _parent_reply(profile, "iris")
 			if bool(flags.get("truth", false)):
-				reply = "“An oath on the Styx isn't a sword lock. Break the elders' chains, not someone else's promise. And tell Ione to clear the lower harbor.”"
+				reply = "“Wait. Bronze chains? You can cut those. The oath on the Styx will take care of itself. Just get Ione to clear the lower harbor first. Promise me.”"
 			return _line(
 				"IRIS MESSAGE · A VOICE FROM CAMP",
 				"You offer the waiting drachma to the fountain's rainbow. Mara, an old campmate now working at the infirmary, appears between bands of light.\n\n“Please tell me that's sea spray, not another medical situation.”\n\n" + reply + "\n\nFor a moment, Nacre feels less far away.",
@@ -319,15 +336,15 @@ static func _parent_reply(profile: Dictionary, context: String) -> String:
 	match context:
 		"keeper":
 			return [
-				"A child of Poseidon. I won't pretend that makes this your father's mess to clean up.",
-				"A child of Apollo. We could use some light that doesn't come from a warning flare.",
-				"A child of Hecate. Good. The Mist here has been hiding more than ruins."
+				"Poseidon's kid, huh? All right. Tell me what you make of this.",
+				"Apollo, huh? Good. I could use a second pair of eyes up here.",
+				"Hecate's kid. Then you've seen what the Mist does to this place."
 			][affinity]
 		"truth":
 			return [
-				"Your half-sister. The same sea, a different life.",
-				"A lifetime spent keeping others alive. You recognize the demand.",
-				"You recognize a spell built to make someone's choice look inevitable."
+				"She's your half-sister. I'm sorry you had to meet her like this.",
+				"You heal someone once, they start thinking you can't get tired. You know how that goes.",
+				"Can you see where the spell ends? I want to know she'll be free to walk away."
 			][affinity]
 		"letter":
 			return [
@@ -351,7 +368,7 @@ static func _parent_reply(profile: Dictionary, context: String) -> String:
 
 
 static func _line(speaker: String, body: String, choices: Array) -> Dictionary:
-	return {"speaker": speaker, "body": body, "choices": choices}
+	return {"speaker": speaker, "body": body, "choices": choices, "voice_key": body.sha256_text()}
 
 
 static func _choice(id: String, text: String, detail: String = "") -> Dictionary:

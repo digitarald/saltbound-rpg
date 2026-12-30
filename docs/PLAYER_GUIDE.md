@@ -36,6 +36,8 @@ The guardian changes its attacks as the battle develops. Read each marked area, 
 
 There are three important traces: a fishing net, a warning bell, and a memorial. You can read them in the journal after finding them. Return to Ione when you understand how they connect.
 
+After your second trace, choose **Listen to the water** to hear the other side of the story. After either ending, **Meet Ione at dawn** opens a final conversation that remembers what you promised each other. You can close the chapter or walk the shore again.
+
 Moonwort grows beside the paths. Gather two sprigs with E. Once you have found all three clues, open the journal to make moonwort oil. It is applied immediately and strengthens your blade for the rest of the adventure.
 
 Oil is optional preparation. The Moonwell lets you proceed after finding all three traces even if you have not crafted it; speaking to Ione first gives you the full truth. A useful pre-encounter check:
