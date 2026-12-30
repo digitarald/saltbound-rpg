@@ -39,7 +39,7 @@ Import `project.godot` in Godot for the quickest edit/run loop. The editor uses 
 | Enemy behavior and telegraphs | `scripts/enemy.gd` |
 | Camera orbit and collision | `scripts/camera_rig.gd` |
 | Character appearance and animation blending | `scripts/character_visual.gd`, `scripts/character_motion.gd` |
-| Scenery, architecture, vegetation and lighting | `scripts/world.gd`, `scripts/coastal_*.gd`, `scripts/verdant.gd`, [rendering guide](docs/RENDERING.md) |
+| Scenery, architecture, vegetation and lighting | `scripts/world.gd`, `scripts/nacre/`, `assets/shaders/`, `tools/forge/`, [rendering guide](docs/RENDERING.md) |
 | HUD, menus or creator | `scripts/interface.gd` |
 | Browser loading page and fullscreen | `web/shell.html` |
 
@@ -79,6 +79,6 @@ Progress and settings live in this browser's storage for this website. They surv
 
 ## Project boundaries
 
-`content/` is editable game data; `scripts/` owns runtime behavior; `assets/` contains licensed resources; `web/` is the small browser shell; `tools/` is build-time only; `tests/` holds checks. `.build/`, `.godot/` and `.web-templates/` are generated and ignored. Exports exclude tools, tests and docs. There is one rendering profile and one authored character implementation.
+`content/` is editable game data; `scripts/` owns runtime behavior; `assets/` contains licensed resources; `web/` is the small browser shell; `tools/` is build-time only (`tools/forge/` generates the world's art); `tests/` holds checks. `.build/`, `.godot/` and `.web-templates/` are generated and ignored. Exports exclude tools, tests and docs. There is one rendering profile and one authored character implementation.
 
 [Current verification](docs/WEB_VERIFICATION.md) records actual checks. Older app-era reviews are retained under `docs/history/`. Original code is [MIT licensed](LICENSE); third-party notices ship with the source. This project is not affiliated with or endorsed by Rick Riordan or the franchise's publishers.

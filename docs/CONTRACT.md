@@ -21,9 +21,9 @@ Godot 4.7.2 Standard, GDScript, desktop browsers. One Compatibility renderer in 
 | `scripts/directional_footwork.gd` | Bounded adaptation of existing lower-body clips |
 | `scripts/melee_contact.gd` | Shared height, reach, facing and obstruction policy |
 | `scripts/enemy.gd`, `scripts/fx.gd` | Enemy behavior, telegraphs and effects |
-| `scripts/world.gd` | Scenery, materials and markers |
-| `scripts/coastal_architecture.gd`, `scripts/coastal_ground.gd` | Crafted architecture, coast and stone geometry |
-| `scripts/verdant.gd`, `scripts/coastal_lighting.gd` | Organic planting and atmosphere |
+| `scripts/world.gd` | Scene composition, colliders and markers |
+| `scripts/nacre/` | Terrain, sky, sea, planting, rocks, asset kit and regalia |
+| `tools/forge/` | Offline generation of everything in `assets/nacre/` |
 | `scripts/interface.gd` | Creator, HUD, dialogue, journal and menus |
 | `scripts/soundscape.gd` | Generated score/surf/cues, using Stream playback |
 | `web/shell.html` | Launch/progress/failure UI, canvas and fullscreen |
@@ -46,7 +46,7 @@ Version-1 saves remain compatible. Encounter IDs/flags are persistent keys; neve
 
 Use Compatibility-supported effects. Character fades use per-material ordered dithering; transient effects animate independent material alpha. Do not reintroduce GeometryInstance3D.transparency or Forward+-only environment effects. Retain original materials until deferred rendering updates finish. GPU-compressed imports retain original texture dimensions and source files.
 
-Godot 4.7 Compatibility supports simplified SSAO and glow; the coastal lighting module uses both. Review lighting, geometry and materials together in the browser. See `RENDERING.md` for the current art direction and visual editing map.
+Godot 4.7 Compatibility supports simplified SSAO and glow; `scripts/nacre/atmosphere.gd` uses both. Review lighting, geometry and materials together in the browser. See `RENDERING.md` for the current art direction and visual editing map.
 
 Production exports contain runtime resources only. A static HTTP(S) host serves the unchanged exported files; the single-threaded export needs no SharedArrayBuffer, backend or isolation headers. No service worker is installed.
 

@@ -9,6 +9,7 @@ const BUNDLE_PATHS: Array[String] = ["res://assets/characters/hero_0.scn", "res:
 const DYE_SHADER: Shader = preload("res://assets/characters/character_dye.gdshader")
 const Timing = preload("res://scripts/action_timing.gd")
 const Motion = preload("res://scripts/character_motion.gd")
+const Regalia = preload("res://scripts/nacre/regalia.gd")
 signal footstep(side: float)
 var motion: RefCounted
 
@@ -34,6 +35,7 @@ var _render_meshes: Array[GeometryInstance3D]=[]
 var _camera_visibility: float=1.0
 var _mantle_material: ShaderMaterial
 var _cloth_travel: float = 0.0
+var regalia: RefCounted
 
 func _ready() -> void:
 	configure(appearance)
@@ -93,13 +95,77 @@ func _load_model() -> void:
 	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	animation_player.playback_default_blend_time = 0.14
 	_clips = model.get_meta("saltbound_clips",{})
+	_fuse_outfit()
 	_cache_appearance_targets()
 	_build_travel_mantle()
+	_equip()
 	_apply_appearance()
 	add_child(model)
 	motion = Motion.new()
 	motion.setup(model,skeleton,animation_player,_clips,_loaded_body)
 	motion.footstep.connect(func(side: float): footstep.emit(side))
+
+## Every separately skinned piece costs its own GPU skinning pass each frame.
+## Pieces that share a material and compatible bindings become one surface.
+static var _fused: Dictionary = {}
+func _fuse_outfit() -> void:
+	var groups: Dictionary = {}
+	for candidate: Node in skeleton.get_children():
+		var part := candidate as MeshInstance3D
+		if part == null or part.skin == null or part.mesh == null or part.mesh.get_surface_count() != 1: continue
+		if part.has_meta("saltbound_role") or "Hood" in part.name or "Pauldron" in part.name or part.name == "Eyes": continue
+		groups.get_or_add(part.get_active_material(0),[]).append(part)
+	for material: Material in groups:
+		var parts: Array = groups[material]
+		if parts.size() < 2: continue
+		var lead := parts[0] as MeshInstance3D
+		var key := "%d:%s" % [_loaded_body,lead.name]
+		if not _fused.has(key): _fused[key] = _fuse(parts,material)
+		if _fused[key] == null: continue
+		lead.mesh = _fused[key]
+		for index in range(1,parts.size()):
+			skeleton.remove_child(parts[index])
+			parts[index].free()
+
+static func _fuse(parts: Array, material: Material) -> ArrayMesh:
+	var lead: Skin = parts[0].skin
+	var slots: Dictionary = {}
+	for bind in lead.get_bind_count(): slots[_bind_key(lead,bind)] = bind
+	var surface: Array = []
+	surface.resize(Mesh.ARRAY_MAX)
+	var offset := 0
+	var weights_per_vertex := -1
+	for part: MeshInstance3D in parts:
+		var skin := part.skin
+		var remap := PackedInt32Array()
+		for bind in skin.get_bind_count():
+			var slot: int = slots.get(_bind_key(skin,bind),-1)
+			if slot < 0 or not skin.get_bind_pose(bind).is_equal_approx(lead.get_bind_pose(slot)): return null
+			remap.append(slot)
+		var arrays: Array = part.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var span := bones.size()/vertices.size()
+		if weights_per_vertex < 0: weights_per_vertex = span
+		if span != weights_per_vertex: return null
+		for i in bones.size(): bones[i] = remap[bones[i]]
+		arrays[Mesh.ARRAY_BONES] = bones
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i in indices.size(): indices[i] += offset
+		arrays[Mesh.ARRAY_INDEX] = indices
+		offset += vertices.size()
+		for channel in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_TANGENT,Mesh.ARRAY_TEX_UV,Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS,Mesh.ARRAY_INDEX]:
+			if arrays[channel] == null: return null
+			if surface[channel] == null: surface[channel] = arrays[channel]
+			else: surface[channel].append_array(arrays[channel])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface,[],{},Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if weights_per_vertex == 8 else 0)
+	mesh.surface_set_material(0,material)
+	return mesh
+
+static func _bind_key(skin: Skin, bind: int) -> String:
+	var bone := str(skin.get_bind_name(bind))
+	return bone if not bone.is_empty() else "#%d" % skin.get_bind_bone(bind)
 
 func _cache_appearance_targets() -> void:
 	_materials.clear()
@@ -151,9 +217,18 @@ func _cache_appearance_targets() -> void:
 			else:
 				# Unsupported material types fail visibly during asset validation.
 				continue
+			mesh.set_meta("saltbound_dyed_%d" % surface,material)
 			if has_override: mesh.material_override = material
 			else: mesh.set_surface_override_material(surface,material)
 			_materials.append({"material":material,"role":material_role})
+
+func _equip() -> void:
+	# Forged celestial bronze and a wrapped cowl over the authored Ranger set.
+	regalia = Regalia.new()
+	var blade: MeshInstance3D = regalia.wield(self,"hero_sword")
+	_weapons = [blade]
+	sword = blade
+	regalia.bind(self,"hero_mantle_%d" % _loaded_body,"spine_03")
 
 func _build_travel_mantle() -> void:
 	# A short, tailored travelling mantle gives the shoulder camera an organic
@@ -202,12 +277,14 @@ func _build_travel_mantle() -> void:
 	_render_meshes.append(cloth)
 
 func _mantle_point(uv: Vector2) -> Vector3:
+	# Keep in step with mantle_surface() in character_dye.gdshader.
 	var u := uv.x*2.0-1.0
 	var v := uv.y
 	var width := 1.0 if _loaded_body==0 else .91
-	return Vector3(u*(.18+.085*sin(v*PI*.7))*width,
-		1.48-v*.78-.025*cos(u*PI*.5),
-		-.18-.095*v-.032*sin(v*PI)+sin(u*PI*4.0+v*.8)*(.004+.020*v))
+	var fold := (sin(u*9.0+v*1.3)*.60+sin(u*17.0-v*2.1)*.28)*(.004+.034*v)
+	return Vector3(u*(.158+.175*pow(v,.8))*width,
+		1.475-v*.98-.030*u*u*(1.0-v),
+		-.150-.105*v-.055*sin(v*PI)+.105*u*u*u*u*(1.0-v)+fold)
 
 func _apply_appearance() -> void:
 	var skin: Color = SKINS[posmod(int(appearance.get("skin",0)),SKINS.size())]
@@ -219,6 +296,7 @@ func _apply_appearance() -> void:
 			continue
 		var color: Color = skin if str(record.role)=="skin" else hair if str(record.role)=="hair" else dye
 		material.set_shader_parameter("dye_color",color)
+	if regalia != null: regalia.material("cowl").set_shader_parameter("tint",dye.lerp(Color(.42,.40,.36),.30)*1.5)
 	var style: int = posmod(int(appearance.get("style",0)),4)
 	for node: Node3D in _hair_nodes:
 		var slot: int = int(node.get_meta("saltbound_style",-1))
@@ -239,6 +317,8 @@ func set_camera_visibility(weight: float) -> void:
 	_camera_visibility=clampf(weight,0.0,1.0)
 	for record: Dictionary in _materials:
 		record.material.set_shader_parameter("camera_visibility",_camera_visibility)
+	if regalia != null:
+		for material: ShaderMaterial in regalia.materials: material.set_shader_parameter("camera_visibility",_camera_visibility)
 
 func play_action(action: String, variant: int = 0) -> bool:
 	if action == "hit": action = "hurt"

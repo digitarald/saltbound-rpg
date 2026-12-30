@@ -52,14 +52,14 @@ func run() -> void:
 		check(game.hero.health==43 and game.hero.potions==1 and game.herbs==2 and game.elapsed==123,"terrain migration preserves exploration resources")
 		check(game.profile.name=="Terrace fixture" and game.profile.pronouns=="ze/zir","terrain migration preserves identity")
 
-	var high_position := Vector3(3,5.2,-44)
-	var high_checkpoint := Vector3(0,4.2,-40)
+	var high_position := Vector3(3,9.2,-44)
+	var high_checkpoint := Vector3(0,8.6,-40)
 	write_fixture(high_position,high_checkpoint)
 	game.load_game()
 	check(game.hero.position.is_equal_approx(high_position) and game.checkpoint.is_equal_approx(high_checkpoint),"modern elevated save retains valid height above terrain")
 	game.save_game()
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(game.save_path))
-	check(saved.version==1 and is_equal_approx(saved.position[1],5.2),"save schema stays version 1 and retains elevated Y")
+	check(saved.version==1 and is_equal_approx(saved.position[1],9.2),"save schema stays version 1 and retains elevated Y")
 	game.load_game()
 	check(game.hero.position.is_equal_approx(high_position),"modern elevated save round-trips without sinking")
 

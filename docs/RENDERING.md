@@ -1,53 +1,45 @@
-# Coastal rendering · 1.5
+# Rendering · 2.0
 
-The visual direction is a sunlit mythic Mediterranean coast: warm limewash and worn clay, teal water, silvery olive leaves, dark cypresses, lavender and weathered bronze. Large forms, material response and lighting belong together. More polygons alone do not make a coherent scene.
+Nacre is built from forged assets. Offline scripts in `tools/forge/` sculpt the landscape, grow the plants, model the buildings and render the sky; the game loads the results from `assets/nacre/` and draws them with a small set of shared shaders. The renderer is still Godot 4.7.2 Compatibility (WebGL 2), so the game keeps running from a link.
 
 ## Editing map
 
-| File | Visual responsibility |
+| Change | Start here |
 | --- | --- |
-| `scripts/world.gd` | Landmark placement, walking surfaces, colliders, interaction markers and orchestration |
-| `scripts/coastal_architecture.gd` | Rounded houses, curved roof tiles, arched joinery, pottery, climbing plants and harbor craft |
-| `scripts/coastal_village.gd` | Courtyards, market pergola, laundry spans and the northward gateway |
-| `content/topography.gd`, `scripts/island_terrain.gd` | Shared height profile, ground mesh/collision and ramp-following path strips |
-| `scripts/sanctuary_pediment.gd` | Deep stone pediment, rolled mouldings, dentils and bronze tide/solar relief |
-| `scripts/coastal_ground.gd` | Continuous eroded coast, beveled paving and carved column flutes |
-| `scripts/verdant.gd` | Individual leaf sprays, curved grass and clustered meadow flowers |
-| `scripts/coastal_lighting.gd` | Sun/sky alignment, ambient fill, haze, contact shading and distant islands |
-| `assets/world_ground.gdshader` | Photographic earth detail, irregular soil/grass/mineral transitions |
-| `assets/world_limestone.gdshader` | Stone veins, crevices, lichen, roughness and dampness |
-| `assets/water.gdshader`, `assets/world_foam.gdshader` | Irregular wave fields, shallow-water color and shoreline foam |
-| `scripts/character_visual.gd` | Spine-attached travel mantle and material assignment |
-| `assets/characters/character_dye.gdshader` | Skin, hair, fabric, leather/metal preservation, cloth motion and camera fading |
+| What stands where: harbor, village, road, ruins, sanctuary, colliders, markers | `scripts/world.gd` |
+| Heights and walkable ground | `tools/forge/terrain.py`, read through `content/topography.gd` |
+| Ground, stone, plaster, timber and bronze materials | `tools/forge/surfaces.py`, `scripts/nacre/kit.gd` (`SURFACES`), `assets/shaders/surface.gdshader`, `terrain.gdshader` |
+| Houses, temple, columns, pier, ship, props | `tools/forge/architecture.py` |
+| Trees, shrubs, flowers, grass | `tools/forge/flora.py`, `foliage_atlas.py`; planted by `scripts/nacre/flora.gd` |
+| Cliffs and boulders | `tools/forge/rocks.py`; placed by `scripts/nacre/geology.gd` |
+| Sky, sun, haze, shadows, glow | `tools/forge/sky.py`, `scripts/nacre/atmosphere.gd` |
+| Sea and shoreline | `scripts/nacre/ocean.gd`, `assets/shaders/ocean.gdshader` |
+| Gulls, motes, bunting | `scripts/nacre/life.gd` |
+| Swords, mantles, armor, Thessa's crown and gown | `tools/forge/regalia.py`, `scripts/nacre/regalia.gd` |
+| Skin, dyed cloth and the hero's cape | `scripts/character_visual.gd`, `assets/characters/character_dye.gdshader` |
+| Sword wake and the three gifts | `scripts/fx.gd`, `assets/shaders/fx_blade.gdshader`, `fx_surge.gdshader` |
 
-The new geometry is original procedural work. Existing Quaternius rigs/clips, Poly Haven texture sources and their notices remain unchanged. Static architectural parts are assembled by material without removing their geometry. This keeps editing in small named builders while preserving the visible detail.
+## Rebuilding assets
 
-## Quality baseline
+`tools/forge/build_all.sh` rebuilds everything; name stages to rebuild part of it, for example `tools/forge/build_all.sh surfaces water`. `build_kit.sh ship column_b` and `build_regalia.sh tide_skirt` rebuild single pieces. The forge needs Python 3 with numpy, scipy and Pillow, plus Blender 5.3 for sky, rocks, kit and regalia. Playing, testing and exporting need none of that: forged results are committed.
 
-The editor and browser both use Godot 4.7.2 Compatibility, with 4× MSAA and 4096 directional shadows. Dense vegetation is the default for new settings; existing preferences remain valid. Both density options use the same curved grass and leaf geometry. Neither replaces trees with opaque canopy balls.
+Seeds are fixed. Open the project once afterwards so Godot reimports changed images.
 
-Compatibility supports simplified SSAO in this engine version: use Radius and Intensity. It also has its own glow implementation. These are enabled for contact depth and restrained bright highlights. SSR, SSIL and volumetric fog remain outside this renderer. See [Godot's environment documentation](https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html).
+## How it fits together
 
-The distant islands use authored blue/lavender atmospheric colors. They deliberately do not receive a second round of directional lighting and fog, which made them look like white snow-covered mountains during the first browser review. Their topology shares vertices for smooth normal generation.
+- **One surface library.** Twelve tileable materials live in two texture arrays. Every hard surface samples the same two arrays, so a new prop costs geometry, not textures. Vertex colour carries baked occlusion (R), edge wear (G), hue variation (B) and height (A).
+- **One heightfield.** A 641 × 641 grid at 0.5 m drives the visible ground, collision, planting and sea depth. `Topography.height_at` is the walking surface. After changing the terrain, update landmark heights in `content/island.gd` and run the topography and route checks.
+- **Levels of detail.** `Kit.scatter` batches repeated assets and switches between authored LODs by distance.
+- **Fused outfits.** Each separately skinned piece costs its own skinning pass per frame. `character_visual.gd` merges pieces that share a material and bind pose at load. Keep new outfit parts on shared materials.
+- **Lens fade.** Leaves, trunks and stair treads dissolve as they reach the camera. Only `surface_lens.gdshader` pays for `discard`.
 
-Grass, leaf sprays and flowers retain the path, building, encounter and landing exclusions, with a new market footprint exclusion. Tree colliders and building footprints remain unchanged. Six additional village collision bodies sit outside the protected main route. Paving follows the ramps within three centimetres of the sampled surface; backing strips follow it within three millimetres. Visible cliffs are a continuous eroded mesh around the existing shoreline.
+## Rules that are easy to break
 
-## Level composition
+- Compatibility only: no SSR, SSIL, volumetric fog or `GeometryInstance3D.transparency`.
+- Godot already flips back-face normals on two-sided materials. Do not flip them again; foliage turns black.
+- Final gift radius equals the ability's real reach. Effects never deal damage.
+- The settings switch for environment detail also shortens shadows, from four splits over 78 m to two over 46 m.
 
-The harbor opens into two garden courtyards and a covered market. Laundry and canopy cloth connect the houses at human scale. A stone gateway frames the road north. The Moonwell occupies a 1.1 m terrace; the route then climbs to the 3.9 m sanctuary plateau. Maximum ramp grade is approximately 28 degrees. Both terrain rendering and collision come from the same sampled mesh, while road stones align with the local surface normal.
+## Reviewing
 
-Topography returns an elevation offset; the floor base remains -0.06 m. Landmark/checkpoint heights in `content/island.gd` follow that profile. The director raises buried old save positions onto the terrain while preserving x/z, resources, identity and version-1 schema. Valid elevated saves retain their heights; the save validator accepts the new elevation range. Update the topography, landmark values and route checks together when changing the level.
-
-## Character cloth
-
-The new short travel mantle follows the authored upper spine. Its neckline stays pinned; the hem has bounded wind and movement deformation. It is cosmetic secondary motion, not collision-based cloth simulation. Both body types use the same material/fade contract, with adjusted widths. Dye shading retains painted creases instead of clamping them into a flat patch of color.
-
-## Review discipline
-
-Build with `python3 tools/web.py build`, refresh the browser, and inspect the actual play camera as well as the title overview. Check close and distant foliage, sunlit and shaded stone, water at grazing angles, both body types, the cloak during movement, and interaction readability. A shader that parses headlessly can still look wrong on screen.
-
-For a diagnostic run, add `?rendercheck=1` to the preview URL. This enables Godot's own FPS logging in the browser console without changing game settings or rendering quality. The ordinary URL remains quiet. Measure actual movement after shader startup; do not treat a background tab or a single screenshot as a frame-rate result.
-
-The first integrated review caught a cypress placement bug: two golden-ratio sequences were correlated, collapsing foliage into a helix. Height and azimuth now use independent deterministic draws, with height-band/angular-sector coverage checked before the second browser review. The ocean's regular crossed sine pattern was also replaced by independently moving directional noise bands.
-
-See `WEB_VERIFICATION.md` for the actual checks and remaining platform coverage. Quality decisions should follow rendered evidence; there is no speculative low-end polygon budget for this pass.
+Run `tests/visual_review.tscn` with `-- --shots=dock,village,boss --out=<folder>` to capture fixed viewpoints; add `--clean` to hide the interface. Look at the pictures: a shader that compiles can still be wrong. Then check the browser build, because native captures do not prove WebGL behaviour. `?rendercheck=1` on the preview URL logs frame rate.

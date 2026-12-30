@@ -20,34 +20,56 @@ uniform bool is_eye = false;
 uniform bool is_mantle = false;
 uniform float mantle_width = 1.0;
 uniform float travel_strength : hint_range(0.0,1.0) = 0.0;
+varying float lining;
+float h12(vec2 p) { vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h12(i),h12(i+vec2(1.0,0.0)),f.x),mix(h12(i+vec2(0.0,1.0)),h12(i+vec2(1.0)),f.x),f.y); }
+// Natural dyes on wool: less chroma than the picker swatch, never neon.
+vec3 woollen(vec3 dye) { return mix(vec3(dot(dye,vec3(.3,.59,.11))),dye,.74)*.80; }
 
 // Tailored cloth: the shoulder line stays pinned and the hem catches sea wind.
 // Smooth geometry, several fold scales and delayed travel response avoid a
 // single rigid plank rotating at the neck. This is cosmetic, not collision cloth.
-vec3 mantle_surface(vec2 uv) {
+vec3 mantle_surface(vec2 uv, vec3 down) {
 	float u = uv.x*2.0-1.0;
 	float v = uv.y;
 	float free_hem = v*v;
-	float wind = sin(TIME*1.7-v*3.0+u*2.1)*0.018 + sin(TIME*3.1-v*5.2+u*5.0)*0.008;
-	float fold = sin(u*12.56637+v*0.8)*(.004+.020*v);
-	vec3 p = vec3(u*(.18+.085*sin(v*2.199115))*mantle_width,
-		1.48-v*.78-.025*cos(u*1.570796),
-		-.18-.095*v-.032*sin(v*3.141593)+fold);
-	p.z -= free_hem*(wind*(1.0+travel_strength*1.4)+travel_strength*.16);
-	p.x += free_hem*sin(TIME*1.3-v*2.0)*(.008+travel_strength*.026);
-	p.y += free_hem*travel_strength*.045;
-	return p;
+	float wind = sin(TIME*1.7-v*3.0+u*2.1)*0.020 + sin(TIME*3.1-v*5.2+u*5.0)*0.010;
+	float fold = (sin(u*9.0+v*1.3)*.60+sin(u*17.0-v*2.1)*.28)*(.004+.034*v);
+	vec3 p = vec3(u*(.158+.175*pow(max(v,0.0),.8))*mantle_width,
+		1.475-v*.98-.030*u*u*(1.0-v),
+		-.150-.105*v-.055*sin(v*3.141593)+.105*u*u*u*u*(1.0-v)+fold);
+	// At speed the hem lifts and streams, then settles behind the stride.
+	p.z -= free_hem*(wind*(1.0+travel_strength*2.2)+travel_strength*.42);
+	p.x += free_hem*sin(TIME*1.3-v*2.0)*(.010+travel_strength*.035);
+	p.y += free_hem*travel_strength*.17;
+	// Gravity: swing the free cloth about its shoulder seam so it hangs plumb
+	// however far the spine leans, held clear of hips and calves.
+	vec3 seam = vec3(u*.158*mantle_width,1.475-.030*u*u,-.150+.105*u*u*u*u);
+	vec3 hang = p-seam;
+	float lean = max(-down.z,0.0);
+	vec3 axis = cross(vec3(0.0,-1.0,0.0),down);
+	float s = length(axis);
+	if (s > .001) {
+		axis /= s;
+		float c = clamp(-down.y,-1.0,1.0);
+		vec3 turned = hang*c+cross(axis,hang)*s+axis*dot(axis,hang)*(1.0-c);
+		hang = mix(hang,turned,smoothstep(0.0,.35,v)*.86);
+	}
+	hang.z -= lean*.13*v+.095*smoothstep(0.0,.5,v);
+	return seam+hang;
 }
 
 void vertex() {
 	if (is_mantle) {
 		float side = NORMAL.z < 0.0 ? 1.0 : -1.0;
-		VERTEX = mantle_surface(UV);
-		vec3 along = normalize(mantle_surface(UV+vec2(.001,0.0))-VERTEX);
-		vec3 down = normalize(mantle_surface(UV+vec2(0.0,.001))-VERTEX);
-		NORMAL = normalize(cross(along,down))*side;
+		vec3 down = normalize(inverse(mat3(MODEL_MATRIX))*vec3(0.0,-1.0,0.0));
+		VERTEX = mantle_surface(UV,down);
+		vec3 along = normalize(mantle_surface(UV+vec2(.001,0.0),down)-VERTEX);
+		vec3 fall = normalize(mantle_surface(UV+vec2(0.0,.001),down)-VERTEX);
+		lining = side;
+		NORMAL = normalize(cross(along,fall))*side;
 		TANGENT = along;
-		BINORMAL = down*side;
+		BINORMAL = fall*side;
 	}
 }
 
@@ -80,17 +102,27 @@ void fragment() {
 		// Preserve painted fold shadows. Clamping them to 68% previously erased
 		// almost all of the tailored jacket's folds after recolouring.
 		float detail = clamp(pow(base.g / reference,0.8),0.25,1.30);
-		color = mix(base.rgb,dye_color.rgb * detail,cloth_mask);
+		color = mix(base.rgb,woollen(dye_color.rgb) * detail,cloth_mask);
 	}
 	if (is_mantle) {
 		cloth_mask = 1.0;
-		color = dye_color.rgb*.72;
-		// Woven edging and a quiet wave stitch, made in UV space so they follow
-		// the cloth instead of swimming over it as the character turns.
-		float edge_distance = min(min(UV.x,1.0-UV.x),1.0-UV.y);
-		float border = 1.0-smoothstep(.018,.030,edge_distance);
-		float stitch = 1.0-smoothstep(.002,.005,abs(UV.y-(.875+.006*sin(UV.x*56.5487))));
-		color = mix(color,vec3(.56,.39,.18),border*.7+stitch*.45);
+		float fade = soft(UV*vec2(5.0,7.0))*.6+soft(UV*vec2(19.0,31.0))*.4;
+		color = woollen(dye_color.rgb)*mix(.62,.98,fade);
+		// Sun-bleached shoulders, salt-stained and frayed at the hem.
+		color = mix(color,color*1.35+.03,smoothstep(.35,0.0,UV.y)*.35);
+		float salt = smoothstep(.80,.99,UV.y+(fade-.5)*.22);
+		color = mix(color,vec3(.44,.40,.33),salt*.55);
+		if (lining > 0.0) color = mix(color,vec3(.30,.23,.17),.72);
+		float edge_distance = min(min(UV.x,1.0-UV.x)*1.6,1.0-UV.y);
+		float border = smoothstep(.052,.048,edge_distance)*smoothstep(.030,.034,edge_distance);
+		float wave = 1.0-smoothstep(.0035,.0060,abs(UV.y-(.885+.012*sin(UV.x*75.0))));
+		color = mix(color,vec3(.62,.45,.20)*mix(.6,1.1,fade),max(border,wave*step(.05,min(UV.x,1.0-UV.x)))*.75);
+		if (edge_distance < .012*soft(UV*vec2(70.0,60.0))) discard;
+		// Crumpled wool: fine relief from a height function, not a texture.
+		vec2 q = UV*vec2(16.0,24.0);
+		float h0 = soft(q)+soft(q*2.7)*.45;
+		vec2 slope = vec2(soft(q+vec2(.08,0.0))+soft((q+vec2(.08,0.0))*2.7)*.45-h0,soft(q+vec2(0.0,.08))+soft((q+vec2(0.0,.08))*2.7)*.45-h0);
+		NORMAL = normalize(NORMAL-(TANGENT*slope.x+BINORMAL*slope.y)*1.5);
 	}
 	// Sub-pixel weave disappears continuously instead of shimmering at distance.
 	vec2 thread_uv = UV*420.0;

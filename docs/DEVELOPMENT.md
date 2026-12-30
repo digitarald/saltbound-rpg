@@ -32,9 +32,9 @@ The two runtime rigs, textures, licenses and provenance are under `assets/charac
 
 `bronze_sword.scn` is the extracted original sword used by preparation. Replace it and rebuild both hero bundles to change the sword. Routine edits need no asset rebuild. Preserve resource UIDs when moving files. Edit texture import choices in source-adjacent `.import` files, not generated `.godot/` data.
 
-Scenery placement is assembled in named `_build_*` sections of `world.gd`; focused coastal builders own houses, courtyards, stonework, foliage and lighting. See the [rendering map](RENDERING.md) before editing. Add grass exclusions around solid props and review from the shoulder camera with dense vegetation both on and off.
+Scenery placement is assembled in named sections of `world.gd`; the assets it places are forged by `tools/forge/` and loaded through `scripts/nacre/kit.gd`. See the [rendering map](RENDERING.md) before editing. Add grass exclusions around solid props and review from the shoulder camera with dense vegetation both on and off.
 
-`content/topography.gd` is the shared elevation profile. It returns an offset above the -0.06 m base; `island_terrain.gd` generates both the visible ground and its collision mesh. Update authored landmark/checkpoint heights in `content/island.gd` when changing the terrain. World-level mesh helpers add terrain height; module-local meshes use their parent placement. Do not apply both. Road stones align to the local normal, and path backing samples the same surface. Test old saves after changing elevations.
+`content/topography.gd` reads the forged heightfield. The same samples drive the visible ground, collision, planting and sea depth. `height_at` returns the walking surface; it is negative over the seabed, so the pier uses its own deck height. Update landmark and checkpoint heights in `content/island.gd` when changing the terrain, and test old saves afterwards.
 
 Village walls are real obstacles. Update walked-route waypoints when a new garden or gateway changes the natural approach, and verify that the player can still reach every clue. Keep stable encounter IDs and interaction IDs even when changing the scenery.
 

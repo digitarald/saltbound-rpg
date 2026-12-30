@@ -1,23 +1,38 @@
 extends RefCounted
-## Elevation offsets for the island's two walkable rises. Gameplay landmarks,
-## scenery and collision must all sample this same function.
+## The forged heightfield (tools/forge/terrain.py) is the single authority for
+## rendering, collision, spawn heights and planting. height_at() returns the
+## elevation above BASE_Y and matches the collision triangles exactly.
 const BASE_Y := -0.06
-const FIRST_RISE := 1.1
-const SECOND_RISE := 2.8
+const SEA_LEVEL := -1.4
+const SIZE := 641
+const CELL := 0.5
+const ORIGIN := Vector2(-160.0, -200.0)
+static var _samples: PackedFloat32Array
 
-static func height_at(_x: float, z: float) -> float:
-	return FIRST_RISE * _smooth_rise(z, -21.0, -27.0) + SECOND_RISE * _smooth_rise(z, -31.0, -39.0)
+static func samples() -> PackedFloat32Array:
+	if _samples.is_empty():
+		_samples = (load("res://assets/nacre/height.res") as Image).get_data().to_float32_array()
+	return _samples
 
-static func normal_at(_x: float, z: float) -> Vector3:
-	var grade := FIRST_RISE * _rise_derivative(z, -21.0, -27.0) + SECOND_RISE * _rise_derivative(z, -31.0, -39.0)
-	return Vector3(0.0, 1.0, -grade).normalized()
+static func height_at(x: float, z: float) -> float:
+	return surface(x, z) - BASE_Y
 
-static func _smooth_rise(z: float, beginning: float, ending: float) -> float:
-	var t := clampf((beginning - z) / (beginning - ending), 0.0, 1.0)
-	return t * t * (3.0 - 2.0 * t)
+static func surface(x: float, z: float) -> float:
+	if _samples.is_empty(): samples()
+	var u := clampf((x - ORIGIN.x) / CELL, 0.0, SIZE - 1.001)
+	var v := clampf((z - ORIGIN.y) / CELL, 0.0, SIZE - 1.001)
+	var i := int(u)
+	var j := int(v)
+	var fx := u - i
+	var fz := v - j
+	var row := j * SIZE + i
+	var b := _samples[row + 1]
+	var c := _samples[row + SIZE]
+	if fx + fz <= 1.0:
+		var a := _samples[row]
+		return a + (b - a) * fx + (c - a) * fz
+	var d := _samples[row + SIZE + 1]
+	return d + (c - d) * (1.0 - fx) + (b - d) * (1.0 - fz)
 
-static func _rise_derivative(z: float, beginning: float, ending: float) -> float:
-	if z >= beginning or z <= ending:
-		return 0.0
-	var t := (beginning - z) / (beginning - ending)
-	return -6.0 * t * (1.0 - t) / (beginning - ending)
+static func normal_at(x: float, z: float, reach: float = 0.5) -> Vector3:
+	return Vector3(surface(x - reach, z) - surface(x + reach, z), reach * 2.0, surface(x, z - reach) - surface(x, z + reach)).normalized()

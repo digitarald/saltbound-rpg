@@ -402,7 +402,7 @@ func _test_save_validation(valid_fixture: PackedByteArray) -> void:
 	var extreme: Dictionary={"version":1,"profile":{"name":"   ","pronouns":" ze/zir ","affinity":-3,"skin":99,"hair":99,"cloak":-2,"style":99,"body":99},"flags":{},"health":0,"potions":999,"herbs":99,"elapsed":-100,"position":[99,-99,-99],"checkpoint":[-99,99,99]}
 	_write_fixture(JSON.stringify(extreme))
 	game.load_game()
-	_record("valid save clamps actor bounds and supplies",game.hero.position.is_equal_approx(Vector3(28,3.88,-54)) and game.checkpoint==Vector3(-28,12,28) and game.hero.health==1 and game.hero.potions==3 and game.herbs==3 and game.elapsed==0,"")
+	_record("valid save clamps actor bounds and supplies",game.hero.position.is_equal_approx(game._surface_position(Vector3(28,0,-54))) and game.checkpoint==Vector3(-28,12,28) and game.hero.health==1 and game.hero.potions==3 and game.herbs==3 and game.elapsed==0,"")
 	_record("valid save normalizes identity and appearance",game.profile.name==game._default_profile().name and game.profile.pronouns=="ze/zir" and game.profile.affinity==0 and game.profile.skin==5 and game.profile.hair==5 and game.profile.cloak==0 and game.profile.style==3 and game.profile.body==1,"")
 	var legacy: Dictionary=JSON.parse_string(valid_fixture.get_string_from_utf8())
 	legacy.profile.erase("body")

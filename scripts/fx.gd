@@ -2,6 +2,9 @@ extends Node3D
 ## Original mesh effects: readable silhouettes, brief lights, bounded lifetimes.
 ## Combat radii and timings live in the actors; these meshes never deal damage.
 
+const SURGE: Shader = preload("res://assets/shaders/fx_surge.gdshader")
+const BLADE: Shader = preload("res://assets/shaders/fx_blade.gdshader")
+
 static func reduced_motion(parent: Node) -> bool:
 	var current: Node = parent
 	while is_instance_valid(current):
@@ -69,29 +72,41 @@ static func flash(parent: Node3D, at: Vector3, color: Color, energy: float = 1.0
 	tween.tween_callback(root.queue_free)
 
 static func burst(parent: Node3D, at: Vector3, color: Color, count: int = 16) -> void:
+	# One batched emitter per burst instead of a node and tween per spark.
 	var root: Node3D = _root(parent, at)
 	if root == null:
 		return
 	var quiet: bool = reduced_motion(parent)
-	var particles: int = maxi(3, count / 2) if quiet else count
-	var mat: StandardMaterial3D = _material(color, 0.8)
-	for i: int in range(particles):
-		var needle: SphereMesh = SphereMesh.new()
-		needle.radius = 0.018 + float(i % 3) * 0.009
-		needle.height = needle.radius * (7.0 if i % 3 != 0 else 2.0)
-		needle.radial_segments = 6
-		needle.rings = 3
-		var mote: MeshInstance3D = _mesh(root, needle, mat)
-		var angle: float = float(i) * 2.3999632
-		var direction: Vector3 = Vector3(cos(angle), 0.25 + float(i % 5) * 0.19, sin(angle)).normalized()
-		var destination: Vector3 = direction * (0.65 + float(i % 4) * 0.31) * (0.55 if quiet else 1.0)
-		mote.quaternion = Quaternion(Vector3.UP, direction)
-		var duration: float = 0.28 + float(i % 4) * 0.06
-		var tween: Tween = root.create_tween().set_parallel(true)
-		tween.tween_property(mote, "position", destination, duration).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		tween.tween_property(mote, "scale", Vector3(0.05, 0.15, 0.05), duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tween.tween_property(mote.material_override, "albedo_color:a", 0.0, duration * 0.7).set_delay(duration * 0.3)
-	_cleanup(root, 0.65)
+	var sparks := CPUParticles3D.new()
+	sparks.amount = maxi(4, count) if quiet else count * 2
+	sparks.lifetime = 0.62
+	sparks.one_shot = true
+	sparks.explosiveness = 0.96
+	sparks.direction = Vector3.UP
+	sparks.spread = 115.0
+	sparks.gravity = Vector3(0, -7.5, 0)
+	sparks.initial_velocity_min = 1.0
+	sparks.initial_velocity_max = 2.4 if quiet else 5.4
+	sparks.damping_min = 1.0
+	sparks.damping_max = 3.0
+	sparks.particle_flag_align_y = true
+	sparks.scale_amount_min = 0.45
+	sparks.scale_amount_max = 1.25
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0, 1))
+	shrink.add_point(Vector2(1, 0))
+	sparks.scale_amount_curve = shrink
+	var shard := QuadMesh.new()
+	shard.size = Vector2(0.026, 0.20)
+	var glow := _material(Color(color * 1.9, 1.0), 0.0)
+	glow.emission_enabled = false
+	glow.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	shard.material = glow
+	sparks.mesh = shard
+	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(sparks)
+	sparks.emitting = true
+	_cleanup(root, 0.8)
 
 static func impact_sparks(parent: Node3D, at: Vector3, color: Color, strength: float = 1.0) -> void:
 	burst(parent, at, color, int(8.0 + strength * 5.0))
@@ -124,8 +139,10 @@ static func damage_number(parent: Node3D, at: Vector3, amount: int, color: Color
 		return
 	var label: Label3D = Label3D.new()
 	label.text = str(amount)
-	label.font_size = 44
-	label.outline_size = 8
+	label.font = load("res://assets/fonts/ZillaSlab-Regular.ttf")
+	label.font_size = 54
+	label.outline_size = 10
+	label.outline_modulate = Color(0.02, 0.05, 0.07, 0.7)
 	label.modulate = color
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
@@ -138,22 +155,40 @@ static func damage_number(parent: Node3D, at: Vector3, amount: int, color: Color
 	tween.chain().tween_callback(label.queue_free)
 
 static func slash(parent: Node3D, at: Vector3, angle: float, color: Color) -> void:
-	var root: Node3D = _root(parent, at + Vector3.UP * 0.96)
+	var root: Node3D = _root(parent, at + Vector3.UP * 1.08)
 	if root == null:
 		return
-	root.rotation = Vector3(-0.13, angle, 0.08)
-	var quiet: bool = reduced_motion(parent)
-	var blade: MeshInstance3D = _mesh(root, _ribbon_arc(1.80, 0.15, -1.08, 1.1, 48, 0.20), _material(Color(color, 0.85), 0.85))
-	var edge: MeshInstance3D = _mesh(root, _ribbon_arc(1.87, 0.024, -1.05, 1.11, 48, 0.20), _material(Color("#fff2d9"), 1.15))
-	var echo: MeshInstance3D = _mesh(root, _ribbon_arc(1.66, 0.23, -1.25, 0.95, 48, 0.20), _material(Color(color, 0.19), 0.4))
-	echo.position.y = -0.045
-	for piece: MeshInstance3D in [blade, edge, echo]:
-		_fade(piece, 0.19, 0.02)
+	root.rotation = Vector3(-0.30, angle, 0.42)
+	var wake := MeshInstance3D.new()
+	wake.mesh = _wake_arc()
+	var material := ShaderMaterial.new()
+	material.shader = BLADE
+	material.set_shader_parameter("tint", color)
+	wake.material_override = material
+	wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(wake)
 	var tween: Tween = root.create_tween().set_parallel(true)
-	tween.tween_property(root, "rotation:y", angle + (0.18 if quiet else 0.58), 0.23).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(root, "scale", Vector3(1.13, 0.7, 1.13), 0.23)
+	tween.tween_method(func(value: float) -> void: material.set_shader_parameter("progress", value), 0.12, 1.0, 0.27)
+	if not reduced_motion(parent):
+		tween.tween_property(root, "scale", Vector3.ONE * 1.10, 0.27).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.chain().tween_callback(root.queue_free)
 	flash(parent, at + Vector3.UP, color, 0.4)
+
+static var _wake_mesh: ArrayMesh
+static func _wake_arc() -> ArrayMesh:
+	if _wake_mesh != null: return _wake_mesh
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 40:
+		for corner: Vector2i in [Vector2i(0,0), Vector2i(1,0), Vector2i(1,1), Vector2i(0,0), Vector2i(1,1), Vector2i(0,1)]:
+			var t := float(i + corner.x) / 40.0
+			var theta := lerpf(1.45, -1.45, t)
+			var r := 2.05 if corner.y == 1 else 0.90
+			surface.set_uv(Vector2(t, corner.y))
+			surface.set_normal(Vector3.UP)
+			surface.add_vertex(Vector3(sin(theta) * r, 0.30 * (t - 0.5), -cos(theta) * r))
+	_wake_mesh = surface.commit()
+	return _wake_mesh
 
 ## Four vertices across the width preserve a glowing core and soft outer edges.
 static func _ribbon_arc(radius: float, width: float, start: float, end: float, segments: int, rise: float) -> ArrayMesh:
@@ -204,94 +239,60 @@ static func dodge_streak(parent: Node3D, at: Vector3, direction: Vector3, color:
 
 static func gift(parent: Node3D, at: Vector3, affinity: int, radius: float) -> void:
 	match affinity:
-		1: _ember(parent, at, radius)
-		2: _veil(parent, at, radius)
-		_: _tide(parent, at, radius)
+		1: _surge(parent, at, radius, 1, 1.7, Color("#ffb35c"), 1.6)
+		2: _surge(parent, at, radius, 2, 2.1, Color("#b59bff"), 1.0)
+		_: _surge(parent, at, radius, 0, 1.5, Color("#8ff5e6"), 1.2)
 
-static func _tide(parent: Node3D, at: Vector3, radius: float) -> void:
-	var root: Node3D = _root(parent, at + Vector3.UP * 0.08)
+static var _surge_mesh: ArrayMesh
+static func _surge_wall() -> ArrayMesh:
+	if _surge_mesh != null: return _surge_mesh
+	const AROUND := 128
+	const UP := 10
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for j in UP + 1:
+		for i in AROUND + 1:
+			var a := TAU * i / AROUND
+			vertices.append(Vector3(sin(a), float(j) / UP, cos(a)))
+			normals.append(Vector3(sin(a), 0, cos(a)))
+			uvs.append(Vector2(float(i) / AROUND, float(j) / UP))
+	for j in UP:
+		for i in AROUND:
+			var q := j * (AROUND + 1) + i
+			indices.append_array([q, q + 1, q + AROUND + 1, q + 1, q + AROUND + 2, q + AROUND + 1])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	_surge_mesh = ArrayMesh.new()
+	_surge_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return _surge_mesh
+
+## One breaking front per gift. Its final radius is the ability's real reach.
+static func _surge(parent: Node3D, at: Vector3, radius: float, element: int, height: float, color: Color, energy: float) -> void:
+	var root: Node3D = _root(parent, at + Vector3.UP * 0.04)
 	if root == null:
 		return
 	var quiet: bool = reduced_motion(parent)
-	# A low, curling wall of water with a separate ivory foam crest.
-	var surface: SurfaceTool = SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i: int in range(96):
-		for j: int in range(4):
-			for corner: Vector2i in [Vector2i(0,0), Vector2i(1,0), Vector2i(1,1), Vector2i(0,0), Vector2i(1,1), Vector2i(0,1)]:
-				var t: float = float(i + corner.x) / 96.0
-				var v: float = float(j + corner.y) / 4.0
-				var a: float = t * TAU
-				var r: float = radius - sin(v * PI * 0.75) * 0.34
-				var y: float = v * (0.55 + 0.1 * sin(a * 8.0)) * (0.55 if quiet else 1.0)
-				surface.set_normal(Vector3(sin(a), 0.5, cos(a)).normalized())
-				surface.set_color(Color(0.34 + v * 0.5, 0.84 + v * 0.15, 0.82 + v * 0.16, sin(v * PI) * 0.30))
-				surface.add_vertex(Vector3(sin(a) * r, y, cos(a) * r))
-	var wave: MeshInstance3D = _mesh(root, surface.commit(), _material(Color.WHITE, 0.35))
-	var crest: MeshInstance3D = _mesh(root, _ribbon_arc(radius - 0.28, 0.10, 0, TAU, 96, 0), _material(Color(0.75, 1, 0.95, 0.65), 0.45))
-	crest.position.y = 0.48 if not quiet else 0.24
-	root.scale = Vector3(0.12, 0.5, 0.12)
-	var tween: Tween = root.create_tween()
-	tween.tween_property(root, "scale", Vector3.ONE, 0.54).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	_fade(wave, 0.35, 0.24)
-	_fade(crest, 0.35, 0.24)
-	ring(parent, at, Color("#71e4d8"), radius)
-	burst(parent, at + Vector3.UP * 0.6, Color("#bbfff2"), 16)
-	_cleanup(root, 0.65)
-	flash(parent, at + Vector3.UP, Color("#77f2df"), 1.2)
-
-static func _ember(parent: Node3D, at: Vector3, radius: float) -> void:
-	var root: Node3D = _root(parent, at + Vector3.UP * 0.06)
-	if root == null:
-		return
-	var quiet: bool = reduced_motion(parent)
-	# Broken radial flames communicate the same circular area as the ability.
-	for i: int in range(12):
-		var a: float = float(i) * TAU / 12.0
-		var flame: MeshInstance3D = _mesh(root, _ribbon_arc(radius - 0.4, 0.75, a, a + 0.32, 12, 0.6), _material(Color(1, 0.40 + float(i % 3) * 0.13, 0.16, 0.55), 0.65))
-		flame.rotation.x = sin(a) * 0.08
-		var tween: Tween = root.create_tween().set_parallel(true)
-		tween.tween_property(flame, "position:y", (0.4 if quiet else 1.0) + float(i % 3) * 0.18, 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(flame.material_override, "albedo_color:a", 0.0, 0.45).set_delay(0.05)
-	root.scale = Vector3(0.16, 0.4, 0.16)
-	var expansion: Tween = root.create_tween()
-	expansion.tween_property(root, "scale", Vector3.ONE, 0.38).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	ring(parent, at, Color("#efaf63"), radius)
-	burst(parent, at + Vector3.UP * 0.75, Color("#ffd69a"), 23)
-	flash(parent, at + Vector3.UP, Color("#ff9a50"), 1.3)
-	_cleanup(root, 0.65)
-
-static func _veil(parent: Node3D, at: Vector3, radius: float) -> void:
-	var root: Node3D = _root(parent, at + Vector3.UP * 0.1)
-	if root == null:
-		return
-	var quiet: bool = reduced_motion(parent)
-	for i: int in range(3):
-		var wisp: MeshInstance3D = _mesh(root, _ribbon_arc(radius * (0.65 + float(i) * 0.12), 0.15, float(i) * 2.1, float(i) * 2.1 + 3.7, 56, 1.3), _material(Color(0.73, 0.63, 1.0, 0.35), 0.55))
-		wisp.position.y = 0.8 + float(i) * 0.16
-		var tween: Tween = root.create_tween().set_parallel(true)
-		tween.tween_property(wisp, "rotation:y", 0.25 if quiet else 0.95, 0.72)
-		tween.tween_property(wisp, "position:y", wisp.position.y + 0.6, 0.72)
-		tween.tween_property(wisp.material_override, "albedo_color:a", 0.0, 0.72)
-	var star_mat: StandardMaterial3D = _material(Color("#e5d9ff"), 0.8)
-	for i: int in range(12 if quiet else 24):
-		var star_root: Node3D = Node3D.new()
-		root.add_child(star_root)
-		var a: float = float(i) * 2.3999632
-		var r: float = sqrt(float(i) / 24.0) * radius * 0.8
-		star_root.position = Vector3(cos(a) * r, 0.35 + float(i % 5) * 0.29, sin(a) * r)
-		for axis: int in range(2):
-			var shape: SphereMesh = SphereMesh.new()
-			shape.radius = 0.017
-			shape.height = 0.14
-			shape.radial_segments = 4
-			shape.rings = 2
-			var star: MeshInstance3D = _mesh(star_root, shape, star_mat)
-			star.rotation.z = float(axis) * PI * 0.5
-			_fade(star, 0.55, 0.1)
-		var drift: Tween = root.create_tween().set_parallel(true)
-		drift.tween_property(star_root, "position:y", star_root.position.y + 0.7, 0.75)
-		drift.tween_property(star_root, "scale", Vector3.ZERO, 0.6).set_delay(0.1)
-	ring(parent, at, Color("#c1a4ed"), radius)
-	flash(parent, at + Vector3.UP, Color("#b3a2ef"), 0.8)
-	_cleanup(root, 0.9)
+	for layer in (1 if quiet else 2):
+		var wall := MeshInstance3D.new()
+		wall.mesh = _surge_wall()
+		wall.custom_aabb = AABB(Vector3(-radius, -1, -radius) * 1.2, Vector3(radius * 2.4, height * 2.0 + 1.0, radius * 2.4))
+		wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wall.rotation.y = layer * 2.0
+		var material := ShaderMaterial.new()
+		material.shader = SURGE
+		material.set_shader_parameter("element", element)
+		material.set_shader_parameter("radius", radius * (1.0 if layer == 0 else 0.68))
+		material.set_shader_parameter("height", height * (0.5 if quiet else 1.0) * (1.0 if layer == 0 else 0.6))
+		wall.material_override = material
+		root.add_child(wall)
+		root.create_tween().tween_method(func(value: float) -> void: material.set_shader_parameter("progress", value), 0.0, 1.0, 0.78 + layer * 0.10)
+	ring(parent, at, color, radius)
+	burst(parent, at + Vector3.UP * 0.6, color, 22)
+	flash(parent, at + Vector3.UP, color, energy)
+	_cleanup(root, 0.95)

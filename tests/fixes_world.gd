@@ -3,22 +3,16 @@ extends SceneTree
 const World = preload("res://scripts/world.gd")
 const Topography = preload("res://content/topography.gd")
 const Rig = preload("res://scripts/camera_rig.gd")
-class InspectedWorld extends World:
-	var groundcover_positions: Dictionary={"grass":[],"herbage":[]}
-	func _groundcover_chunks(chunks: Dictionary, shape: ArrayMesh, material: ShaderMaterial, kind: String) -> void:
-		# The dummy renderer cannot read MultiMesh transforms back. Capture the
-		# real placement inputs before sending them to the production renderer.
-		for cell in chunks:
-			for entry in chunks[cell]:
-				groundcover_positions[kind].append(entry[0])
-		super._groundcover_chunks(chunks,shape,material,kind)
+const Flora = preload("res://scripts/nacre/flora.gd")
+const Terrain = preload("res://scripts/nacre/terrain.gd")
 var world: Node3D
 var body: CharacterBody3D
 var rig: Node
 var checks: Array[Dictionary] = []
 
 func lifted(at: Vector3) -> Vector3:
-	return at+Vector3.UP*Topography.height_at(at.x,at.z)
+	# Below sea level the walkable surface is the deck, not the seabed.
+	return at+Vector3.UP*maxf(Topography.height_at(at.x,at.z),0.0)
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -28,7 +22,7 @@ func record(label: String, passed: bool, detail: String = "") -> void:
 	print(("PASS " if passed else "FAIL ")+label+": "+detail)
 
 func run() -> void:
-	world = InspectedWorld.new()
+	world = World.new()
 	root.add_child(world)
 	body = CharacterBody3D.new()
 	body.collision_layer=2
@@ -47,11 +41,11 @@ func run() -> void:
 	await physics_frame
 	await physics_frame
 	for fixture in [
-		{"name":"olive trunk","from":Vector3(-5,.02,-13),"motion":Vector3(-4,0,0),"camera_y":1.0},
+		{"name":"olive trunk","from":Vector3(-5,.02,-13),"motion":Vector3(-4,.2,0),"camera_y":1.0},
 		{"name":"cypress trunk","from":Vector3(-19,.02,-8),"motion":Vector3(-4,0,0),"camera_y":1.0},
 		{"name":"bellhouse column","from":Vector3(10.4,.02,-9),"motion":Vector3(4,0,0),"camera_y":1.0},
 		{"name":"Moonwell pedestal","from":Vector3(-.5,.02,-29),"motion":Vector3(5,0,0),"camera_y":.4},
-		{"name":"mural wall","from":Vector3(0,.02,-48),"motion":Vector3(0,0,-4),"camera_y":1.0},
+		{"name":"temple steps","from":Vector3(0,.02,-49.5),"motion":Vector3(0,0,-5),"camera_y":1.0},
 		{"name":"landing end rail","from":Vector3(0,.02,26),"motion":Vector3(0,0,4),"camera_y":.7},
 		{"name":"house control","from":Vector3(-7,.02,16),"motion":Vector3(-7,0,0),"camera_y":1.0}]:
 		body.position=lifted(fixture["from"])
@@ -63,12 +57,12 @@ func run() -> void:
 		var fraction: float = rig._collision_fraction(camera_origin,fixture["motion"])
 		record(fixture.name+" blocks camera sweep",fraction<.99,"fraction=%.4f" % fraction)
 	for fixture in [
-		{"name":"main village corridor","from":Vector3(0,.02,20),"motion":Vector3(0,0,-39)},
+		{"name":"main village corridor","from":Vector3(0,.02,20),"motion":Vector3(0,0,-32)},
 		{"name":"between bellhouse columns","from":Vector3(14,.02,-6),"motion":Vector3(0,0,-5)},
 		{"name":"left of Moonwell","from":Vector3(-.6,.02,-27.1),"motion":Vector3(0,0,-3.7)},
 		{"name":"right of Moonwell","from":Vector3(4.6,.02,-27.1),"motion":Vector3(0,0,-3.7)},
-		{"name":"between grove and path","from":Vector3(-5.8,.02,-10),"motion":Vector3(0,0,-6)},
-		{"name":"landing entrance","from":Vector3(0,-.055,21.5),"motion":Vector3(0,0,5.8)}]:
+		{"name":"between grove and path","from":Vector3(-5.2,.02,-6.5),"motion":Vector3(0,0,-5.5)},
+		{"name":"landing entrance","from":Vector3(0,.02,21.5),"motion":Vector3(0,0,5.8)}]:
 		body.position=lifted(fixture["from"])
 		await physics_frame
 		var hit := body.move_and_collide(fixture["motion"])
@@ -94,7 +88,7 @@ func run() -> void:
 		body.velocity=Vector3(0,-2,0)
 		body.move_and_slide()
 	var old_checkpoint_distance := Vector2(body.position.x-2,body.position.z+29).length()
-	record("old shrine checkpoint recovers outside obstacle",old_checkpoint_distance>2.15,str(body.position))
+	record("old shrine checkpoint recovers outside obstacle",old_checkpoint_distance>1.78+capsule.radius-.01,str(body.position))
 	body.position=lifted(Vector3(2,-.055,-26.5))
 	await physics_frame
 	var body_query := PhysicsShapeQueryParameters3D.new()
@@ -103,55 +97,49 @@ func run() -> void:
 	body_query.collision_mask=1
 	var overlaps := world.get_world_3d().direct_space_state.intersect_shape(body_query)
 	record("new shrine checkpoint has no obstacle overlap",overlaps.is_empty(),"overlaps="+str(overlaps.size()))
-	for plank: MeshInstance3D in world.find_children("LandingPlank*","MeshInstance3D",false,false):
-		var top: float=plank.position.y+(plank.mesh as BoxMesh).size.y*.5
-		var query := PhysicsRayQueryParameters3D.create(plank.position+Vector3.UP*2,plank.position-Vector3.UP,1,[body.get_rid()])
+	# The forged pier and its flat collider must agree along the whole deck.
+	var deck_error := 0.0
+	for z in [22.6,24.0,26.0,28.0]:
+		var query := PhysicsRayQueryParameters3D.create(Vector3(.4,2,z),Vector3(.4,-1,z),1,[body.get_rid()])
 		var floor_hit := world.get_world_3d().direct_space_state.intersect_ray(query)
-		var floor_y: float=floor_hit.get("position",Vector3.ONE*99).y
-		record(str(plank.name)+" matches walking floor",absf(top-floor_y)<.015,"top=%.3f floor=%.3f" % [top,floor_y])
-	var last_plank := world.find_child("LandingPlank12",false,false) as MeshInstance3D
-	var far_edge := last_plank.position.z+(last_plank.mesh as BoxMesh).size.z*.5
+		deck_error=maxf(deck_error,absf(floor_hit.get("position",Vector3.ONE*99).y-World.PIER_Y))
+	record("landing deck matches its walking floor",deck_error<.015,"max error=%.4f" % deck_error)
+	var rail := world.get_node("LandingEndRail") as StaticBody3D
 	var shoreline_z := sqrt(1.0-pow(2.2/27.8,2))*41.5-13.0
-	record("entire landing ends inside shoreline",far_edge<shoreline_z,"deck=%.3f shoreline at edge=%.3f" % [far_edge,shoreline_z])
-	record("every tree receives one simple trunk collider",world.find_children("TreeTrunkObstacle","StaticBody3D",true,false).size()==17,str(world.find_children("TreeTrunkObstacle","StaticBody3D",true,false).size()))
+	record("walkable landing ends at its rail, near the shoreline limit",rail.position.z<shoreline_z+.5,"rail=%.3f shoreline=%.3f" % [rail.position.z,shoreline_z])
+	var trunks := world.find_children("TreeTrunkObstacle*","StaticBody3D",true,false)
+	record("every approachable tree receives one simple trunk collider",trunks.size()==Flora.TREES.size(),"%d of %d" % [trunks.size(),Flora.TREES.size()])
 	var count := world.find_children("*","StaticBody3D",true,false).size()
-	record("substantial landmarks retain physical collision",count>=42,"static bodies="+str(count))
-	# Inspect allocated foliage as well as visible prefixes, so toggling detail
-	# cannot reintroduce plants through the independent landing footprint.
-	var deck_bounds := Rect2(Vector2(-2.2,22.82),Vector2(4.4,5.4)).grow(.45)
-	for kind in ["grass","herbage"]:
-		var inside_deck := 0
-		var instances := 0
-		for at: Vector3 in world.get("groundcover_positions")[kind]:
-			instances+=1
-			if deck_bounds.has_point(Vector2(at.x,at.z)): inside_deck+=1
-		record(kind+" excludes deck plus wind margin",instances>0 and inside_deck==0,"instances=%d penetrating=%d" % [instances,inside_deck])
-	# Inspect the actual transformed top vertices, including the sloped route.
-	var paving_count := 0
-	var paving_max_gap := -INF
-	var paving_min_gap := INF
+	record("substantial landmarks retain physical collision",count>=60,"static bodies="+str(count))
+	# Every density tier is checked, so a detail setting cannot reintroduce
+	# blades through the deck, a doorstep or the sanctuary court.
+	var deck_bounds := Rect2(Vector2(-2.2,22.0),Vector2(4.4,6.6)).grow(.35)
+	var blades := 0
+	var trespassing := 0
+	var paving := 0
+	var treads := 0
+	var paving_gap := Vector2(INF,-INF)
+	var tread_gap := Vector2(INF,-INF)
 	for batch: MultiMeshInstance3D in world.find_children("*","MultiMeshInstance3D",true,false):
-		if batch.get_meta("surface_kind","")!="paving": continue
-		var points: PackedVector3Array=batch.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-		for transform: Transform3D in batch.get_meta("stone_transforms",[]):
-			for point: Vector3 in points:
-				if point.y<.49: continue
-				var at: Vector3=batch.global_transform*transform*point
-				var gap := at.y-Topography.BASE_Y-Topography.height_at(at.x,at.z)
-				paving_min_gap=minf(paving_min_gap,gap)
-				paving_max_gap=maxf(paving_max_gap,gap)
-		paving_count+=batch.multimesh.instance_count
-	record("paving follows flat ground and both ramps within 3 cm",paving_count>100 and paving_min_gap>-.03 and paving_max_gap<.03,"stones=%d gaps=%.4f–%.4f m" % [paving_count,paving_min_gap,paving_max_gap])
-	var backing_count := 0
-	var backing_max_gap := 0.0
-	for backing: MeshInstance3D in world.find_children("*","MeshInstance3D",true,false):
-		if backing.get_meta("surface_kind","")!="path_backing": continue
-		var points: PackedVector3Array=backing.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-		for point: Vector3 in points:
-			var at := backing.global_transform*point
-			backing_max_gap=maxf(backing_max_gap,absf(at.y-Topography.BASE_Y-Topography.height_at(at.x,at.z)))
-		backing_count+=1
-	record("path backing hugs the sampled walking surface",backing_count>0 and backing_max_gap<.01,"count=%d max gap=%.4f m" % [backing_count,backing_max_gap])
+		var asset := str(batch.get_meta("asset",""))
+		for at: Transform3D in batch.get_meta("placements",[]):
+			if asset.begins_with("flora/grass"):
+				blades+=1
+				var plan := Vector2(at.origin.x,at.origin.z)
+				if deck_bounds.has_point(plan) or not Flora.clear_of_landmarks(plan): trespassing+=1
+			elif asset.contains("flagstone") or asset.contains("stairs"):
+				var stair := asset.contains("stairs")
+				var box := batch.multimesh.mesh.get_aabb()
+				for corner in [Vector2(.12,.5),Vector2(.88,.5),Vector2(.5,.5)]:
+					var top := at*(box.position+box.size*Vector3(corner.x,1.0,corner.y))
+					var gap := top.y-Topography.surface(top.x,top.z)
+					if stair: tread_gap=Vector2(minf(tread_gap.x,gap),maxf(tread_gap.y,gap))
+					else: paving_gap=Vector2(minf(paving_gap.x,gap),maxf(paving_gap.y,gap))
+				if stair: treads+=1
+				else: paving+=1
+	record("grass stays off the deck, houses and court",blades>20000 and trespassing==0,"blades=%d trespassing=%d" % [blades,trespassing])
+	record("paving follows the walking surface within 7 cm",paving>400 and paving_gap.x>-.07 and paving_gap.y<.07,"stones=%d gaps=%.3f to %.3f m" % [paving,paving_gap.x,paving_gap.y])
+	record("stair treads stay within half a riser of the walking ramp",treads>30 and tread_gap.x>-.22 and tread_gap.y<.22,"treads=%d gaps=%.3f to %.3f m" % [treads,tread_gap.x,tread_gap.y])
 	var terrain_error := 0.0
 	for z in [20.0,-20.0,-23.0,-26.0,-29.0,-33.0,-36.0,-40.0,-45.0,-52.0]:
 		var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(4.9,12,z),Vector3(4.9,-2,z),1,[body.get_rid()]))

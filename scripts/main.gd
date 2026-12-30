@@ -20,6 +20,8 @@ var settings_path := "user://saltbound-settings.json"
 
 var world: Node3D
 var hero: CharacterBody3D
+## Creation portrait: the landing at golden hour, village and temple behind.
+const PORTRAIT := Vector3(.35,-.035,23.4)
 var camera: Camera3D
 var camera_rig: Node
 var ui: CanvasLayer
@@ -44,6 +46,7 @@ var toast_cooldown := 0.0
 var autosave_timer := 0.0
 var transition_busy := false
 var camera_impulse := 0.0
+var _keeper_debt := 0.0
 var impact_clock := 0.0
 var hitstop_until := 0
 var last_hitstop := 0
@@ -85,7 +88,7 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.fov = 47
 	camera.near = .15
-	camera.far = 400
+	camera.far = 3200
 	camera.current = true
 	add_child(camera)
 	hero.camera = camera
@@ -103,23 +106,21 @@ func _ready() -> void:
 	add_child(preview)
 	preview.configure(_default_profile())
 	preview.set_weapon_visible(false)
-	preview.position = Vector3(65,0,0)
+	preview.position = PORTRAIT
 	preview.visible = false
 	# A soft portrait key keeps every complexion readable against the sea.
 	var portrait_key := OmniLight3D.new()
-	portrait_key.position = Vector3(63,3.5,4)
+	portrait_key.position = PORTRAIT + Vector3(-1.6,2.6,3.2)
 	portrait_key.light_color = Color("#ffe4c4")
-	portrait_key.light_energy = 1.25
-	portrait_key.omni_range = 8.0
+	portrait_key.light_energy = .55
+	portrait_key.omni_range = 6.0
 	add_child(portrait_key)
 	var portrait_rim := OmniLight3D.new()
-	portrait_rim.position = Vector3(67,2.4,-1.8)
+	portrait_rim.position = PORTRAIT + Vector3(1.8,2.4,-1.6)
 	portrait_rim.light_color = Color("#96d5df")
 	portrait_rim.light_energy = .6
 	portrait_rim.omni_range = 5.0
 	add_child(portrait_rim)
-	world.cylinder(world,Vector3(65,-.15,0),2.8,.3,"8b9a90",2.8,48)
-	world.ring(world,Vector3(65,.02,0),2.35,"cfb47d",.05)
 	ui = Interface.new()
 	add_child(ui)
 	ui.new_game.connect(start_new)
@@ -252,15 +253,20 @@ func _process(delta: float) -> void:
 	elif mode=="title":
 		var t := float(Time.get_ticks_msec())*.00005
 		var drift := 0.0 if settings.get("reduced_motion",false) else sin(t)*.75
-		camera.position = Vector3(18+drift,11.5,28.5)
-		camera.look_at(Vector3(-2,4.5,-15))
+		camera.position = Vector3(13.5+drift,6.2,41)
+		camera.look_at(Vector3(-7,8.4,-22))
 	elif mode=="creator":
 		preview.rotation.y += delta*.15 if not settings.get("reduced_motion",false) else 0.0
 		preview.animate(delta,0)
 	elif mode=="dialogue":
 		_update_dialogue_camera(delta)
 	if keeper and keeper.has_method("animate"):
-		keeper.animate(delta,0)
+		# Nobody can read a breathing cycle across the island.
+		_keeper_debt += delta
+		var span := camera.position.distance_to(keeper.position)
+		if span < 12.0 or (span < 45.0 and _keeper_debt > .066):
+			keeper.animate(_keeper_debt,0)
+			_keeper_debt = 0.0
 	if hud_timer>.10 and mode not in ["title","creator"]:
 		hud_timer=0
 		_refresh_hud()
@@ -332,8 +338,8 @@ func _on_preview(value: Dictionary) -> void:
 	preview.configure(profile)
 	preview.rotation.y = PI + .4
 	camera.fov=35
-	camera.position=Vector3(65,2.0,5.8)
-	camera.look_at(Vector3(63.7,1.05,0))
+	camera.position=PORTRAIT+Vector3(-.5,1.55,4.7)
+	camera.look_at(PORTRAIT+Vector3(-1.05,1.12,0))
 
 func start_new(value: Dictionary) -> void:
 	_reset_transients()
@@ -840,7 +846,7 @@ func _refresh_hud() -> void:
 	var points:Array=[]
 	for id in ["keeper","clue_net","clue_bell","clue_memorial","altar"]:
 		points.append({"position":World.POINTS[id],"kind":"clue" if str(id).begins_with("clue") else id,"done":flags.get(id,false)})
-	ui.update_hud({"health":hero.health,"stamina":hero.stamina,"focus":hero.focus,"potions":hero.potions,"objective":obj.title,"objective_detail":obj.detail+"  ·  "+str(int(hero.position.distance_to(target)))+" m","location":location,"clues":clue_count(),"herbs":herbs,"oil":flags.get("oil",false),"boss_name":boss.display_name if is_instance_valid(boss) and not boss.dead else "","boss_health":boss.health if is_instance_valid(boss) else 0,"boss_max":boss.max_health if is_instance_valid(boss) else 1,"time":elapsed,"player_position":hero.position,"target_position":target,"map_points":points})
+	ui.update_hud({"health":hero.health,"stamina":hero.stamina,"focus":hero.focus,"potions":hero.potions,"objective":obj.title,"objective_detail":obj.detail+"  ·  "+str(int(hero.position.distance_to(target)))+"\u00a0m","location":location,"clues":clue_count(),"herbs":herbs,"oil":flags.get("oil",false),"boss_name":boss.display_name if is_instance_valid(boss) and not boss.dead else "","boss_health":boss.health if is_instance_valid(boss) else 0,"boss_max":boss.max_health if is_instance_valid(boss) else 1,"time":elapsed,"player_position":hero.position,"target_position":target,"map_points":points})
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(ui) and mode == "play":

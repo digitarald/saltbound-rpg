@@ -4,6 +4,7 @@ const Enemy=preload("res://scripts/enemy.gd")
 const Island=preload("res://scripts/world.gd")
 const Visual=preload("res://scripts/character_visual.gd")
 const Melee=preload("res://scripts/melee_contact.gd")
+const Topography=preload("res://content/topography.gd")
 var checks: Array[Dictionary]=[]
 var measurements: Array[Dictionary]=[]
 var stage: Node3D
@@ -15,6 +16,8 @@ func _initialize() -> void: call_deferred("run")
 func check(ok: bool,label: String,detail: String="") -> void:
 	checks.append({"passed":ok,"label":label,"detail":detail})
 	if not ok: push_error(label+": "+detail)
+## Fixtures name a plan position; the island supplies its ground height.
+func ground(x: float,z: float) -> Vector3: return Vector3(x,Topography.surface(x,z)+.03,z)
 func frames(count: int) -> void:
 	for i in range(count): await physics_frame
 func poses(v: Node3D) -> Array:
@@ -39,9 +42,9 @@ func run() -> void:
 	hero.enabled=true
 	hero.set_process(false)
 	hero.set_physics_process(false)
-	hero.position=Vector3(-9.2,0,-21.0)
+	hero.position=ground(-9.2,-21.0)
 	enemy=Enemy.new()
-	enemy.configure("wraith",Vector3(-5,0,-23))
+	enemy.configure("wraith",ground(-5,-23))
 	stage.add_child(enemy)
 	enemy.target=hero
 	var hit_behind_wall: bool=false
@@ -58,8 +61,8 @@ func run() -> void:
 	check(not hit_behind_wall,"natural AI contact only after world obstruction clears",str(pursuit_frames)+" frames")
 	measurements.append({"pursuit_frames":pursuit_frames,"enemy_contact_position":str(enemy.position),"hero_health":hero.health})
 	enemy.set_physics_process(false)
-	hero.position=Vector3(-9,0,-21)
-	enemy.position=Vector3(-9,0,-23)
+	hero.position=ground(-9,-21)
+	enemy.position=ground(-9,-23.9)
 	hero.health=100
 	hero.hurt_timer=0
 	hero.visual.rotation.y=0
@@ -72,7 +75,7 @@ func run() -> void:
 	enemy._begin_attack(Vector3.BACK)
 	enemy._resolve_attack()
 	check(hero.health==100,"enemy blade cannot penetrate memorial")
-	enemy.position=Vector3(-9,6,-21.5)
+	enemy.position=ground(-9,-21.5)+Vector3.UP*6
 	check(not Melee.can_hit(hero,enemy,3.0,Vector3.FORWARD,0.05),"vertical separation rejects planar-only hit")
 	hero.position=Vector3(0,0,0)
 	enemy.position=Vector3(0,0,-2)

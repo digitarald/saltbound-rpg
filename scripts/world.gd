@@ -1,872 +1,528 @@
 extends Node3D
-## Nacre is a hand-composed island built from original procedural geometry.
+## Composes Nacre from forged assets. Gameplay owns landmark IDs and positions
+## (content/island.gd); this file owns what stands there and what is solid.
+const Topography = preload("res://content/topography.gd")
+const Island = preload("res://content/island.gd")
+const Defaults = preload("res://content/defaults.gd")
+const Atmosphere = preload("res://scripts/nacre/atmosphere.gd")
+const Terrain = preload("res://scripts/nacre/terrain.gd")
+const Ocean = preload("res://scripts/nacre/ocean.gd")
+const Flora = preload("res://scripts/nacre/flora.gd")
+const Geology = preload("res://scripts/nacre/geology.gd")
+const Kit = preload("res://scripts/nacre/kit.gd")
+const Life = preload("res://scripts/nacre/life.gd")
+const POINTS = Island.POINTS
+const NAMES := {"keeper":"Ione","clue_net":"Salt-stiff net","clue_bell":"The drowned bell","clue_memorial":"A name erased","altar":"Moonwell","gate":"Tidal sanctuary","camp_letter":"Camp Half-Blood letter","iris_message":"Iris fountain","prophecy":"The ninth prophecy","herb_a":"Moonwort","herb_b":"Moonwort","herb_c":"Moonwort"}
+const PIER_Y := -0.035
+# The road climbs on two flights; treads follow this centre line.
+const ROAD := [Vector2(0, 21.4), Vector2(0, 12), Vector2(-1, 2), Vector2(1, -9), Vector2(-2, -21), Vector2(2, -31), Vector2(0, -44)]
+const BRANCHES := [[Vector2(-1.4, 7), Vector2(-9, 4), Vector2(-14, .6)], [Vector2(1.6, -7), Vector2(8, -5), Vector2(13, -7.6)], [Vector2(-3, -17.6), Vector2(-8.4, -21.4)]]
+
 var rng := RandomNumberGenerator.new()
 var markers: Dictionary = {}
 var marker_labels: Dictionary = {}
 var collected: Dictionary = {}
-var motes: Array[Node3D] = []
-var birds: Array[Node3D] = []
-var materials: Dictionary = {}
 var sight := false
-var clock := 0.0
-var lighthouse_light: SpotLight3D
-var surface_noise: NoiseTexture2D
-var surface_normal: NoiseTexture2D
-var fountain_drops: Array[MeshInstance3D] = []
-var rock_shapes: Array[ArrayMesh] = []
-var terrain_material: ShaderMaterial
-var grass_material: ShaderMaterial
-var vegetation_batches: Array[MultiMeshInstance3D] = []
-var path_exclusions: Array = []
 var showcase_detail := false
-var stone_textures: Array[Texture2D] = []
-var bark_material: StandardMaterial3D
-var limestone_materials: Dictionary = {}
-
-const Topography = preload("res://content/topography.gd")
-const IslandTerrain = preload("res://scripts/island_terrain.gd")
-const CoastalLighting = preload("res://scripts/coastal_lighting.gd")
-const Verdant = preload("res://scripts/verdant.gd")
-const CoastalVillage = preload("res://scripts/coastal_village.gd")
-const Architecture = preload("res://scripts/coastal_architecture.gd")
-const SanctuaryPediment = preload("res://scripts/sanctuary_pediment.gd")
-const CoastalGround = preload("res://scripts/coastal_ground.gd")
-const Island = preload("res://content/island.gd")
-const Defaults = preload("res://content/defaults.gd")
-const POINTS = Island.POINTS
+var environment: Environment
+var sun: DirectionalLight3D
+var life: Node3D
+var _flora: Dictionary = {}
+var _beacons: Dictionary = {}
+var _shafts: Dictionary = {}
+var _clock := 0.0
+var _beam: Node3D
+var _flame_lights: Array[OmniLight3D] = []
 
 func _ready() -> void:
 	rng.seed = 90317
-	showcase_detail = Defaults.SETTINGS.showcase_environment
-	_build_surface_textures()
-	_load_surface_assets()
-	_build_environment()
-	_build_island()
-	_build_paths()
-	_build_village()
-	_build_ruins()
-	_build_nature()
-	_build_lore_props()
-	_build_points()
-	_build_birds()
-	set_environment_detail(showcase_detail)
+	Kit.prepare()
+	var light := Atmosphere.build(self)
+	environment = light.environment
+	sun = light.sun
+	Terrain.build(self, Kit.surface_a, Kit.surface_b)
+	add_child(Ocean.new())
+	_harbor()
+	_village()
+	_road()
+	_ruins()
+	_sanctuary()
+	_boundary()
+	Geology.build(self)
+	_flora = Flora.build(self)
+	_points()
+	life = Life.new()
+	add_child(life)
+	set_environment_detail(Defaults.SETTINGS.showcase_environment)
 
-func mat(hex: String, roughness: float = 0.85, metallic: float = 0.0, emission: float = 0.0) -> StandardMaterial3D:
-	var key := hex + str(roughness) + str(metallic) + str(emission)
-	if materials.has(key):
-		return materials[key]
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(hex)
-	m.roughness = roughness
-	m.metallic = metallic
-	if emission <= 0 and surface_noise:
-		m.albedo_texture = surface_noise
-		m.roughness_texture = surface_noise
-		m.uv1_triplanar = true
-		m.uv1_world_triplanar = true
-		m.uv1_scale = Vector3.ONE * 1.35
-		m.normal_enabled = true
-		m.normal_texture = surface_normal
-		m.normal_scale = .28
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		if stone_textures.size()==3 and hex in ["7d918a","536f69","889b91","435c5d","809080","567571","c1c6b2","c4c1a8","b4baa7","b6bba7","a5ae9e","939f8e","b2b89e","a8b09a","899a95","9eaaa0"]:
-			m.set_meta("limestone_hex",hex)
-			m.albedo_color = Color(hex).lerp(Color.WHITE,.48)
-			m.albedo_texture = stone_textures[0]
-			m.normal_texture = stone_textures[1]
-			m.roughness_texture = stone_textures[2]
-			m.normal_scale = .78
-			m.uv1_scale = Vector3.ONE*.5
-	if emission > 0:
-		m.emission_enabled = true
-		m.emission = Color(hex)
-		m.emission_energy_multiplier = emission
-	materials[key] = m
-	return m
+# ---------------------------------------------------------------- placement
+func put(id: String, x: float, z: float, yaw := 0.0, scale := 1.0, sink := 0.03, swaps := {}, near := 26.0) -> Node3D:
+	return Kit.place(self, "kit/" + id, Kit.ground(x, z, sink, yaw, scale), [near], swaps)
 
-func _limestone_material(hex: String) -> ShaderMaterial:
-	if limestone_materials.has(hex): return limestone_materials[hex]
-	var material := ShaderMaterial.new()
-	material.shader = load("res://assets/world_limestone.gdshader")
-	material.set_shader_parameter("stone_albedo",stone_textures[0])
-	material.set_shader_parameter("stone_normal",stone_textures[1])
-	material.set_shader_parameter("stone_roughness",stone_textures[2])
-	material.set_shader_parameter("stone_tint",Color(hex).lerp(Color("e0e0cb"),.32))
-	limestone_materials[hex]=material
-	return material
+func solid_box(center: Vector3, size: Vector3, yaw := 0.0, label := "Solid") -> StaticBody3D:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	return _solid(shape, center, yaw, label)
 
-func _load_surface_assets() -> void:
-	# Optional official 2K CC0 maps. Their recorded source/checksums live in
-	# assets/materials/SOURCES.md; generated noise remains the offline fallback.
-	var stone_dir := "res://assets/materials/rock_wall_02/"
-	if ResourceLoader.exists(stone_dir+"basecolor.jpg") and ResourceLoader.exists(stone_dir+"normal_gl.jpg") and ResourceLoader.exists(stone_dir+"roughness.jpg"):
-		for file in ["basecolor.jpg","normal_gl.jpg","roughness.jpg"]:
-			stone_textures.append(load(stone_dir+file) as Texture2D)
-	var bark_dir := "res://assets/materials/bark_brown_01/"
-	if ResourceLoader.exists(bark_dir+"basecolor.jpg") and ResourceLoader.exists(bark_dir+"normal_gl.jpg") and ResourceLoader.exists(bark_dir+"roughness.jpg"):
-		bark_material = StandardMaterial3D.new()
-		bark_material.albedo_color = Color("#b4b5a4")
-		bark_material.albedo_texture = load(bark_dir+"basecolor.jpg")
-		bark_material.normal_enabled = true
-		bark_material.normal_texture = load(bark_dir+"normal_gl.jpg")
-		bark_material.normal_scale = .85
-		bark_material.roughness_texture = load(bark_dir+"roughness.jpg")
-		bark_material.roughness = .94
-		bark_material.uv1_triplanar = true
-		bark_material.uv1_world_triplanar = true
-		bark_material.uv1_scale = Vector3.ONE
-		bark_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-
-func _build_surface_textures() -> void:
-	# One shared seamless microtexture gives plaster, stone and timber a tactile
-	# finish. World-space mapping also covers the hand-built island geometry.
-	var noise := FastNoiseLite.new()
-	noise.seed = 90317
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = .065
-	noise.fractal_octaves = 4
-	var ramp := Gradient.new()
-	ramp.set_color(0,Color(.76,.78,.77))
-	ramp.set_color(1,Color(1.0,1.0,1.0))
-	surface_noise = NoiseTexture2D.new()
-	surface_noise.width = 256
-	surface_noise.height = 256
-	surface_noise.seamless = true
-	surface_noise.noise = noise
-	surface_noise.color_ramp = ramp
-	surface_normal = NoiseTexture2D.new()
-	surface_normal.width = 256
-	surface_normal.height = 256
-	surface_normal.seamless = true
-	surface_normal.noise = noise
-	surface_normal.as_normal_map = true
-	surface_normal.bump_strength = 1.4
-
-func mesh(parent: Node3D, shape: Mesh, at: Vector3, material: Material) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	node.mesh = shape
-	node.material_override = material
-	if material.has_meta("limestone_hex"):
-		node.material_override = _limestone_material(material.get_meta("limestone_hex"))
-	node.position = at + (Vector3.UP*Topography.height_at(at.x,at.z) if parent==self else Vector3.ZERO)
-	parent.add_child(node)
-	return node
-
-func box(parent: Node3D, at: Vector3, size: Vector3, color: String, solid: bool = false) -> MeshInstance3D:
-	var b := BoxMesh.new()
-	b.size = size
-	var n := mesh(parent,b,at,mat(color))
-	if solid:
-		var body := StaticBody3D.new()
-		var cs := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = size
-		cs.shape = shape
-		body.add_child(cs)
-		n.add_child(body)
-	return n
-
-func cylinder(parent: Node3D, at: Vector3, radius: float, height: float, color: String, top: float = -1.0, sides: int = 32) -> MeshInstance3D:
-	var c := CylinderMesh.new()
-	c.top_radius = radius if top < 0 else top
-	c.bottom_radius = radius
-	c.height = height
-	c.radial_segments = maxi(sides,48)
-	return mesh(parent,c,at,mat(color))
-
-func _cylinder_obstacle(parent: Node3D, at: Vector3, radius: float, height: float, label: String) -> StaticBody3D:
-	# A few simple bodies make substantial landmarks solid to both hero and
-	# camera. Foliage, trim and small stones deliberately remain non-blocking.
-	var body := StaticBody3D.new()
-	body.name = label
-	body.position = at + (Vector3.UP*Topography.height_at(at.x,at.z) if parent==self else Vector3.ZERO)
-	body.collision_layer = 1
-	body.collision_mask = 0
-	var collision := CollisionShape3D.new()
+func solid_cylinder(center: Vector3, radius: float, height: float, label := "Solid") -> StaticBody3D:
 	var shape := CylinderShape3D.new()
 	shape.radius = radius
 	shape.height = height
+	return _solid(shape, center, 0.0, label)
+
+func _solid(shape: Shape3D, center: Vector3, yaw: float, label: String) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.position = center
+	body.rotation.y = yaw
+	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	body.add_child(collision)
-	parent.add_child(body)
+	add_child(body, true)
 	return body
 
-func orb(parent: Node3D, at: Vector3, size: Vector3, color: String, emission: float = 0.0) -> MeshInstance3D:
-	var s := SphereMesh.new()
-	s.radius = 1
-	s.height = 2
-	s.radial_segments = 40
-	s.rings = 20
-	var n := mesh(parent,s,at,mat(color,.85,0,emission))
-	n.scale = size
-	return n
+func at(x: float, z: float, up := 0.0) -> Vector3:
+	return Vector3(x, Topography.surface(x, z) + up, z)
 
-func ring(parent: Node3D, at: Vector3, radius: float, color: String, thickness: float = 0.035) -> MeshInstance3D:
-	var t := TorusMesh.new()
-	t.inner_radius = radius - thickness
-	t.outer_radius = radius + thickness
-	t.rings = 72
-	t.ring_segments = 16
-	return mesh(parent,t,at,mat(color,.4,.35,.35))
+func _offset(x: float, z: float, yaw: float, dx: float, dz: float) -> Vector2:
+	var p := Basis(Vector3.UP, yaw) * Vector3(dx, 0, dz)
+	return Vector2(x + p.x, z + p.z)
 
-func _build_environment() -> void:
-	CoastalLighting.build(self)
-	var water := PlaneMesh.new()
-	water.size = Vector2(650,650)
-	water.subdivide_width = 160
-	water.subdivide_depth = 160
-	var wm := ShaderMaterial.new()
-	wm.shader = load("res://assets/water.gdshader")
-	mesh(self,water,Vector3(0,-1.4,0),wm)
+# ------------------------------------------------------------------- places
+func _harbor() -> void:
+	Kit.place(self, "kit/pier", Transform3D(Basis.IDENTITY, Vector3(0, PIER_Y, 21.8)), [40.0])
+	solid_box(Vector3(0, PIER_Y - .25, 28.3), Vector3(4.5, .5, 13.0), 0.0, "LandingDeck")
+	var rail := solid_box(Vector3(0, .5, 28.75), Vector3(4.6, 1.1, .3), 0.0, "LandingEndRail")
+	rail.set_meta("deck_top", PIER_Y)
+	Kit.place(self, "kit/crates", Transform3D(Basis(Vector3.UP, .2), Vector3(-1.0, PIER_Y, 29.3)), [30.0])
+	Kit.place(self, "kit/jars", Transform3D(Basis(Vector3.UP, 1.2), Vector3(1.0, PIER_Y, 29.4)), [30.0])
+	var ship := Kit.place(self, "kit/ship", Transform3D(Basis(Vector3.UP, PI), Vector3(5.6, -1.2, 33.5)), [60.0])
+	ship.set_meta("float", [ship.position.y, .05, .7])
+	var skiff := Kit.place(self, "kit/boat", Transform3D(Basis(Vector3.UP, .5), Vector3(-6.4, -1.27, 31)), [30.0])
+	skiff.set_meta("float", [skiff.position.y, .07, 1.1])
+	var beached := put("boat", 11.5, 26.6, 1.15, 1.0, -.42)
+	beached.rotation.z = .16
+	put("netrack", -9.5, 25.0, .25)
+	put("crates", -5.2, 21.6, -.5)
+	_block("crates", -5.2, 21.6, Vector3(2.4, 1.2, 1.0), -.5)
+	put("jars", 4.6, 21.4, .4)
+	# Far anchorage gives the horizon a human scale.
+	var far_ship := Kit.place(self, "kit/ship", Transform3D(Basis(Vector3.UP, 2.2), Vector3(44, -1.2, 4)), [60.0], {}, false)
+	far_ship.set_meta("float", [far_ship.position.y, .06, 1.9])
 
-func _build_island() -> void:
-	var edge := PackedVector2Array()
-	for i in range(64):
-		var angle := float(i)/64.0*TAU
-		var jitter := rng.randf_range(.96,1.04)
-		edge.append(Vector2(cos(angle)*31*jitter,sin(angle)*44*jitter-13))
-	var terrain_shape := IslandTerrain.mesh(edge)
-	terrain_material = ShaderMaterial.new()
-	terrain_material.shader = load("res://assets/world_ground.gdshader")
-	var soil_dir := "res://assets/materials/sparse_grass/"
-	if ResourceLoader.exists(soil_dir+"basecolor.jpg") and ResourceLoader.exists(soil_dir+"normal_gl.jpg") and ResourceLoader.exists(soil_dir+"roughness.jpg"):
-		terrain_material.set_shader_parameter("soil_albedo",load(soil_dir+"basecolor.jpg"))
-		terrain_material.set_shader_parameter("soil_normal",load(soil_dir+"normal_gl.jpg"))
-		terrain_material.set_shader_parameter("soil_roughness",load(soil_dir+"roughness.jpg"))
-		terrain_material.set_shader_parameter("use_pbr",true)
-	var land := mesh(self,terrain_shape,Vector3.ZERO,terrain_material)
-	var body := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	shape.shape = land.mesh.create_trimesh_shape()
-	body.add_child(shape)
-	land.add_child(body)
-	CoastalGround.build_coast(self,edge)
-	_build_shore_foam(edge)
-	# Invisible safety floor: shoreline boundary is enforced in main.
-	var floor_body := StaticBody3D.new()
-	var floor_shape := CollisionShape3D.new()
-	var ground := BoxShape3D.new()
-	ground.size = Vector3(75,1,110)
-	floor_shape.shape = ground
-	floor_shape.position = Vector3(0,-.65,-13)
-	floor_body.add_child(floor_shape)
-	add_child(floor_body)
+func _block(_id: String, x: float, z: float, size: Vector3, yaw := 0.0) -> void:
+	solid_box(at(x, z, size.y * .5), size, yaw, "Prop")
 
-func _build_shore_foam(edge: PackedVector2Array) -> void:
-	# A single transparent ribbon, kept below the playable ledge, breaks the
-	# water/rock junction without a particle storm or changes to water lighting.
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(edge.size()):
-		var next := (i + 1) % edge.size()
-		var inner_a := edge[i] + (edge[i]-Vector2(0,-13)).normalized()*1.35
-		var inner_b := edge[next] + (edge[next]-Vector2(0,-13)).normalized()*1.35
-		var outer_a := edge[i] + (edge[i]-Vector2(0,-13)).normalized()*4.3
-		var outer_b := edge[next] + (edge[next]-Vector2(0,-13)).normalized()*4.3
-		var corners := [inner_a,inner_b,outer_b,outer_a]
-		var uvs := [Vector2(float(i)/64,0),Vector2(float(i+1)/64,0),Vector2(float(i+1)/64,1),Vector2(float(i)/64,1)]
-		for v in [0,2,1,0,3,2]:
-			st.set_normal(Vector3.UP)
-			st.set_uv(uvs[v])
-			st.add_vertex(Vector3(corners[v].x,-1.23,corners[v].y))
-	var material := ShaderMaterial.new()
-	material.shader = load("res://assets/world_foam.gdshader")
-	var foam := mesh(self,st.commit(),Vector3.ZERO,material)
-	foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _house(id: String, x: float, z: float, yaw: float, footprint: Vector3, vine := "") -> void:
+	put(id, x, z, yaw, 1.0, .08)
+	solid_box(at(x, z, footprint.y * .5), footprint, yaw, "House")
+	if vine.is_empty(): return
+	var q := _offset(x, z, yaw, -footprint.x * .5 + .75, footprint.z * .5 + .02)
+	Kit.place(self, "flora/" + vine, Kit.ground(q.x, q.y, .05, yaw), [22.0])
+	q = _offset(x, z, yaw, footprint.x * .5 + .02, -footprint.z * .22)
+	Kit.place(self, "flora/" + vine, Kit.ground(q.x, q.y, .05, yaw + PI * .5, .9), [22.0])
 
-func _paving_mesh() -> ArrayMesh:
-	return CoastalGround.paving_mesh()
+func _village() -> void:
+	_house("house_a", -11, 16, .15, Vector3(5.6, 3.8, 5.0), "bougainvillea")
+	_house("house_b", 9.2, 15, -.12, Vector3(5.5, 5.6, 5.5), "ivy")
+	_house("chapel", 17, 8, -.55, Vector3(4.4, 4.2, 4.6), "bougainvillea")
+	_house("house_a", -18, 7, .75, Vector3(5.6, 3.8, 5.0), "ivy")
+	put("lighthouse", -23, 15, 1.1, 1.0, .1, {}, 70.0)
+	solid_cylinder(at(-23, 15, 6), 2.95, 12.0, "LighthouseObstacle")
+	_lighthouse_beam(at(-23, 15, 13.4))
+	put("arch", -.9, 4, 0.0, 1.0, .06)
+	for sx in [-1, 1]:
+		solid_box(at(-.9 + sx * 3.17, 4, 2.4), Vector3(1.3, 4.8, 1.3), 0.0, "ArchPier")
+		solid_box(at(-.9 + sx * 5.5, 4, .6), Vector3(3.4, 1.2, .7), 0.0, "ArchWall")
+	put("stall", -11.7, 8.9, .3)
+	_block("stall", -11.55, 9.6, Vector3(3.8, 1.0, 1.0), .3)
+	put("fountain", 10, 3, 0.0, 1.0, .02)
+	solid_cylinder(at(10, 3, .35), 1.05, .7, "FountainObstacle")
+	_pool(at(10, 3, .57), .84, Color("1c5a5c"), Color.BLACK, 0.0)
+	_pool(at(10, 2.9, 1.21), .44, Color("1c5a5c"), Color.BLACK, 0.0)
+	for q in [[-7.6, 18.2, .5, "jars"], [-14.5, 12.9, 2.0, "pots"], [5.8, 17.6, 1.2, "pots"], [12.8, 11.4, .2, "crates"], [14.2, 6.0, .7, "jars"], [-15.0, 5.0, 1.0, "crates"], [-20.8, 10.6, .4, "pots"], [6.0, 12.3, 2.2, "jars"], [-8.4, 7.1, .9, "jars"]]:
+		put(q[3], q[0], q[1], q[2])
+		solid_cylinder(at(q[0], q[1], .5), .62, 1.0, "Prop")
+	for q in [[3.6, 17.5, PI], [-3.7, 9.6, 0.0], [4.2, -8.8, PI], [-5.6, -17.2, 0.0], [5.6, -27.4, PI]]: _lantern(q[0], q[1], q[2])
+	_hill_village()
+	_bunting(Vector3(-8.6, 3.5, 14.2), Vector3(6.3, 3.6, 13.4))
+	_bunting(Vector3(-8.7, 3.3, 17.6), Vector3(6.3, 3.4, 16.8))
 
-func path(points: Array, width: float = 2.2) -> void:
-	var transforms: Array[Transform3D] = []
-	var colors: Array[Color] = []
-	var columns := maxi(3,int(width*2/.47))
-	for j in range(points.size()-1):
-		var a: Vector3 = points[j]
-		var b: Vector3 = points[j+1]
-		path_exclusions.append([Vector2(a.x,a.z),Vector2(b.x,b.z),width+.35])
-		var direction := (b-a).normalized()
-		var cross_path := Vector3(direction.z,0,-direction.x)
+func _hill_village() -> void:
+	# Unreachable houses climb the western flank toward the pass.
+	var placed: Array[Vector2] = []
+	var seeds := RandomNumberGenerator.new()
+	seeds.seed = 77
+	for attempt in 900:
+		if placed.size() >= 15: break
+		var p := Vector2(seeds.randf_range(-72, -30), seeds.randf_range(-44, 26))
+		var y := Topography.surface(p.x, p.y)
+		var edge := Vector2(p.x / 27.8, (p.y + 13.0) / 41.5).length()
+		if edge < 1.16 or y < 2.0 or y > 24.0 or Topography.normal_at(p.x, p.y, 2.5).y < .86: continue
+		if placed.any(func(q: Vector2) -> bool: return q.distance_to(p) < 7.6): continue
+		placed.append(p)
+		var id: String = ["house_a", "house_b", "house_a", "chapel", "house_b"][placed.size() % 5]
+		var yaw := PI * .5 + seeds.randf_range(-.6, .6) + (PI if seeds.randf() < .2 else 0.0)
+		put(id, p.x, p.y, yaw, seeds.randf_range(.95, 1.15), .5, {}, 12.0)
+
+func _road() -> void:
+	var treads: Array = []
+	var slabs: Array = []
+	var spacing := 0.0
+	for leg in ROAD.size() - 1:
+		var a: Vector2 = ROAD[leg]
+		var b: Vector2 = ROAD[leg + 1]
 		var length := a.distance_to(b)
-		var yaw := atan2(direction.x,direction.z)
-		# A sampled surface follows both terrace ramps without floating slabs.
-		var foundation := mesh(self,IslandTerrain.path_strip(a,b,width*2+.16),Vector3.ZERO,mat("47483e"))
-		foundation.set_meta("surface_kind","path_backing")
-		var rows := maxi(1,int(length/.59))
-		for row in range(rows+1):
-			for col in range(columns):
-				var progress := (float(row)+float(col%2)*.42)/float(rows)
-				if progress>1.02: continue
-				var center := a.lerp(b,progress)+cross_path*((float(col)+.5)/columns-.5)*width*2
-				center+=cross_path*rng.randf_range(-.045,.045)
-				center.y=Topography.height_at(center.x,center.z)-.0925+rng.randf_range(-.001,.001)
-				var scale := Vector3(width*2/columns*.985,.075,rng.randf_range(.56,.59))
-				var dz := (Topography.height_at(center.x,center.z+.02)-Topography.height_at(center.x,center.z-.02))/.04
-				var normal := Vector3(0,1,-dz).normalized()
-				var basis := Basis(Quaternion(Vector3.UP,normal))*Basis(Vector3.UP,yaw+rng.randf_range(-.045,.045))*Basis.from_scale(scale)
-				transforms.append(Transform3D(basis,center))
-				var tint := rng.randf_range(.83,1.04)
-				colors.append(Color(tint,tint,tint))
-	var multi := MultiMesh.new()
-	multi.transform_format=MultiMesh.TRANSFORM_3D
-	multi.use_colors=true
-	multi.mesh=_paving_mesh()
-	multi.instance_count=transforms.size()
-	var paving_bounds := AABB()
-	for i in range(transforms.size()):
-		multi.set_instance_transform(i,transforms[i])
-		multi.set_instance_color(i,colors[i])
-		var stone_bounds: AABB=transforms[i]*multi.mesh.get_aabb()
-		paving_bounds=stone_bounds if i==0 else paving_bounds.merge(stone_bounds)
-	# Explicit bounds keep culling accurate without renderer-side readback.
-	multi.custom_aabb=paving_bounds
-	var paving := MultiMeshInstance3D.new()
-	paving.set_meta("surface_kind","paving")
-	paving.set_meta("stone_transforms",transforms)
-	paving.multimesh=multi
-	var material := mat("899a95",.84).duplicate() as StandardMaterial3D
-	material.vertex_color_use_as_albedo=true
-	paving.material_override=_limestone_material("9b9480") if stone_textures.size()==3 else material
-	add_child(paving)
+		var d := (b - a) / length
+		var side := Vector2(-d.y, d.x)
+		var travelled := spacing
+		while travelled < length:
+			var p := a + d * travelled
+			var grade := absf(Topography.surface(p.x, p.y - .5) - Topography.surface(p.x, p.y + .5))
+			if grade > .10:
+				var fall := Topography.normal_at(p.x, p.y, 1.6)
+				var yaw := clampf(atan2(-fall.x, fall.z), -.5, .5)
+				treads.append(Transform3D(Basis(Vector3.UP, yaw + (PI if rng.randf() < .5 else 0.0)), at(p.x, p.y, -.085)))
+				travelled += .42 if grade > .3 else .56
+			else:
+				_flags(slabs, p, side, 1.75)
+				travelled += .72
+		spacing = travelled - length
+	for branch: Array in BRANCHES:
+		for leg in branch.size() - 1:
+			var a: Vector2 = branch[leg]
+			var b: Vector2 = branch[leg + 1]
+			var d := (b - a).normalized()
+			var t := 0.0
+			while t < a.distance_to(b):
+				_flags(slabs, a + d * t, Vector2(-d.y, d.x), 1.0)
+				t += .78
+	# Concentric paving gathers the road into the sanctuary court.
+	for ring_index in 9:
+		var r := .9 + ring_index * 1.02
+		var count := int(TAU * r / 1.02)
+		for i in count:
+			if rng.randf() < .10 + ring_index * .025: continue
+			var a := TAU * i / count + ring_index * .3
+			var p := Vector2(sin(a) * r, -45 + cos(a) * r)
+			slabs.append(_slab(p, a, Vector2(TAU * r / count * .95, .94)))
+	for start in range(0, treads.size(), 14): Kit.scatter(self, "kit/stairs_lod0", treads.slice(start, start + 14), 0.0, 90.0, true, {"marble": "tread"})
+	for start in range(0, slabs.size(), 90): Kit.scatter(self, "kit/flagstone_lod0", slabs.slice(start, start + 90), 0.0, 75.0, false)
 
-func _build_paths() -> void:
-	path([Vector3(0,0,22.55),Vector3(0,0,12),Vector3(-1,0,2),Vector3(1,0,-9),Vector3(-2,0,-21),Vector3(2,0,-31),Vector3(0,0,-44)],2.0)
-	path([Vector3(0,0,8),Vector3(-9,0,4),Vector3(-15,0,0)],1.5)
-	path([Vector3(0,0,-7),Vector3(8,0,-5),Vector3(14,0,-8)],1.5)
-	path([Vector3(-2,0,-17),Vector3(-9,0,-22)],1.5)
-	# Navigation through pools of warm lantern light.
-	for p in [Vector3(4,0,18),Vector3(-4,0,4),Vector3(4,0,-8),Vector3(-5,0,-17),Vector3(5,0,-28)]:
-		lantern(p)
+func _flags(slabs: Array, p: Vector2, side: Vector2, half: float) -> void:
+	var u := -half
+	while u < half:
+		var w := rng.randf_range(.55, 1.05)
+		if rng.randf() < .80 - absf(u) / half * .22: slabs.append(_slab(p + side * (u + w * .5) + Vector2(rng.randf_range(-.05, .05), rng.randf_range(-.05, .05)), atan2(side.x, side.y) + PI * .5 + rng.randf_range(-.10, .10), Vector2(w * .94, rng.randf_range(.56, .70))))
+		u += w
 
-func _triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, outward: Vector3, color: Color = Color.WHITE) -> void:
-	# Godot uses clockwise front faces. This explicit test also protects roofs
-	# from the inverted-winding defect found during the character art pass.
-	var vertices := [a,b,c] if (b-a).cross(c-a).dot(outward)<0 else [a,c,b]
-	for v in vertices:
-		st.set_normal(outward.normalized())
-		st.set_color(color)
-		st.set_uv(Vector2(v.x,v.z))
-		st.add_vertex(v)
+func _slab(p: Vector2, yaw: float, size: Vector2) -> Transform3D:
+	var up := Topography.normal_at(p.x, p.y)
+	var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(size.x, 1.0, size.y))
+	return Transform3D(basis, at(p.x, p.y, -.052 + rng.randf_range(-.012, .010)))
 
-func building(at: Vector3, size: Vector3, color: String, turn: float = 0.0) -> void:
-	Architecture.build(self,at,size,color,turn)
+func _column(id: String, x: float, z: float, yaw := 0.0, scale := 1.0) -> void:
+	put(id, x, z, yaw, scale)
+	solid_cylinder(at(x, z, 1.7), .58 * scale, 3.4, "ColumnObstacle")
 
-func _build_village() -> void:
-	building(Vector3(-11,0,16),Vector3(5.5,3.8,5),"c3b89b",.15)
-	building(Vector3(9,0,15),Vector3(5.4,4.5,5.6),"dfcfac",-.12)
-	building(Vector3(17,0,8),Vector3(4.4,3.6,5),"b8b49a",.32)
-	building(Vector3(-18,0,7),Vector3(4.2,3.1,4.3),"d1c4a1",-.2)
-	CoastalVillage.build(self)
-	# The timber landing meets the existing walkable plane: no boot-deep gap
-	# or raised lip. Its visible end rail sits inside the shoreline boundary.
-	for i in range(13):
-		var plank := box(self,Vector3(0,-.17,23+float(i)*.42),Vector3(4.4,.23,.36),"776b55")
-		plank.name = "LandingPlank"+str(i)
-	for x in [-2.1,2.1]:
-		for z in [23,25.5,28.18]:
-			cylinder(self,Vector3(x,-.1,z),.16,2.2,"635b48")
-			cylinder(self,Vector3(x,.78,z),.2,.12,"c3af7e")
-	var end_rail := box(self,Vector3(0,.70,28.18),Vector3(4.4,.14,.16),"776b55",true)
-	end_rail.name = "LandingEndRail"
-	box(self,Vector3(0,.30,28.18),Vector3(4.4,.09,.12),"635b48")
-	Architecture.build_fishing_boat(self,Vector3(5,-.9,29),.35)
-	# Lighthouse: Nacre's distinctive warm white tower.
-	var tower_at := Vector3(-23,0,15)
-	cylinder(self,tower_at+Vector3(0,.4,0),3.0,.8,"a7ac99")
-	cylinder(self,tower_at+Vector3(0,5.8,0),2.3,11.0,"d3cfb1",1.65,20)
-	for h in [1.6,5.2,8.8]:
-		cylinder(self,tower_at+Vector3(0,h,0),2.35-h*.055,.3,"648c8c",2.35-h*.055,20)
-	cylinder(self,tower_at+Vector3(0,11.5,0),2.35,.35,"b6b291",2.35,20)
-	cylinder(self,tower_at+Vector3(0,12.2,0),1.42,1.2,"3f666a",1.42,16)
-	orb(self,tower_at+Vector3(0,12.25,0),Vector3(.9,.6,.9),"ffda83",3)
-	for i in range(8):
-		var ang := float(i)/8*TAU
-		cylinder(self,tower_at+Vector3(cos(ang)*1.5,12.3,sin(ang)*1.5),.06,1.5,"c4b482",.06,6)
-	cylinder(self,tower_at+Vector3(0,13.25,0),2.0,1.0,"355963",0,16)
-	lighthouse_light = SpotLight3D.new()
-	lighthouse_light.position = tower_at+Vector3(0,12.4,0)
-	lighthouse_light.light_color = Color("#ffe0a1")
-	lighthouse_light.light_energy = 6
-	lighthouse_light.spot_range = 65
-	lighthouse_light.spot_angle = 17
-	lighthouse_light.rotation.x = -.12
-	add_child(lighthouse_light)
-	# Fishing racks and the first clue's net.
-	for x in [-17,-13]:
-		cylinder(self,Vector3(x,1.3,0),.08,2.6,"806d50")
-	for i in range(9):
-		box(self,Vector3(-17+float(i)*.5,1.3,0),Vector3(.025,1.7,.025),"b4ab81")
-	for i in range(6):
-		box(self,Vector3(-15,.5+float(i)*.3,0),Vector3(4,.025,.025),"b4ab81")
-	for i in range(8):
-		var at := Vector3(rng.randf_range(-18,-13),.25,rng.randf_range(1.0,3.5))
-		cylinder(self,at,.33,.5,"9c7655",.3)
-	# Banner ropes and sea-blue cloth.
-	for x in [-4.2,4.2]:
-		cylinder(self,Vector3(x,3.5,12),.075,7,"867854")
-	box(self,Vector3(0,5.8,12),Vector3(8.4,.025,.025),"c7b785")
-	for i in range(9):
-		_pennant(Vector3(-3.6+float(i)*.9,5.8,12),.55,.86,["62918b","d5b780","b57666"][i%3],float(i)*.73)
+func _ruins() -> void:
+	put("netrack", -15, -1.0, 0.0)
+	put("jars", -17.6, 1.4, .8)
+	put("bellhouse", 14, -9, 0.0)
+	for x in [12.4, 15.6]: solid_cylinder(at(x, -9, 2.8), .58, 5.6, "ColumnObstacle")
+	put("stele", -9, -22.6, .28)
+	solid_box(at(-9, -22.6, 1.3), Vector3(2.0, 2.6, 1.0), .28, "SteleObstacle")
+	for i in 9:
+		var candle := at(-10.0 + i * .25, -21.65 + sin(i * 2.1) * .12)
+		_flame(candle + Vector3(0, .17, 0), .13, Color("ffd48a"), Color("ff7a24"), 1.5)
+		var stick := MeshInstance3D.new()
+		var wax := CylinderMesh.new()
+		wax.top_radius = .035
+		wax.bottom_radius = .045
+		wax.height = .12 + .07 * float(i % 3)
+		wax.radial_segments = 10
+		stick.mesh = wax
+		stick.material_override = Kit.material("paper")
+		stick.position = candle + Vector3(0, .06, 0)
+		add_child(stick)
+	put("moonwell", 2, -29, 0.0, .92, .02)
+	solid_cylinder(at(2, -29, .5), 1.78, 1.0, "MoonwellObstacle")
+	_pool(at(2, -29, .83), 1.17, Color("0c3b44"), Color("52e6d6"), 2.4)
+	var moon := OmniLight3D.new()
+	moon.position = at(2, -29, 1.5)
+	moon.light_color = Color("66e8da")
+	moon.light_energy = 1.5
+	moon.omni_range = 5.5
+	add_child(moon)
+	put("tablet", -2.4, -32.6, .18)
+	solid_box(at(-2.4, -32.6, 1.0), Vector3(1.4, 2.0, .9), .18, "TabletObstacle")
+	_inscription(at(-2.4, -32.6), .18)
+	_column("column_b", -6.8, -28.4, .4)
+	_column("column_c", 7.8, -30.2, 2.0)
+	put("fallen", 9.6, -23.0, .7)
+	solid_box(at(9.4, -23.0, .4), Vector3(4.6, .9, 1.1), .7, "FallenColumn")
+	put("column_c", -19.5, -18.8, 1.0)
+	put("fallen", -21.8, -4.5, 2.2, .9)
+	put("campkit", -2.55, 20.0, .5)
+	solid_box(at(-2.9, 20.1, .4), Vector3(1.9, .9, .9), .5, "CampKit")
 
-func _pennant(at: Vector3, width: float, height: float, color: String, phase: float) -> void:
-	# Subdivided woven cloth, pinned only along its top edge. The tapered lower
-	# silhouette, droop and traveling wave make a pennant rather than a box.
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for row in range(10):
-		for col in range(7):
-			for corner in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,0),Vector2(1,1),Vector2(0,1)]:
-				var uv := Vector2((float(col)+corner.x)/7.0,(float(row)+corner.y)/10.0)
-				var taper := 1.0-smoothstep(.55,1.0,uv.y)*.9
-				st.set_normal(Vector3.BACK)
-				st.set_uv(uv)
-				st.add_vertex(Vector3((uv.x-.5)*width*taper,-uv.y*height-.035*sin(uv.x*PI),sin(uv.x*PI*3)*.012*uv.y))
-	var material := ShaderMaterial.new()
-	material.shader = load("res://assets/world_pennant.gdshader")
-	material.set_shader_parameter("dye_color",Color(color))
-	material.set_shader_parameter("phase",phase)
-	mesh(self,st.commit(),at,material)
-
-func column(at: Vector3, height: float, broken: bool = false) -> void:
-	_cylinder_obstacle(self,at+Vector3(0,(height+.55)*.5,0),.52,height+.55,"ColumnObstacle")
-	box(self,at+Vector3(0,.12,0),Vector3(1.3,.24,1.3),"c4c1a8")
-	CoastalGround.fluted_column(self,at,height,broken)
-	cylinder(self,at+Vector3(0,height+.2,0),.64,.25,"dad5b8",.64,64)
-	if not broken:
-		box(self,at+Vector3(0,height+.4,0),Vector3(1.3,.2,1.3),"d5ceb0")
-
-func _build_ruins() -> void:
-	# Drowned bell house, its bell still hanging.
-	for x in [12.4,15.6]:
-		column(Vector3(x,0,-9),5.1)
-	box(self,Vector3(14,5.6,-9),Vector3(5.0,.6,1.8),"b4b79e")
-	cylinder(self,Vector3(14,3.8,-9),1.0,1.5,"8d977c",.5,20)
-	ring(self,Vector3(14,3.1,-9),1.0,"c0ac6e",.07)
-	cylinder(self,Vector3(14,.12,-8),2.8,.18,"999f8d",2.8,24)
-	# A quiet memorial grove.
-	var memorial := box(self,Vector3(-9,1.35,-22),Vector3(1.8,2.7,.7),"b6bba7",true)
-	memorial.rotation.y = -.15
-	var disk := cylinder(self,Vector3(-9,2.2,-21.58),.38,.08,"c3a777",.38,32)
-	disk.rotation.x = PI*.5
-	for i in range(7):
-		cylinder(self,Vector3(-10+float(i)*.3,.16,-21),.08,.32,"e7d8ac",.08,8)
-		orb(self,Vector3(-10+float(i)*.3,.36,-21),Vector3(.035,.08,.035),"ffd49b",2)
-	# Preparation shrine.
-	_cylinder_obstacle(self,Vector3(2,.38,-29),1.8,.88,"MoonwellObstacle")
-	cylinder(self,Vector3(2,.3,-29),1.8,.6,"8a9f91",1.8,20)
-	cylinder(self,Vector3(2,.65,-29),1.15,.2,"c8c5a6",1.15,20)
-	ring(self,Vector3(2,.78,-29),.8,"d7bd7b",.045)
-	orb(self,Vector3(2,1.45,-29),Vector3(.22,.38,.22),"7de1d1",2)
-	for p in [Vector3(-2,0,-30),Vector3(6,0,-30)]:
-		column(p,2.8,true)
-	# Circular sanctuary and monumental broken colonnade.
-	cylinder(self,Vector3(0,-.045,-47.3),8.3,.03,"919c8e",8.3,96)
-	ring(self,Vector3(0,-.025,-47.3),7.8,"c4b98d",.10)
-	ring(self,Vector3(0,-.025,-47.3),6.5,"667e79",.05)
-	ring(self,Vector3(0,-.025,-47.3),3.7,"b5b494",.04)
-	for i in range(12):
-		var a := float(i)/12*TAU
-		var p := Vector3(cos(a)*10.5,0,-44+sin(a)*10.5)
-		if p.z > -37: continue
-		column(p,rng.randf_range(3.0,5.8),i%3==0)
-	for x in [-6,6]:
-		column(Vector3(x,0,-49),6.2)
-	box(self,Vector3(0,6.8,-49),Vector3(13.5,.65,1.5),"b4baa7")
-	SanctuaryPediment.build(self,Vector3(0,Topography.height_at(0,-49),-49))
-	_build_mural()
-	for i in range(18):
-		var p := Vector3(rng.randf_range(-10,10),.25,rng.randf_range(-54,-51))
-		var stone := box(self,p,Vector3(rng.randf_range(.5,1.4),.5,rng.randf_range(.5,1.3)),"a5ae9e")
-		stone.rotation = Vector3(.1,rng.randf()*TAU,.1)
-	# Bronze braziers at entrance.
-	for x in [-6.5,6.5]:
-		cylinder(self,Vector3(x,.7,-35),.5,1.4,"766f52",.35)
-		cylinder(self,Vector3(x,1.5,-35),.4,.35,"b6a16b",.65)
-		orb(self,Vector3(x,1.95,-35),Vector3(.3,.6,.3),"67d6c6",2.3)
-		lantern(Vector3(x,0,-35),true)
-
-func _build_mural() -> void:
-	# The Ninth Tide: an original image authored specifically for this sanctuary.
-	# Physical plaster backing and slim bronze reveals let the painting sit
-	# naturally inside the architecture without turning into a luminous screen.
-	var backing := box(self,Vector3(0,3.0,-50.28),Vector3(11.2,5.9,.38),"7e948b",true)
-	backing.name = "MuralBacking"
-	box(self,Vector3(0,.23,-49.93),Vector3(11.6,.46,.7),"a8b09a")
-	box(self,Vector3(0,5.95,-50.1),Vector3(11.5,.24,.65),"b4baa7")
+func _sanctuary() -> void:
+	var floor_y := Topography.surface(0, -45)
+	Kit.place(self, "kit/temple", Transform3D(Basis.IDENTITY, Vector3(0, floor_y - .03, -60)), [58.0])
+	var steps := solid_box(Vector3(0, floor_y + .5, -60), Vector3(19.4, 1.05, 15.4), 0.0, "MuralBacking")
+	steps.set_meta("temple", true)
 	var panel := QuadMesh.new()
-	panel.size = Vector2(10.2,3.4)
-	var mural_mat := StandardMaterial3D.new()
-	mural_mat.albedo_texture = load("res://assets/ninth_tide_mural.png")
-	mural_mat.roughness = .92
-	mural_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	mural_mat.emission_enabled = true
-	mural_mat.emission_texture = mural_mat.albedo_texture
-	mural_mat.emission = Color.WHITE
-	mural_mat.emission_energy_multiplier = .12
-	mesh(self,panel,Vector3(0,3.4,-50.055),mural_mat)
-	var bronze := mat("b8a36e",.37,.72)
-	for y in [1.62,5.18]:
-		var rail := box(self,Vector3(0,y,-49.99),Vector3(10.55,.095,.10),"b8a36e")
-		rail.material_override = bronze
-		box(self,Vector3(0,y+(.11 if y>3 else -.11),-50.02),Vector3(10.7,.055,.065),"475f58")
-	for x in [-5.23,5.23]:
-		var side := box(self,Vector3(x,3.4,-49.99),Vector3(.095,3.65,.10),"b8a36e")
-		side.material_override = bronze
-		for y in [1.62,5.18]:
-			var boss := cylinder(self,Vector3(x,y,-49.9),.13,.055,"b8a36e",.13,16)
-			boss.rotation.x = PI*.5
-			boss.material_override = bronze
-	# Fine seam lines and a raised tide relief below the ceramic panel.
-	for x in [-3.6,-1.8,0.0,1.8,3.6]:
-		box(self,Vector3(x,.88,-50.065),Vector3(.025,1.05,.025),"526f68")
-	for i in range(9):
-		var wave := ring(self,Vector3(-4.0+float(i),1.17,-50.04),.17,"a5b199",.019)
-		wave.rotation.x = PI*.5
+	panel.size = Vector2(10.4, 3.47)
+	var paint := StandardMaterial3D.new()
+	paint.albedo_texture = load("res://assets/ninth_tide_mural.png")
+	paint.roughness = .9
+	paint.emission_enabled = true
+	paint.emission_texture = paint.albedo_texture
+	paint.emission_energy_multiplier = .22
+	var mural := MeshInstance3D.new()
+	mural.name = "Mural"
+	mural.mesh = panel
+	mural.material_override = paint
+	mural.position = Vector3(0, floor_y + 4.05, -62.12)
+	add_child(mural)
+	for i in 10:
+		var a := PI * (.13 + .74 * i / 9.0)
+		var x := cos(a) * 11.2
+		if absf(x) < 3.9: continue
+		_column(["column_a", "column_b", "column_a", "column_c"][i % 4], x, -45.0 + sin(a) * 10.3, i * 1.3)
+	for q in [[-10.9, -46.5, "column_b"], [10.9, -47.0, "column_a"], [-10.4, -51.2, "column_a"], [10.3, -51.6, "column_c"]]: _column(q[2], q[0], q[1], q[0])
+	put("fallen", -8.4, -41.2, .5)
+	solid_box(at(-8.4, -41.2, .4), Vector3(4.4, .9, 1.1), .5, "FallenColumn")
+	for q in [[-3.7, -40.6], [3.7, -40.6], [-7.2, -51.4], [7.2, -51.4]]: _brazier(q[0], q[1])
 
-func _branch(root: Node3D, from: Vector3, to: Vector3, thickness: float, tip: float) -> void:
-	# Bent, tapering bark tubes with slight radial ridges, rather than straight
-	# primitive cylinders. Ends still match the authored branch attachment points.
-	var axis := (to-from).normalized()
-	var frame := Basis(Quaternion(Vector3.UP,axis))
-	var sway := frame.x*minf(from.distance_to(to)*.12,.13)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for band in range(6):
-		var t0 := float(band)/6.0
-		var t1 := float(band+1)/6.0
-		for side in range(12):
-			var a0 := float(side)*TAU/12.0
-			var a1 := float(side+1)*TAU/12.0
-			var points: Array[Vector3] = []
-			for item in [Vector2(t0,a0),Vector2(t1,a0),Vector2(t1,a1),Vector2(t0,a1)]:
-				var t: float = item.x
-				var a: float = item.y
-				var radius := lerpf(thickness,tip,t)*(1.0+sin(a*3.0+t*5.0)*.08)
-				points.append(from.lerp(to,t)+sway*sin(t*PI)+frame*Vector3(cos(a)*radius,0,sin(a)*radius))
-			var n := frame*Vector3(cos((a0+a1)*.5),0,sin((a0+a1)*.5))
-			_triangle(st,points[0],points[1],points[2],n)
-			_triangle(st,points[0],points[2],points[3],n)
-	mesh(root,st.commit(),Vector3.ZERO,bark_material if bark_material else mat("69664c"))
+func _brazier(x: float, z: float) -> void:
+	put("brazier", x, z)
+	solid_cylinder(at(x, z, .7), .45, 1.4, "Brazier")
+	_flame(at(x, z, 1.28), 1.25, Color("8ff5de"), Color("0c8f86"), 1.15)
+	_flicker(at(x, z, 2.0), Color("8ff0dc"), .9, 6.0)
 
-func _rock_shape(index: int) -> ArrayMesh:
-	if rock_shapes.is_empty():
-		for variation in range(4):
-			var sphere := SphereMesh.new()
-			sphere.radius = 1.0
-			sphere.height = 2.0
-			sphere.radial_segments = 40
-			sphere.rings = 24
-			var arrays := sphere.get_mesh_arrays()
-			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-			for j in range(vertices.size()):
-				var v := vertices[j]
-				var phase := float(variation)*2.1
-				var warp := sin(v.x*4.2+phase)*sin(v.z*3.7-v.y*2.1)*.17+cos(v.y*5.2+v.x*2.4)*.07
-				v*=1.0+warp
-				v.y=maxf(v.y,-.62)
-				vertices[j]=v
-				normals[j]=(v+Vector3(sin(v.z*4.1)*.12,.08,cos(v.x*3.7)*.12)).normalized()
-			arrays[Mesh.ARRAY_VERTEX]=vertices
-			arrays[Mesh.ARRAY_NORMAL]=normals
-			var stone := ArrayMesh.new()
-			stone.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-			rock_shapes.append(stone)
-	return rock_shapes[index%rock_shapes.size()]
+func _lantern(x: float, z: float, yaw: float) -> void:
+	put("lantern", x, z, yaw)
+	var head := _offset(x, z, yaw, .40, 0)
+	_flicker(Vector3(head.x, Topography.surface(x, z) + 2.25, head.y), Color("ffb867"), 1.3, 6.0)
 
-func tree(at: Vector3, size: float, cypress: bool = false) -> void:
-	var root := Node3D.new()
-	root.position = at+Vector3.UP*Topography.height_at(at.x,at.z)
-	root.scale = Vector3.ONE*size
-	add_child(root)
-	_cylinder_obstacle(root,Vector3(.02,1.2,.04),.24,2.5,"TreeTrunkObstacle")
-	_branch(root,Vector3(0,0,0),Vector3(.09,1.3,.04),.25,.14)
-	for i in range(4):
-		var angle := float(i)*TAU/4+.35
-		_branch(root,Vector3(.02,.32,0),Vector3(cos(angle)*.47,.015,sin(angle)*.47),.10,.018)
-	_branch(root,Vector3(.09,1.3,.04),Vector3(-.08,2.5,.12),.14,.065)
-	if not cypress:
-		for i in range(4):
-			var a := float(i)*1.57+.3
-			var fork := Vector3(cos(a)*.62,1.8+float(i%2)*.23,sin(a)*.62)
-			var end := Vector3(cos(a)*1.3,2.5+float(i%2)*.37,sin(a)*1.3)
-			_branch(root,Vector3(.03,1.15,0),fork,.10,.07)
-			_branch(root,fork,end,.07,.025)
-	vegetation_batches.append_array(Verdant.add_tree_canopy(root,cypress))
-
-func _vegetation_clear(at: Vector3) -> bool:
-	if Vector2(at.x/29.0,(at.z+13.0)/43.0).length()>.92 or at.z < -33.0: return false
-	var p := Vector2(at.x,at.z)
-	if Rect2(Vector2(-14.2,6.8),Vector2(5.0,3.8)).has_point(p): return false
-	# The landing is its own surface, independent of the stone path endpoint.
-	# A generous border also keeps bending blades and broad leaves off boards.
-	if Rect2(Vector2(-2.8,22.2),Vector2(5.6,6.6)).has_point(p): return false
-	for segment in path_exclusions:
-		var a: Vector2 = segment[0]
-		var b: Vector2 = segment[1]
-		var t := clampf((p-a).dot(b-a)/(b-a).length_squared(),0.0,1.0)
-		if p.distance_to(a.lerp(b,t))<float(segment[2]): return false
-	for key in POINTS:
-		var point: Vector3 = POINTS[key]
-		if p.distance_to(Vector2(point.x,point.z))<1.65: return false
-	for encounter in [Vector2(-10,-3),Vector2(10,-12),Vector2(-5,-23),Vector2(14,-25)]:
-		if p.distance_to(encounter)<2.6: return false
-	for footprint in [[Vector2(-11,16),Vector2(3.5,3.2)],[Vector2(9,15),Vector2(3.5,3.6)],[Vector2(17,8),Vector2(3.2,3.4)],[Vector2(-18,7),Vector2(3.0,3.0)]]:
-		var d: Vector2 = (p-footprint[0]).abs()
-		var extent: Vector2 = footprint[1]
-		if d.x<extent.x and d.y<extent.y: return false
-	return true
-
-func _grass_shape(broadleaf: bool = false) -> ArrayMesh:
-	return Verdant.grass_mesh(broadleaf)
-
-func _build_groundcover() -> void:
-	var seed_rng := RandomNumberGenerator.new()
-	seed_rng.seed = 431905
-	var patch_noise := FastNoiseLite.new()
-	patch_noise.seed = 731
-	patch_noise.frequency = .22
-	patch_noise.fractal_octaves = 2
-	var chunks: Dictionary = {}
-	var broad_chunks: Dictionary = {}
-	var planted := 0
-	# Dense coastal drifts, with sparse pockets between them. Rejecting a point
-	# removes it completely; no invisible underwater instances consume a draw.
-	for attempt in range(110000):
-		if planted>=19000: break
-		var p := Vector3(seed_rng.randf_range(-28,28),-.035,seed_rng.randf_range(-33,27))
-		p.y+=Topography.height_at(p.x,p.z)
-		if not _vegetation_clear(p): continue
-		var patch := patch_noise.get_noise_2d(p.x,p.z)*.5+.5
-		if seed_rng.randf()>smoothstep(.22,.68,patch)*.76+.18: continue
-		var cell := Vector2i(floori(p.x/8.0),floori(p.z/8.0))
-		if not chunks.has(cell): chunks[cell]=[]
-		var scale := seed_rng.randf_range(.65,1.20)
-		# Weeds stay low near pathways, tall only in the sea-facing drifts.
-		var basis := Basis(Vector3.UP,seed_rng.randf()*TAU).scaled(Vector3(scale,scale*(.65+patch*.55),scale))
-		chunks[cell].append([p,basis,Color(seed_rng.randf(),seed_rng.randf(),patch,1.0)])
-		if planted%19==0:
-			if not broad_chunks.has(cell): broad_chunks[cell]=[]
-			broad_chunks[cell].append([p,basis.scaled(Vector3.ONE*1.25),Color(seed_rng.randf(),seed_rng.randf(),patch,1.0)])
-		planted+=1
-	grass_material = ShaderMaterial.new()
-	grass_material.shader = load("res://assets/world_grass.gdshader")
-	var low_material := grass_material.duplicate() as ShaderMaterial
-	low_material.set_shader_parameter("root_color",Color("#314b39"))
-	low_material.set_shader_parameter("tip_color",Color("#6d9564"))
-	low_material.set_shader_parameter("wind_strength",.08)
-	_groundcover_chunks(chunks,_grass_shape(),grass_material,"grass")
-	_groundcover_chunks(broad_chunks,_grass_shape(true),low_material,"herbage")
-
-func _groundcover_chunks(chunks: Dictionary, shape: ArrayMesh, material: ShaderMaterial, kind: String) -> void:
-	for cell in chunks:
-		var origin := Vector3(float(cell.x)*8.0+4.0,0,float(cell.y)*8.0+4.0)
-		var entries: Array = chunks[cell]
-		var multi := MultiMesh.new()
-		multi.transform_format = MultiMesh.TRANSFORM_3D
-		multi.use_custom_data = true
-		multi.mesh = shape
-		multi.instance_count = entries.size()
-		multi.custom_aabb = AABB(Vector3(-4.6,-.15,-4.6),Vector3(9.2,5.8,9.2))
-		for i in range(entries.size()):
-			var item: Array = entries[i]
-			multi.set_instance_transform(i,Transform3D(item[1],item[0]-origin))
-			multi.set_instance_custom_data(i,item[2])
-		var batch := MultiMeshInstance3D.new()
-		batch.name = "Coastal"+kind.capitalize()+str(cell.x)+"_"+str(cell.y)
-		batch.position = origin
-		batch.multimesh = multi
-		batch.material_override = material
-		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		batch.set_meta("vegetation_kind",kind)
-		batch.visibility_range_end = 51.0
-		batch.visibility_range_end_margin = 2.0
-		vegetation_batches.append(batch)
-		add_child(batch)
-
-func set_environment_detail(showcase: bool) -> void:
-	# Public hook for an in-game quality option. All instances remain allocated,
-	# so switching density is immediate and never rebuilds the island.
-	showcase_detail = showcase
-	if terrain_material: terrain_material.set_shader_parameter("detail_strength",1.0 if showcase else .7)
-	for batch in vegetation_batches:
-		var kind: String = batch.get_meta("vegetation_kind","foliage")
-		var grass := kind=="grass" or kind=="herbage"
-		var fraction := 1.0 if showcase else (.78 if grass else .88)
-		batch.multimesh.visible_instance_count = maxi(1,int(batch.multimesh.instance_count*fraction))
-		batch.visibility_range_end = (70.0 if showcase else 48.0) if grass else (110.0 if showcase else 85.0)
-		if grass:
-			var material := batch.material_override as ShaderMaterial
-			material.set_shader_parameter("fade_start",48.0 if showcase else 29.0)
-			material.set_shader_parameter("fade_end",64.0 if showcase else 43.0)
-		else:
-			var material := batch.material_override as ShaderMaterial
-			material.set_shader_parameter("detail_fade",1.0)
-			material.set_shader_parameter("fade_start",85.0 if showcase else 62.0)
-			material.set_shader_parameter("fade_end",102.0 if showcase else 78.0)
-
-func _build_nature() -> void:
-	for p in [Vector3(-21,0,-8),Vector3(-23,0,-17),Vector3(-17,0,-24),Vector3(-14,0,-28),Vector3(22,0,-1),Vector3(24,0,-13),Vector3(20,0,-25),Vector3(14,0,-29),Vector3(-15,0,21),Vector3(17,0,20)]:
-		tree(p,rng.randf_range(1.0,1.6),true)
-	for p in [Vector3(-7,0,-13),Vector3(-16,0,-16),Vector3(12,0,-18),Vector3(8,0,2),Vector3(-7,0,24),Vector3(21,0,13),Vector3(-23,0,1)]:
-		tree(p,rng.randf_range(.8,1.2))
-	for i in range(95):
-		var x := rng.randf_range(-28,28)
-		var z := rng.randf_range(-52,27)
-		if Vector2(x/29,(z+13)/43).length() > .93 or absf(x) < 5: continue
-		var rock := mesh(self,_rock_shape(i),Vector3(x,.15,z),mat(["7d918a","536f69","889b91"][i%3]))
-		rock.scale = Vector3(rng.randf_range(.3,1.1),rng.randf_range(.3,.8),rng.randf_range(.3,1.0))
-		rock.rotation.y = rng.randf()*TAU
-	_build_groundcover()
-	vegetation_batches.append_array(Verdant.add_meadow_accents(self,Callable(self,"_vegetation_clear")))
-	for i in range(30):
-		var p := Vector3(rng.randf_range(-20,20),rng.randf_range(.6,2.5),rng.randf_range(-30,20))
-		var mote := orb(self,p,Vector3.ONE*.035,"dfc991",1.8)
-		motes.append(mote)
-
-func _prop_label(parent: Node3D, at: Vector3, words: String, color: String, pixel: float = .0024) -> Label3D:
-	var label := Label3D.new()
-	label.position = at
-	label.text = words
-	label.font_size = 48
-	label.pixel_size = pixel
-	label.modulate = Color(color)
-	label.outline_size = 0
-	label.no_depth_test = false
-	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	parent.add_child(label)
-	return label
-
-func _build_lore_props() -> void:
-	# A well-travelled camp kit: orange canvas, bronze buckles, a rolled bedroll
-	# and a sealed letter. Its miniature material story reads before the label.
-	var kit := Node3D.new()
-	kit.position = POINTS["camp_letter"]
-	add_child(kit)
-	box(kit,Vector3(0,.26,0),Vector3(1.25,.52,.95),"6b6250")
-	for x in [-.48,.48]:
-		box(kit,Vector3(x,.26,.49),Vector3(.09,.51,.04),"a28c63")
-	var pack := orb(kit,Vector3(-.18,.80,-.05),Vector3(.40,.40,.24),"b96634")
-	pack.rotation.z = -.15
-	for x in [-.39,.05]:
-		box(kit,Vector3(x,.80,.17),Vector3(.055,.63,.04),"5b5040")
-		box(kit,Vector3(x,.71,.20),Vector3(.09,.075,.025),"d2b875")
-	var bedroll := cylinder(kit,Vector3(-.18,1.15,-.03),.14,.88,"8a9e88",.14,18)
-	bedroll.rotation.z = PI*.5
-	box(kit,Vector3(.35,.57,.20),Vector3(.42,.045,.48),"e8d6a5")
-	box(kit,Vector3(.35,.597,.20),Vector3(.32,.008,.012),"9c7650")
-	var seal := cylinder(kit,Vector3(.35,.61,.23),.055,.018,"b56d4e",.055,16)
-	seal.material_override = mat("b56d4e",.38,.08)
-	_prop_label(kit,Vector3(-.17,.88,.197),"CHB","f4ddb4",.0022)
-	_prop_label(kit,Vector3(0,.31,.505),"CAMP HALF-BLOOD","dfcc9f",.00145)
-
-	# Iris's message fountain: a wet stone basin, falling droplets and a small
-	# spectral arc which shimmers in the water spray rather than flooding town.
-	var fountain := Node3D.new()
-	fountain.position = POINTS["iris_message"]
-	add_child(fountain)
-	cylinder(fountain,Vector3(0,.12,0),1.1,.24,"9aa792",1.1,32)
-	cylinder(fountain,Vector3(0,.33,0),.88,.24,"bdc2a8",.96,32)
-	var basin := cylinder(fountain,Vector3(0,.46,0),.80,.025,"4f9596",.80,40)
-	basin.material_override = mat("4f9596",.23,.25,.08)
-	ring(fountain,Vector3(0,.47,0),.88,"c5bea0",.105)
-	cylinder(fountain,Vector3(0,.76,-.25),.17,.63,"9dafa0",.11,16)
-	var lip := ring(fountain,Vector3(0,1.10,-.25),.21,"c4af73",.035)
-	lip.scale = Vector3(1.0,.7,1.0)
-	var rainbow := SurfaceTool.new()
-	rainbow.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for segment in range(48):
-		for uv in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,0),Vector2(1,1),Vector2(0,1)]:
-			var t: float = (float(segment)+uv.x)/48.0
-			var angle: float = t*PI
-			var radius: float = 1.0+uv.y*.30
-			rainbow.set_uv(Vector2(t,uv.y))
-			rainbow.set_normal(Vector3.BACK)
-			rainbow.add_vertex(Vector3(cos(angle)*radius,.49+sin(angle)*radius,-.25))
-	var iris_mat := ShaderMaterial.new()
-	iris_mat.shader = load("res://assets/world_iris.gdshader")
-	var arc := mesh(fountain,rainbow.commit(),Vector3.ZERO,iris_mat)
-	arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for i in range(7):
-		var drop := orb(fountain,Vector3(sin(float(i)*1.9)*.14,.52+float(i)*.08,-.18+cos(float(i))* .12),Vector3(.018,.045,.018),"a6d5cf",.22)
-		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		fountain_drops.append(drop)
-	_prop_label(fountain,Vector3(0,.27,.967),"ΙΡΙΣ","536f68",.003)
-
-	# The oracle tablet remains outside the sanctuary's clear central route.
-	var oracle := Node3D.new()
-	oracle.position = POINTS["prophecy"]
-	add_child(oracle)
-	box(oracle,Vector3(0,.15,0),Vector3(1.25,.30,.95),"939f8e")
-	var tablet_root := Node3D.new()
-	tablet_root.position = Vector3(0,1.02,0)
-	tablet_root.rotation.x = -.16
-	oracle.add_child(tablet_root)
-	box(tablet_root,Vector3.ZERO,Vector3(.92,1.55,.19),"b2b89e")
-	for x in [-.37,.37]:
-		box(tablet_root,Vector3(x,0,.104),Vector3(.018,1.36,.012),"877b55")
-	for y in [-.66,.66]:
-		box(tablet_root,Vector3(0,y,.104),Vector3(.75,.018,.012),"877b55")
-	_prop_label(tablet_root,Vector3(0,.39,.106),"IX","6e7154",.005)
-	_prop_label(tablet_root,Vector3(0,.02,.106),"ΜΝΗΜΗ\nΘΑΛΑΣΣΑ\nΕΛΕΥΘΕΡΙΑ","657a6b",.0025)
-	for i in range(3):
-		box(tablet_root,Vector3(0,-.34-float(i)*.065,.103),Vector3(.48-float(i)*.065,.012,.009),"8e977e")
-
-func lantern(at: Vector3, low: bool = false) -> void:
-	if not low:
-		cylinder(self,at+Vector3(0,1.35,0),.055,2.7,"6d725d",.04,6)
-		box(self,at+Vector3(0,2.65,0),Vector3(.46,.12,.46),"b9aa77")
-		var glass := box(self,at+Vector3(0,2.4,0),Vector3(.27,.4,.27),"ffd58e")
-		glass.material_override = mat("ffd58e",.5,0,1.8)
+func _flicker(where: Vector3, color: Color, energy: float, reach: float) -> void:
 	var light := OmniLight3D.new()
-	light.position = at+Vector3(0,2.25+Topography.height_at(at.x,at.z),0)
-	light.light_color = Color("#83e2ce") if low else Color("#ffd799")
-	light.light_energy = 1.2
-	light.omni_range = 5.5
+	light.position = where
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = reach
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 32.0
+	light.distance_fade_length = 10.0
+	light.set_meta("energy", energy)
+	_flame_lights.append(light)
 	add_child(light)
 
-func _build_points() -> void:
-	for id in POINTS:
-		var p: Vector3 = POINTS[id]
-		var root := Node3D.new()
-		add_child(root)
-		root.position = p
-		var color := "e0c18a"
-		if str(id).begins_with("herb"):
-			color = "96d7b7"
-			for i in range(5):
-				var leaf := orb(root,Vector3(cos(float(i)*1.3)*.22,.22,sin(float(i)*1.3)*.22),Vector3(.11,.35,.1),"80bba0")
-				leaf.rotation.z = .5
-		elif str(id).begins_with("clue"):
-			color = "73d9d4"
-		var seed := SphereMesh.new()
-		seed.radius=.085
-		seed.height=.24
-		seed.radial_segments=24
-		seed.rings=14
-		var wisp := mesh(root,seed,Vector3(0,2.4,0),mat(color,.28,.20,.45))
-		wisp.name="QuestWisp"
-		wisp.set_meta("marker_wisp",true)
-		var halo := ring(root,Vector3(0,2.4,0),.15,color,.012)
-		halo.rotation.x=PI*.5
-		halo.set_meta("marker_wisp",true)
-		var circle := ring(root,Vector3(0,.045,0),.50,color,.012)
-		circle.material_override=mat(color,.55,.15,.12)
+func _flame(where: Vector3, size: float, core: Color, outer: Color, power: float) -> void:
+	var node := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(.8, 1.0)
+	quad.center_offset = Vector3(0, .5, 0)
+	node.mesh = quad
+	var material := ShaderMaterial.new()
+	material.shader = load("res://assets/shaders/flame.gdshader")
+	material.set_shader_parameter("core", core)
+	material.set_shader_parameter("outer", outer)
+	material.set_shader_parameter("power", power)
+	node.material_override = material
+	node.position = where
+	node.scale = Vector3.ONE * size
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visibility_range_end = 60.0
+	add_child(node)
+
+func _pool(where: Vector3, radius: float, tint: Color, glow: Color, energy: float) -> void:
+	var node := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = radius
+	disc.bottom_radius = radius
+	disc.height = .01
+	disc.radial_segments = 48
+	node.mesh = disc
+	var material := ShaderMaterial.new()
+	material.shader = load("res://assets/shaders/still_water.gdshader")
+	material.set_shader_parameter("water_detail", load("res://assets/nacre/water_detail.png"))
+	material.set_shader_parameter("depth_tint", tint)
+	material.set_shader_parameter("glow", glow)
+	material.set_shader_parameter("energy", energy)
+	node.material_override = material
+	node.position = where
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+
+func _inscription(where: Vector3, yaw: float) -> void:
+	for line in [["IX", 1.88, 96], ["ΜΝΗΜΗ\nΘΑΛΑΣΣΑ\nΕΛΕΥΘΕΡΙΑ", 1.36, 44]]:
 		var label := Label3D.new()
-		label.position = Vector3(0,2.9,0)
-		label.font_size = 38
-		label.pixel_size = .008
+		label.text = line[0]
+		label.font = load("res://assets/fonts/ZillaSlab-Regular.ttf")
+		label.font_size = line[2]
+		label.pixel_size = .0028
+		label.modulate = Color("5a4c38")
+		label.outline_size = 0
+		label.shaded = true
+		var lean := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -.16)
+		label.basis = lean
+		label.position = where + Basis(Vector3.UP, yaw) * Vector3(0, line[1], .125 - (line[1] - 1.34) * .16)
+		add_child(label)
+
+func _bunting(a: Vector3, b: Vector3) -> void:
+	# Sun-faded cloth pennants on a sagging line between the first houses.
+	var count := int(a.distance_to(b) / .62)
+	var along := (b - a).normalized()
+	var dyes := [Color("b9563f"), Color("e2c68f"), Color("3f7f92"), Color("e9e0cc"), Color("c98a3e")]
+	var node := MeshInstance3D.new()
+	node.mesh = _pennants(a, b, count, along, dyes)
+	add_child(node)
+
+func _pennants(a: Vector3, b: Vector3, count: int, along: Vector3, dyes: Array) -> ArrayMesh:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var facing := along.cross(Vector3.UP).normalized()
+	for i in range(1, count):
+		var t := float(i) / count
+		var hang := a.lerp(b, t) - Vector3(0, sin(t * PI) * .75, 0)
+		var dye: Color = dyes[i % dyes.size()]
+		for corner in [[-along * .21, 0.0], [along * .21, 0.0], [Vector3(0, -.50, 0), 1.0]]:
+			vertices.append(hang + corner[0])
+			normals.append(facing)
+			colors.append(dye)
+			uvs.append(Vector2(corner[1], t))
+	for i in range(0, 24):
+		var p0 := a.lerp(b, i / 24.0) - Vector3(0, sin(i / 24.0 * PI) * .75, 0)
+		var p1 := a.lerp(b, (i + 1) / 24.0) - Vector3(0, sin((i + 1) / 24.0 * PI) * .75, 0)
+		for corner in [p0, p1, p1 - Vector3(0, .022, 0), p0, p1 - Vector3(0, .022, 0), p0 - Vector3(0, .022, 0)]:
+			vertices.append(corner)
+			normals.append(facing)
+			colors.append(Color("8d7a58"))
+			uvs.append(Vector2(0, 0))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var material := ShaderMaterial.new()
+	material.shader = load("res://assets/shaders/bunting.gdshader")
+	mesh.surface_set_material(0, material)
+	return mesh
+
+func _boundary() -> void:
+	# Dry-stone walls explain the edge of the walkable headland.
+	var walls: Array = []
+	var a := -2.75
+	while a < 1.05:
+		var p := Vector2(cos(a) * 28.6, sin(a) * 42.6 - 13.0)
+		var next := Vector2(cos(a + .02) * 28.6, sin(a + .02) * 42.6 - 13.0)
+		var d := (next - p).normalized()
+		a += 4.25 / Vector2(28.6 * sin(a), 42.6 * cos(a)).length()
+		if absf(p.x) < 11.0 and p.y < -50.0: continue
+		if Topography.surface(p.x, p.y) < .2 or rng.randf() < .16: continue
+		var y0 := Topography.surface(p.x - d.x * 2.0, p.y - d.y * 2.0)
+		var y1 := Topography.surface(p.x + d.x * 2.0, p.y + d.y * 2.0)
+		var basis := Basis(Vector3.UP, atan2(-d.y, d.x)) * Basis(Vector3.BACK, atan2(y1 - y0, 4.0))
+		walls.append(Transform3D(basis, Vector3(p.x, minf((y0 + y1) * .5, Topography.surface(p.x, p.y)) - .14, p.y)))
+	for start in range(0, walls.size(), 8):
+		Kit.scatter(self, "kit/drywall_lod0", walls.slice(start, start + 8), 0.0, 24.0, true)
+		Kit.scatter(self, "kit/drywall_lod1", walls.slice(start, start + 8), 24.0, 0.0, true)
+	for q in [[5.4, 9.2, 1.45], [-6.6, 13.0, 1.7], [4.9, -13.4, 1.35], [-20.6, 11.6, .4], [13.4, 16.2, -.1]]:
+		put("drywall", q[0], q[1], q[2], .92, .08)
+		solid_box(at(q[0], q[1], .5), Vector3(3.9, 1.0, .6), q[2], "Drywall")
+
+func _lighthouse_beam(where: Vector3) -> void:
+	_beam = Node3D.new()
+	_beam.position = where
+	add_child(_beam)
+	var lamp := OmniLight3D.new()
+	lamp.position = where
+	lamp.light_color = Color("ffd9a0")
+	lamp.light_energy = 1.6
+	lamp.omni_range = 7.0
+	add_child(lamp)
+
+# ------------------------------------------------------- interaction markers
+func _points() -> void:
+	for id: String in POINTS:
+		var root := Node3D.new()
+		root.name = "Marker_" + id
+		add_child(root)
+		root.position = POINTS[id]
+		var color := Color("ffd9a0")
+		if id.begins_with("herb"):
+			color = Color("9af5cf")
+			_moonwort(root)
+		elif id.begins_with("clue"): color = Color("7ff0ea")
+		var lift := 2.35 if id == "keeper" else 1.75
+		_beacons[id] = _beacon(root, Vector3(0, lift, 0), color, Vector2(.62, .62), false)
+		_shafts[id] = _beacon(root, Vector3(0, 4.5, 0), color, Vector2(.9, 9.0), true)
+		(_shafts[id] as Node3D).visible = false
+		var label := Label3D.new()
+		label.position = Vector3(0, lift + .42, 0)
+		label.font = load("res://assets/fonts/ZillaSlab-Regular.ttf")
+		label.font_size = 44
+		label.pixel_size = .0062
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = false
-		label.modulate = Color(color)
-		label.outline_modulate = Color("#152e35")
-		label.outline_size = 3
-		label.text = {"keeper":"IONE","clue_net":"SALT-STIFF NET","clue_bell":"THE DROWNED BELL","clue_memorial":"A NAME ERASED","altar":"MOONWELL","gate":"TIDAL SANCTUARY","camp_letter":"CAMP HALF-BLOOD LETTER","iris_message":"IRIS FOUNTAIN","prophecy":"THE NINTH PROPHECY","herb_a":"MOONWORT","herb_b":"MOONWORT","herb_c":"MOONWORT"}.get(id,"")
-		label.visible = id=="keeper"
+		label.modulate = Color("fff3dc")
+		label.outline_modulate = Color(.03, .07, .09, .55)
+		label.outline_size = 9
+		label.text = NAMES.get(id, "")
 		root.add_child(label)
 		markers[id] = root
 		marker_labels[id] = label
-		if id=="gate": root.visible=false
+		if id == "gate": root.visible = false
+
+func _beacon(root: Node3D, where: Vector3, color: Color, size: Vector2, shaft: bool) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = size
+	node.mesh = quad
+	var material := ShaderMaterial.new()
+	material.shader = load("res://assets/shaders/beacon.gdshader")
+	material.set_shader_parameter("tint", color)
+	material.set_shader_parameter("shaft", shaft)
+	material.set_shader_parameter("strength", .5 if shaft else 1.0)
+	node.material_override = material
+	node.position = where
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.set_meta("height", where.y)
+	root.add_child(node)
+	return node
+
+func _moonwort(root: Node3D) -> void:
+	Kit.place(root, "flora/fern", Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * .8), Vector3(0, -.08, 0)))
+	var buds := StandardMaterial3D.new()
+	buds.albedo_color = Color("dffff2")
+	buds.emission_enabled = true
+	buds.emission = Color("7dffd0")
+	buds.emission_energy_multiplier = 2.4
+	for i in 9:
+		var bud := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = .022
+		ball.height = .052
+		ball.radial_segments = 10
+		ball.rings = 6
+		bud.mesh = ball
+		bud.material_override = buds
+		bud.position = Vector3(cos(i * 2.4) * .20, .24 + .05 * (i % 4), sin(i * 2.4) * .20)
+		root.add_child(bud)
+	var light := OmniLight3D.new()
+	light.position.y = .5
+	light.light_color = Color("7dffd0")
+	light.light_energy = .8
+	light.omni_range = 2.4
+	root.add_child(light)
 
 func mark_collected(id: String) -> void:
 	collected[id] = true
@@ -874,77 +530,52 @@ func mark_collected(id: String) -> void:
 
 func reset_markers() -> void:
 	collected.clear()
-	for id in markers: markers[id].visible = id!="gate"
+	for id: String in markers: markers[id].visible = id != "gate"
 
 func set_sight(value: bool) -> void:
 	sight = value
 
 func update_markers(player_pos: Vector3, contract: bool, all_clues: bool) -> void:
+	RenderingServer.global_shader_parameter_set("hero_position", player_pos)
 	var camera := get_viewport().get_camera_3d()
-	for id in markers:
+	for id: String in markers:
 		var root: Node3D = markers[id]
 		if collected.has(id):
 			root.visible = false
 			continue
-		if id=="gate":
-			root.visible = all_clues
-		elif str(id).begins_with("clue"):
-			root.visible = contract
-		else:
-			root.visible = true
+		if id == "gate": root.visible = all_clues
+		elif id.begins_with("clue"): root.visible = contract
+		else: root.visible = true
+		var distance := root.position.distance_to(player_pos)
 		var label: Label3D = marker_labels[id]
-		label.visible = (sight and root.position.distance_to(player_pos)<25) or root.position.distance_to(player_pos)<4.3 or id=="keeper"
-		if id=="keeper" and root.position.distance_to(player_pos)>15: label.visible=false
-		# A fixed angular size keeps a nearby billboard from filling the screen.
-		# Scale from the actual camera, which sits several metres behind the hero.
+		label.visible = distance < 4.3 or (sight and distance < 25) or (id == "keeper" and distance < 11)
+		(_shafts[id] as Node3D).visible = sight and distance > 5.0
+		(_beacons[id] as Node3D).visible = distance < 26.0 or sight
 		if camera:
-			var distance := camera.global_position.distance_to(label.global_position)
-			label.scale = Vector3.ONE * minf(distance / 10.0, 2.0)
-			if distance < .75 or camera.is_position_behind(label.global_position):
-				label.visible = false
+			var span := camera.global_position.distance_to(label.global_position)
+			label.scale = Vector3.ONE * clampf(span / 8.0, .55, 2.4)
+			if span < .75 or camera.is_position_behind(label.global_position): label.visible = false
 
-func _build_birds() -> void:
-	var plumage := mat("d9ddcb",.9).duplicate() as StandardMaterial3D
-	plumage.cull_mode=BaseMaterial3D.CULL_DISABLED
-	for i in range(8):
-		var bird := Node3D.new()
-		add_child(bird)
-		orb(bird,Vector3.ZERO,Vector3(.075,.055,.19),"d9ddcb")
-		orb(bird,Vector3(0,.035,-.15),Vector3(.055,.052,.065),"d9ddcb")
-		for side in [-1,1]:
-			var st := SurfaceTool.new()
-			st.begin(Mesh.PRIMITIVE_TRIANGLES)
-			for band in range(12):
-				var points: Array[Vector3]=[]
-				for uv: Vector2 in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1)]:
-					var t := (float(band)+uv.x)/12.0
-					var width := .20*pow(1.0-t,.6)+.012
-					points.append(Vector3(side*(.055+t*.65),-.075*sin(t*PI)+t*t*.13,t*t*.19+(uv.y-.5)*width))
-				_triangle(st,points[0],points[1],points[2],Vector3.UP)
-				_triangle(st,points[0],points[2],points[3],Vector3.UP)
-			var wing := mesh(bird,st.commit(),Vector3.ZERO,plumage)
-			wing.set_meta("wing_side",side)
-		birds.append(bird)
+func set_environment_detail(showcase: bool) -> void:
+	showcase_detail = showcase
+	for batch: MultiMeshInstance3D in _flora.get("batches", []):
+		batch.multimesh.visible_instance_count = -1 if showcase else int(batch.multimesh.instance_count * .5)
+	if environment: environment.ssao_enabled = showcase
+	if sun:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if showcase else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.directional_shadow_max_distance = 78.0 if showcase else 46.0
 
 func _process(delta: float) -> void:
-	clock += delta
-	for i in range(fountain_drops.size()):
-		fountain_drops[i].position.y = 1.08-fmod(clock*.45+float(i)*.083,.58)
-	if lighthouse_light: lighthouse_light.rotation.y = clock*.18
-	for i in range(birds.size()):
-		var a := clock*(.12+float(i)*.007)+float(i)
-		birds[i].position = Vector3(cos(a)*38,12+sin(a*2)*2,-10+sin(a)*48)
-		birds[i].rotation.y = -a
-		birds[i].rotation.z = sin(clock*2+float(i))*.15
-		for wing in birds[i].get_children():
-			if wing.has_meta("wing_side"):
-				wing.rotation.z=float(wing.get_meta("wing_side"))*(.035+sin(clock*2.5+float(i))*.10)
-	for i in range(motes.size()):
-		motes[i].position.y += sin(clock*.7+float(i))*delta*.09
-	for id in markers:
-		var n: Node3D = markers[id]
-		if n.get_child_count()>0:
-			for child in n.get_children():
-				if child is MeshInstance3D and child.get_meta("marker_wisp",false):
-					child.rotation.y += delta*.55
-					child.position.y = 2.25+sin(clock*1.4)*.13
+	_clock += delta
+	for i in _flame_lights.size():
+		var light := _flame_lights[i]
+		light.light_energy = float(light.get_meta("energy")) * (.86 + .10 * sin(_clock * 9.0 + i * 2.1) + .07 * sin(_clock * 17.0 + i * 5.0))
+	for child in get_children():
+		if child.has_meta("float"):
+			var f: Array = child.get_meta("float")
+			child.position.y = f[0] + sin(_clock * f[2]) * f[1]
+			child.rotation.z = sin(_clock * f[2] * .8 + 1.0) * f[1] * .45
+			child.rotation.x = cos(_clock * f[2] * .6) * f[1] * .22
+	for id: String in _beacons:
+		var node: Node3D = _beacons[id]
+		node.position.y = float(node.get_meta("height")) + sin(_clock * 1.5 + node.global_position.x) * .06

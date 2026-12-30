@@ -342,6 +342,54 @@ func _panel(parent: Node, background: Color = PANEL, padding: int = 24, border: 
 	parent.add_child(p)
 	return p
 
+func _shadowed(label: Label) -> Label:
+	# Free-standing text stays readable over bright sky without a plate.
+	label.add_theme_color_override("font_shadow_color",Color(0,.02,.03,.55))
+	label.add_theme_constant_override("shadow_offset_x",0)
+	label.add_theme_constant_override("shadow_offset_y",1)
+	label.add_theme_constant_override("shadow_outline_size",4)
+	label.add_theme_color_override("font_outline_color",Color(.004,.022,.034,.62))
+	label.add_theme_constant_override("outline_size",3)
+	return label
+
+## Darkens the top of the frame so HUD text never fights a bright sky.
+func _top_veil(height: float, strength: float) -> TextureRect:
+	var ink := Color(.004,.022,.034,strength)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0,.55,1.0])
+	g.colors = PackedColorArray([ink,Color(ink,strength*.55),Color(ink,0.0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = g
+	texture.width = 4
+	texture.height = 128
+	texture.fill_to = Vector2(0,1)
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.anchor_right = 1.0
+	rect.offset_bottom = height
+	return rect
+
+func _scrim(parent: Control, corner: Vector2, extent: Vector2, focus: Vector2) -> void:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(.004,.022,.034,.66),Color(.004,.022,.034,.30),Color(.004,.022,.034,0.0)])
+	g.offsets = PackedFloat32Array([0.0,.5,1.0])
+	var texture := GradientTexture2D.new()
+	texture.gradient = g
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = focus
+	texture.fill_to = Vector2(1.0-focus.x,focus.y)
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(rect)
+	rect.anchor_left = corner.x
+	rect.anchor_right = corner.x
+	rect.offset_left = -extent.x*corner.x
+	rect.offset_right = extent.x*(1.0-corner.x)
+	rect.offset_bottom = extent.y
+
 func _hud_plate(parent: Node, padding: int = 16) -> PanelContainer:
 	var p := PanelContainer.new()
 	var plate := _style(Color(0.022, 0.065, 0.09, 0.88), Color(0.67, 0.64, 0.49, 0.30), 8, padding)
@@ -423,7 +471,7 @@ func _fade_in(c: Control) -> void:
 func show_title(has_save: bool) -> void:
 	_title_has_save = has_save
 	_reset_screen("title")
-	_gradient(screen, Color(0.015,0.045,0.070,0.98), Color(0.015,0.06,0.08,0.0))
+	_gradient(screen, Color(0.010,0.035,0.055,0.86), Color(0.015,0.06,0.08,0.0))
 	var margin := MarginContainer.new()
 	screen.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -441,8 +489,8 @@ func show_title(has_save: bool) -> void:
 	brand_words.add_child(_eyebrow("An unofficial Camp Half-Blood adventure"))
 	brand_words.add_child(_label("A promise beneath the water.", 16, MUTED))
 	_spacer(column, 12, true)
-	column.add_child(_label("SALTBOUND", 74, PAPER, true))
-	column.add_child(_label("T H E   N I N T H   T I D E", 19, GOLD))
+	column.add_child(_shadowed(_label("SALTBOUND", 104, PAPER, true)))
+	column.add_child(_shadowed(_label("T H E   N I N T H   T I D E", 24, GOLD)))
 	_spacer(column, 12)
 	var premise := _body("The sea has kept its promise.\nSomeone else has broken theirs.", 22, PAPER)
 	premise.custom_minimum_size.x = 500
@@ -739,35 +787,50 @@ func _update_preview() -> void:
 	preview_changed.emit(current_profile.duplicate(true))
 
 class NavigationMap extends Control:
+	## Bearing strip: cardinals, discovered places and the current objective,
+	## read against the live camera so it stays useful while orbiting.
 	var player := Vector3.ZERO
 	var target := Vector3.ZERO
 	var points: Array = []
-	func _point(v: Vector3) -> Vector2:
-		return Vector2(15.0 + (v.x + 31.0) / 62.0 * (size.x - 30.0), 12.0 + (v.z + 57.0) / 88.0 * (size.y - 24.0))
+	const SPAN := 1.9
+	const NAMES := {0:"N",45:"NE",90:"E",135:"SE",180:"S",225:"SW",270:"W",315:"NW"}
+	func _process(_delta: float) -> void: queue_redraw()
+	func _place(bearing: float, heading: float) -> float:
+		return wrapf(bearing-heading,-PI,PI)/SPAN
 	func _draw() -> void:
-		var c := size * 0.5
-		draw_circle(c, minf(size.x,size.y) * .49, Color(0.025,0.08,0.105,0.85))
-		draw_arc(c, minf(size.x,size.y) * .48, 0.0, TAU, 64, Color(0.84,0.72,0.46,.42),1.0,true)
-		var land := PackedVector2Array()
-		for p in [Vector3(-8,0,-54),Vector3(13,0,-50),Vector3(18,0,-34),Vector3(24,0,-10),Vector3(25,0,12),Vector3(10,0,27),Vector3(-15,0,25),Vector3(-26,0,5),Vector3(-21,0,-20),Vector3(-17,0,-39)]:
-			land.append(_point(p))
-		draw_colored_polygon(land,Color("#21434b"))
-		var edge := land.duplicate()
-		edge.append(land[0])
-		draw_polyline(edge,Color("#47616a"),1.0,true)
-		for point in points:
-			var d: Dictionary = point
-			if bool(d.get("done",false)):
-				continue
-			var pos: Vector3 = d.get("position",Vector3.ZERO)
-			var col := Color("#80cebd") if str(d.get("kind","")) == "clue" else Color("#baab83")
-			draw_circle(_point(pos),2.0,col)
-		var t := _point(target)
-		draw_colored_polygon(PackedVector2Array([t+Vector2(0,-5),t+Vector2(4,0),t+Vector2(0,5),t+Vector2(-4,0)]),Color("#e8c686"))
-		var p := _point(player)
-		draw_circle(p,5.0,Color("#071c28"))
-		draw_circle(p,3.2,Color("#fff9dc"))
-		draw_arc(p,7.0,0,TAU,24,Color(1,1,1,.35),1.0,true)
+		var camera := get_viewport().get_camera_3d()
+		if camera == null: return
+		var forward := -camera.global_basis.z
+		var heading := atan2(forward.x,-forward.z)
+		var middle := size.x*.5
+		var line := size.y*.60
+		var font := get_theme_default_font()
+		for degrees in range(0,360,15):
+			var x := _place(deg_to_rad(float(degrees)),heading)
+			if absf(x)>.5: continue
+			var fade := smoothstep(.5,.30,absf(x))
+			var at := middle+x*size.x
+			if NAMES.has(degrees):
+				var text: String = NAMES[degrees]
+				var major := degrees%90==0
+				var px := 18 if major else 13
+				var width := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+				draw_string_outline(font,Vector2(at-width*.5,line+5),text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,6,Color(0,.02,.03,fade*.55))
+				draw_string(font,Vector2(at-width*.5,line+5),text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(PAPER if major else MUTED,fade))
+			else:
+				draw_line(Vector2(at,line-3),Vector2(at,line+3),Color(PAPER,fade*.7),1.5,true)
+		for point: Variant in points:
+			if point is Dictionary and not bool(point.get("done",false)):
+				_mark(point.get("position"),heading,middle,line,4.5,Color(TEAL if str(point.get("kind",""))=="clue" else PAPER,.8))
+		if target != Vector3.ZERO: _mark(target,heading,middle,line,7.0,GOLD)
+	func _mark(place: Variant, heading: float, middle: float, line: float, extent: float, color: Color) -> void:
+		if not place is Vector3: return
+		var offset: Vector3 = place-player
+		if Vector2(offset.x,offset.z).length() < 1.2: return
+		var x := clampf(_place(atan2(offset.x,-offset.z),heading),-.47,.47)
+		var c := Vector2(middle+x*size.x,line-19)
+		var shape := PackedVector2Array([c+Vector2(0,-extent),c+Vector2(extent*.62,0),c+Vector2(0,extent),c+Vector2(-extent*.62,0)])
+		draw_colored_polygon(shape,Color(color,color.a*(1.0 if absf(x)<.46 else .5)))
 
 var navigation_map: NavigationMap
 
@@ -776,73 +839,78 @@ func show_hud(profile: Dictionary) -> void:
 	_reset_screen("hud")
 	hud = _full(root)
 	root.move_child(toast_layer, root.get_child_count() - 1)
-	var left_plate := _hud_plate(hud, 16)
-	left_plate.position = Vector2(20,20)
-	left_plate.custom_minimum_size.x = 300
-	var left := _vbox(left_plate, 5)
-	left.add_child(_label(str(profile.get("name","Rowan")).to_upper(),14,PAPER))
-	var health_row := _hbox(left,9)
-	health_bar = _bar(Color("#d89a83"),230,9)
-	health_row.add_child(health_bar)
-	health_value = _label("100",12,PAPER)
-	health_row.add_child(health_value)
-	stamina_bar = _bar(Color("#c7b878"),230,5)
+	hud.add_child(_top_veil(190,.52))
+	_scrim(hud,Vector2(0,0),Vector2(560,250),Vector2(0,0))
+	_scrim(hud,Vector2(1,0),Vector2(620,270),Vector2(1,0))
+	var emblem := Sigil.new()
+	emblem.custom_minimum_size = Vector2(76,76)
+	hud.add_child(emblem)
+	emblem.position = Vector2(24,20)
+	emblem.size = Vector2(76,76)
+	var left := _vbox(hud,5)
+	left.position = Vector2(112,28)
+	left.custom_minimum_size.x = 340
+	var name_row := _hbox(left,10)
+	name_row.add_child(_shadowed(_label(str(profile.get("name","Rowan")),20,PAPER,true)))
+	health_value = _shadowed(_label("100",13,Color(PAPER,.8)))
+	health_value.size_flags_vertical = Control.SIZE_SHRINK_END
+	name_row.add_child(health_value)
+	health_bar = _bar(Color("#e2856c"),320,9)
+	left.add_child(health_bar)
+	stamina_bar = _bar(Color("#e6cf8c"),246,5)
+	stamina_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(stamina_bar)
-	focus_bar = _bar(TEAL,230,5)
+	focus_bar = _bar(TEAL,196,5)
+	focus_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(focus_bar)
-	supply_label = _label("C  Ambrosia × 3     R  " + Story.gift_label(int(profile.get("affinity",0))),12,PAPER)
+	_spacer(left,1)
+	supply_label = _shadowed(_label("C  Ambrosia × 3     R  " + Story.gift_label(int(profile.get("affinity",0))),13,PAPER))
 	left.add_child(supply_label)
-	oil_label = _label("",12,GOLD)
+	oil_label = _shadowed(_label("",12,GOLD))
 	left.add_child(oil_label)
 	var right := VBoxContainer.new()
 	hud.add_child(right)
 	right.anchor_left = 1.0
 	right.anchor_right = 1.0
-	right.offset_left = -366
-	right.offset_right = -20
-	right.offset_top = 20
-	right.add_theme_constant_override("separation",7)
-	var objective_plate := _hud_plate(right, 16)
-	var objective_content := _vbox(objective_plate, 5)
-	location_label = _eyebrow("Nacre · The salt harbor")
+	right.offset_left = -400
+	right.offset_right = -32
+	right.offset_top = 26
+	right.add_theme_constant_override("separation",5)
+	location_label = _shadowed(_eyebrow("Nacre · The salt harbor"))
 	location_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	objective_content.add_child(location_label)
-	_line(objective_content)
-	objective_label = _label("The Ninth Tide",24,PAPER,true)
+	right.add_child(location_label)
+	objective_label = _shadowed(_label("The Ninth Tide",27,PAPER,true))
 	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	objective_content.add_child(objective_label)
-	objective_detail_label = _body("Find the lighthouse keeper.",14,PAPER)
+	right.add_child(objective_label)
+	objective_detail_label = _shadowed(_body("Find the lighthouse keeper.",15,PAPER))
 	objective_detail_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	objective_content.add_child(objective_detail_label)
-	clue_label = _label("Tab  Journal     Esc  Pause",12,MUTED)
+	right.add_child(objective_detail_label)
+	clue_label = _shadowed(_label("Tab  Journal     Esc  Pause",12,Color("#c3d2d2")))
 	clue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	objective_content.add_child(clue_label)
-	_spacer(right,0)
-	var map_stack := _vbox(right,1)
-	map_stack.size_flags_horizontal = Control.SIZE_SHRINK_END
-	var north := _label("N",10,GOLD)
-	north.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	map_stack.add_child(north)
+	right.add_child(clue_label)
 	navigation_map = NavigationMap.new()
-	navigation_map.custom_minimum_size = Vector2(148,160)
 	navigation_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	map_stack.add_child(navigation_map)
+	hud.add_child(navigation_map)
+	navigation_map.anchor_left = .5
+	navigation_map.anchor_right = .5
+	navigation_map.offset_left = -230
+	navigation_map.offset_right = 230
+	navigation_map.offset_top = 14
+	navigation_map.offset_bottom = 66
 	var top_center := CenterContainer.new()
 	hud.add_child(top_center)
 	top_center.anchor_left = .28
 	top_center.anchor_right = .72
-	top_center.offset_top = 27
-	top_center.offset_bottom = 90
+	top_center.offset_top = 76
+	top_center.offset_bottom = 132
 	boss_panel = _vbox(top_center,6)
 	boss_panel.custom_minimum_size.x = 390
-	var boss_plate := _hud_plate(boss_panel, 12)
-	var boss_content := _vbox(boss_plate, 6)
-	boss_name_label = _label("",21,PAPER,true)
+	boss_name_label = _shadowed(_label("",25,PAPER,true))
 	boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	boss_content.add_child(boss_name_label)
-	boss_bar = _bar(CORAL,390,7)
-	boss_content.add_child(boss_bar)
+	boss_panel.add_child(boss_name_label)
+	boss_bar = _bar(CORAL,520,8)
+	boss_panel.add_child(boss_bar)
 	boss_panel.visible = false
 	var bottom := CenterContainer.new()
 	hud.add_child(bottom)
@@ -852,7 +920,9 @@ func show_hud(profile: Dictionary) -> void:
 	bottom.anchor_bottom = 1.0
 	bottom.offset_top = -115
 	bottom.offset_bottom = -58
-	prompt_panel = _panel(bottom,Color(0.025,.08,.105,.90),12)
+	prompt_panel = _panel(bottom,Color(0.02,.06,.08,.72),11,Color(GOLD,.55))
+	(prompt_panel.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_left = 24
+	(prompt_panel.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_right = 24
 	prompt_label = _label("",17,PAPER)
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_panel.add_child(prompt_label)
@@ -864,14 +934,9 @@ func show_hud(profile: Dictionary) -> void:
 	controls_center.anchor_right = 1.0
 	controls_center.offset_top = -54
 	controls_center.offset_bottom = -14
-	var controls_plate := _hud_plate(controls_center, 10)
-	var controls := _label(_control_hint(),12,PAPER)
-	_controls_label = controls
-	controls_plate.add_child(controls)
-	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls.add_theme_color_override("font_shadow_color",Color.BLACK)
-	controls.add_theme_constant_override("shadow_offset_x",1)
-	controls.add_theme_constant_override("shadow_offset_y",1)
+	_controls_label = _shadowed(_label(_control_hint(),13,Color(PAPER,.82)))
+	_controls_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls_center.add_child(_controls_label)
 	if not last_hud_data.is_empty():
 		update_hud(last_hud_data)
 	_ignore_mouse(hud)
@@ -883,8 +948,13 @@ func _bar(color: Color, width: float, height: float) -> ProgressBar:
 	b.show_percentage = false
 	b.value = 100.0
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_theme_stylebox_override("background",_style(Color(.025,.08,.1,.86),Color(.7,.75,.68,.20),2,0))
-	b.add_theme_stylebox_override("fill",_style(color,Color.TRANSPARENT,2,0))
+	var glass := _style(Color(.01,.035,.05,.62),Color(.93,.90,.80,.22),1,0)
+	var fill := _style(color,Color.TRANSPARENT,1,0)
+	for box: StyleBoxFlat in [glass,fill]: box.skew = Vector2(.55,0)
+	glass.shadow_color = Color(0,.01,.02,.30)
+	glass.shadow_size = 4
+	b.add_theme_stylebox_override("background",glass)
+	b.add_theme_stylebox_override("fill",fill)
 	return b
 
 func update_hud(data: Dictionary) -> void:
@@ -947,7 +1017,7 @@ func show_dialogue(speaker: String, body: String, choices: Array) -> void:
 	current_screen = "dialogue"
 	_dialogue_choices = choices.duplicate(true)
 	var layer_control := _overlay(.18)
-	var p := _panel(layer_control,Color(.025,.08,.105,.98),26,Color(.84,.72,.46,.65))
+	var p := _panel(layer_control,Color(.012,.045,.062,.90),30,Color(.84,.72,.46,.32))
 	_dialogue_panel = p
 	p.anchor_left = .12
 	p.anchor_right = .88
@@ -956,7 +1026,7 @@ func show_dialogue(speaker: String, body: String, choices: Array) -> void:
 	p.set_meta("desired_height", clampf(360.0 + float(body.length()) * .25 + choices.size() * 30.0, 480.0, 650.0))
 	_layout_dialogue()
 	var column := _vbox(p,9)
-	column.add_child(_eyebrow(speaker))
+	column.add_child(_label(speaker,25,GOLD,true))
 	var prose_scroll := ScrollContainer.new()
 	_register_scroll(prose_scroll)
 	prose_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1282,16 +1352,20 @@ func _build_toast() -> void:
 	toast_layer = _full(root)
 	var center := CenterContainer.new()
 	toast_layer.add_child(center)
-	center.anchor_left = .2
-	center.anchor_right = .8
-	center.anchor_top = .21
-	center.anchor_bottom = .21
-	center.offset_top = 0
-	center.offset_bottom = 70
-	toast_panel = _panel(center,Color(.025,.08,.105,.94),14,Color(.84,.72,.46,.55))
+	center.anchor_left = 0.0
+	center.anchor_right = 0.0
+	center.anchor_top = .74
+	center.anchor_bottom = .74
+	center.offset_left = 28
+	center.offset_right = 28+470
+	center.offset_top = -40
+	center.offset_bottom = 40
+	toast_panel = _panel(center,Color(.012,.045,.062,.78),15,Color.TRANSPARENT)
+	var bar := toast_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	bar.border_color = GOLD
+	bar.border_width_left = 2
 	toast_label = _body("",16,PAPER)
-	toast_label.custom_minimum_size.x = 490
-	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast_label.custom_minimum_size.x = 430
 	toast_panel.add_child(toast_label)
 	toast_panel.visible = false
 	_ignore_mouse(toast_layer)
@@ -1347,16 +1421,32 @@ func _build_feedback() -> void:
 	_feedback_layer.add_child(center)
 	center.anchor_left = 0.2
 	center.anchor_right = 0.8
-	center.anchor_top = 0.67
-	center.anchor_bottom = 0.83
-	_chapter_panel = _hud_plate(center, 27)
-	_chapter_panel.custom_minimum_size.x = 520
+	center.anchor_top = 0.22
+	center.anchor_bottom = 0.44
+	_chapter_panel = PanelContainer.new()
+	var hush := StyleBoxTexture.new()
+	var glow := Gradient.new()
+	glow.offsets = PackedFloat32Array([0.0,.45,1.0])
+	glow.colors = PackedColorArray([Color(.004,.022,.034,.62),Color(.004,.022,.034,.36),Color(.004,.022,.034,0.0)])
+	var pool := GradientTexture2D.new()
+	pool.gradient = glow
+	pool.fill = GradientTexture2D.FILL_RADIAL
+	pool.fill_from = Vector2(.5,.5)
+	pool.fill_to = Vector2(1.0,.5)
+	hush.texture = pool
+	hush.expand_margin_left = 190
+	hush.expand_margin_right = 190
+	hush.expand_margin_top = 70
+	hush.expand_margin_bottom = 70
+	_chapter_panel.add_theme_stylebox_override("panel",hush)
+	center.add_child(_chapter_panel)
+	_chapter_panel.custom_minimum_size.x = 620
 	var content := _vbox(_chapter_panel, 10)
-	_chapter_kicker = _eyebrow("")
+	_chapter_kicker = _shadowed(_label("",15,GOLD))
 	_chapter_kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(_chapter_kicker)
 	_line(content)
-	_chapter_title = _label("", 32, PAPER, true)
+	_chapter_title = _shadowed(_label("", 52, PAPER, true))
 	_chapter_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(_chapter_title)
 	_chapter_panel.visible = false
@@ -1404,6 +1494,6 @@ func chapter_card(kicker: String, title: String) -> void:
 	else:
 		_chapter_panel.modulate.a = 0.0
 		_chapter_tween.tween_property(_chapter_panel, "modulate:a", 1.0, 0.28)
-		_chapter_tween.tween_interval(1.94)
+		_chapter_tween.tween_interval(2.6)
 		_chapter_tween.tween_property(_chapter_panel, "modulate:a", 0.0, 0.28)
 	_chapter_tween.tween_callback(func() -> void: _chapter_panel.visible = false)
