@@ -48,6 +48,10 @@ var autosave_timer := 0.0
 var transition_busy := false
 var camera_impulse := 0.0
 var _keeper_debt := 0.0
+var _portrait_seen: Dictionary = {}
+var _portrait_close := 0.0
+var _portrait_zoom := 0.0
+var _portrait_clock := 0.0
 var impact_clock := 0.0
 var hitstop_until := 0
 var last_hitstop := 0
@@ -265,7 +269,7 @@ func _process(delta: float) -> void:
 		camera.position = Vector3(13.5+drift,6.2,41)
 		camera.look_at(Vector3(-7,8.4,-22))
 	elif mode=="creator":
-		preview.rotation.y += delta*.15 if not settings.get("reduced_motion",false) else 0.0
+		_update_portrait(delta)
 		preview.animate(delta,0)
 	elif mode=="dialogue":
 		_update_dialogue_camera(delta)
@@ -289,13 +293,29 @@ func _update_camera(delta: float, snap: bool = false) -> void:
 	if not settings.get("reduced_motion",false) and camera_impulse > .001:
 		camera.position += camera.basis.x*sin(impact_clock*82.0)*camera_impulse + camera.basis.y*cos(impact_clock*67.0)*camera_impulse*.55
 
+func _update_portrait(delta: float) -> void:
+	var still: bool = settings.get("reduced_motion",false)
+	_portrait_clock += 0.0 if still else delta
+	_portrait_zoom = _portrait_close if still else lerpf(_portrait_zoom,_portrait_close,1.0-exp(-delta*3.6))
+	var near := smoothstep(0.0,1.0,_portrait_zoom)
+	preview.rotation.y = PI - .22 + sin(_portrait_clock*.45)*lerpf(.42,.30,near)
+	var head := 1.70 if int(_portrait_seen.get("body",0))==0 else 1.655
+	camera.fov = lerpf(35.0,29.0,near)
+	camera.position = PORTRAIT+Vector3(-.5,1.50,4.1).lerp(Vector3(-.20,head-.01,1.62),near)
+	camera.look_at(PORTRAIT+Vector3(-.98,1.10,0).lerp(Vector3(-.39,head-.075,0),near))
+
 func _update_dialogue_camera(delta: float) -> void:
 	var focus: Vector3
 	var offset: Vector3
 	if current_dialogue in ["keeper","keeper_bargain","keeper_guidance","keeper_truth","companion","farewell"]:
 		# Keep the face and shoulders above the dialogue panel at eye level.
-		focus = keeper.position+Vector3(0,.95,0)
-		offset = Vector3(-1.4,.8,3.7)
+		# Over the hero's shoulder, with Ione turning to whoever is speaking.
+		var toward := (hero.position-keeper.position)*Vector3(1,0,1)
+		toward = toward.normalized() if toward.length()>.2 else Vector3(0,0,1)
+		keeper.rotation.y = lerp_angle(keeper.rotation.y,atan2(-toward.x,-toward.z),1.0-exp(-delta*4.0))
+		var across := toward.cross(Vector3.UP)
+		focus = keeper.position+Vector3(0,1.27,0)+across*.10
+		offset = toward*1.95+across*-.62+Vector3(0,.30,0)
 	elif current_dialogue in ["guardian","guardian_choice"]:
 		focus = Island.GUARDIAN + Vector3(0,2.0,-1)
 		offset = Vector3(6,5,11)
@@ -345,10 +365,17 @@ func _on_preview(value: Dictionary) -> void:
 	hero.visible=false
 	preview.visible=true
 	preview.configure(profile)
-	preview.rotation.y = PI + .4
-	camera.fov=35
-	camera.position=PORTRAIT+Vector3(-.5,1.55,4.7)
-	camera.look_at(PORTRAIT+Vector3(-1.05,1.12,0))
+	# Choosing skin or hair brings the camera to the face; clothes step it back.
+	var arriving := _portrait_seen.is_empty()
+	for key: String in ["skin","hair","style"]:
+		if not arriving and _portrait_seen.get(key)!=value.get(key): _portrait_close = 1.0
+	for key: String in ["cloak","body"]:
+		if arriving or _portrait_seen.get(key)!=value.get(key): _portrait_close = 0.0
+	_portrait_seen = value.duplicate()
+	if arriving:
+		_portrait_clock = 0.0
+		_portrait_zoom = 0.0
+	_update_portrait(0.0)
 
 func start_new(value: Dictionary) -> void:
 	_reset_transients()
@@ -363,6 +390,7 @@ func start_new(value: Dictionary) -> void:
 	_clear_enemies()
 	world.reset_markers()
 	preview.visible=false
+	_portrait_seen = {}
 	hero.visible=true
 	hero.configure(profile)
 	hero.restore()
@@ -391,6 +419,7 @@ func return_title() -> void:
 	_set_mode("title")
 	hero.visible=false
 	preview.visible=false
+	_portrait_seen = {}
 	camera.fov=47
 	ui.show_title(FileAccess.file_exists(save_path))
 	if sound: sound.set_tension(0)
@@ -803,6 +832,7 @@ func load_game() -> void:
 	hero.position=saved_position
 	hero.visible=true
 	preview.visible=false
+	_portrait_seen = {}
 	hero.visual.rotation.y = 0.0
 	camera_rig.reset_behind_character()
 	if flags.get("contract",false): _spawn_wraiths()

@@ -450,7 +450,7 @@ func _build_wraith() -> void:
 func _build_guardian() -> void:
 	# Thessa: a colossal votive statue the drowned sea has learned to wear.
 	_embody(1,2.45)
-	regalia.statue(_body,Color("aaa595"),Color("56646a"),Color("33463c"),[.62,.42,.12,.66,.95],1)
+	regalia.statue(_body,Color("aaa595"),Color("56646a"),Color("33463c"),[.62,.42,.12,.66,.95],true)
 	regalia.bind(_body,"tide_crown","Head")
 	regalia.bind(_body,"tide_gorget","spine_03")
 	regalia.bind(_body,"tide_pauldron_l","upperarm_l")

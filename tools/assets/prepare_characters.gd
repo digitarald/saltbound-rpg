@@ -103,7 +103,7 @@ func build() -> void:
 		push_error("Could not pack character: "+str(result))
 		quit(2)
 		return
-	var output: String = str(config.get("output","res://assets/characters/hero_0.scn"))
+	var output: String = str(config.get("output","res://tools/forge/sources/characters/hero_0.scn"))
 	result = ResourceSaver.save(packed,output,ResourceSaver.FLAG_COMPRESS)
 	_report.output = output
 	_report.result = result

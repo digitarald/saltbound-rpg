@@ -10,14 +10,18 @@ Frame time on a 2560 × 1440 canvas (1280 × 720 at double density):
 
 | Scene | Median | 95th percentile |
 | --- | ---: | ---: |
-| Title | 12.8 ms | 14.4 ms |
-| Character creator | 13.2 ms | 16.0 ms |
-| Walking in the harbor | 14.6 ms | 17.4 ms |
-| Boss fight | 11.6 ms | 14.2 ms |
+| Title | 12.3 ms | 17.8 ms |
+| Character creator, wide | 13.3 ms | 21.7 ms |
+| Character creator, close-up | 12.7 ms | 21.2 ms |
+| Opening dialogue | 14.0 ms | 22.2 ms |
+| Walking in the harbor | 15.3 ms | 24.4 ms |
+| Boss fight | 10.9 ms | 20.3 ms |
+
+Measured after the character overhaul. Medians are within 1 ms of the build before it (12.8, 13.2, 14.6 and 11.6 ms for title, creator, walking and boss). The slowest 5% of frames are longer than before (14.2–17.4 ms then). The cause was not isolated.
 
 The first browser run took 33.7 ms on the title. The 3D view is now capped at about 2.3 million pixels, or 1.25 million with dense vegetation off. Text stays at full density.
 
-**Loading, without download time:** about 26 s on a first visit and 7 s on a return visit. Nearly all of the first is the browser compiling 205 shader programs one by one. `scripts/nacre/warmup.gd` does this behind the loading page and reports progress. Before that, the page froze for 19 s and combat would have compiled more shaders mid-fight. The longest remaining stalls are 6.4 s while the world is built and 1.4 s at the end. Entering the boss fight caused one 0.7 s hitch.
+**Loading, without download time:** about 28 s on a first visit and 6 s on a return visit. Nearly all of the first is the browser compiling 243 shader programs (205 before skin, eyes, hair and clothing got their own shaders) one by one. `scripts/nacre/warmup.gd` does this behind the loading page and reports progress. Before that, the page froze for 19 s and combat would have compiled more shaders mid-fight. The longest remaining stall is 7.3 s, while the world is built. Entering the boss fight caused one 0.7 s hitch.
 
 The first-visit figure comes from a test page that altered every shader on each load to defeat browser caches.
 
@@ -44,7 +48,7 @@ The world suite has 31 checks, down from 44. It was rewritten because it inspect
 
 ## Download
 
-The pack is 101 MB and the engine `.wasm` 40 MB (about 10 MB gzipped). The pack is mostly compressed already, so HTTP compression will not shrink it much. The pack passes `tools/check_export.gd` from an isolated folder.
+The pack is 96 MB and the engine `.wasm` 40 MB (about 10 MB gzipped). The pack is mostly compressed already, so HTTP compression will not shrink it much. The pack passes `tools/check_export.gd` from an isolated folder.
 
 ## Native frame time
 

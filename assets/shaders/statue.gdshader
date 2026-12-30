@@ -6,6 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform sampler2D base_map : source_color, filter_linear_mipmap_anisotropic, hint_default_white;
 uniform sampler2D normal_map : filter_linear_mipmap_anisotropic, hint_default_white;
 uniform bool has_normal = false;
+uniform bool skin_page = false; // baked skin packs its normal in alpha and green
 uniform vec4 stone : source_color = vec4(0.80, 0.78, 0.72, 1.0);
 uniform vec4 vein : source_color = vec4(0.32, 0.38, 0.40, 1.0);
 uniform vec4 grime : source_color = vec4(0.13, 0.20, 0.17, 1.0);
@@ -41,6 +42,7 @@ void fragment() {
 	float mist = mist_to > 0.0 ? smoothstep(mist_from, mist_to, lift + (vnoise(UV * 26.0 + TIME * 0.35) - 0.5) * 0.16) : 1.0;
 	if (mist < grain) discard;
 	vec3 painted = texture(base_map, UV).rgb;
+	if (skin_page) painted = painted.rrr;
 	// Keep the sculpted value structure of the paint, never its hue.
 	float carve = clamp(pow(dot(painted, vec3(0.3, 0.6, 0.1)) / 0.22, 0.45), 0.35, 1.45);
 	float cloud = vnoise(UV * 9.0) * 0.5 + vnoise(UV * 23.0 + 4.0) * 0.3 + vnoise(UV * 71.0) * 0.2;
@@ -58,7 +60,7 @@ void fragment() {
 	METALLIC = 0.0;
 	ROUGHNESS = clamp(0.58 - gloss + moss * 0.3 + (cloud - 0.5) * 0.25, 0.12, 1.0);
 	SPECULAR = 0.5;
-	if (has_normal) { NORMAL_MAP = texture(normal_map, UV).rgb; NORMAL_MAP_DEPTH = 1.35; }
+	if (has_normal) { vec4 n = texture(normal_map, UV); NORMAL_MAP = skin_page ? vec3(n.ag, 1.0) : n.rgb; NORMAL_MAP_DEPTH = 1.35; }
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float pulse = 0.72 + 0.28 * sin(TIME * 1.9 - lift * 3.5);
 	EMISSION = glow.rgb * glow_energy * (open * 1.25 + halo * halo * 0.045) * pulse;

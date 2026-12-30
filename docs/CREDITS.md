@@ -41,7 +41,7 @@ Three 2K texture sets by Poly Haven: Sparse Grass (Amal Kumar), Rock Wall 02 and
 
 ## Characters and animation
 
-Quaternius Universal Base Characters, Modular Character Outfits — Fantasy and Universal Animation Library provide the authored humanoid rigs, Ranger clothing, hairstyles and animation clips. Only the free Standard asset files are used; the included CC0 notices and exact source records are retained with the bundled character scenes. Retargeting, material customization and playback integration are original project code.
+Quaternius Universal Base Characters, Modular Character Outfits — Fantasy and Universal Animation Library provide the authored humanoid rigs, Ranger clothing, hairstyles and animation clips. Only the free Standard asset files are used; the included CC0 notices and exact source records are retained with the bundled character scenes. The heads, hands, eyes, brows and hair were remodelled from those meshes by this project's forge. Retargeting, skin, hair and clothing materials and playback integration are original project code.
 
 ## Browser storage
 

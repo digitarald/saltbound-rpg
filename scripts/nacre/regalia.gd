@@ -95,15 +95,15 @@ func mesh(piece: String) -> MeshInstance3D:
 	node.set_meta("retained", materials.duplicate())
 	return node
 
-func statue(character: Node3D, stone: Color, vein: Color, grime: Color, amounts: Array, keep_hair := -1) -> void:
+func statue(character: Node3D, stone: Color, vein: Color, grime: Color, amounts: Array, carved_hair := false) -> void:
 	for node: Node in character.model.find_children("*", "MeshInstance3D", true, false):
 		var part := node as MeshInstance3D
 		var id := str(part.name)
 		var role := str(part.get_meta("saltbound_role", ""))
 		if part.get_parent() is BoneAttachment3D and id == "TravelMantle": part.visible = false; continue
 		if role == "weapon" or "Hood" in id or id == "Eyebrows" or "Pauldron" in id: part.visible = false; part.set_meta("retired", true); continue
-		if role == "hair":
-			part.visible = keep_hair >= 0 and int(part.get_meta("saltbound_style", -1)) == keep_hair
+		if role == "hair" or role == "stone":
+			part.visible = carved_hair and role == "stone"
 			if not part.visible: continue
 		if part.mesh == null: continue
 		for s in part.mesh.get_surface_count():
@@ -116,6 +116,12 @@ func statue(character: Node3D, stone: Color, vein: Color, grime: Color, amounts:
 				m.set_shader_parameter("base_map", source.albedo_texture)
 				m.set_shader_parameter("normal_map", source.normal_texture)
 				m.set_shader_parameter("has_normal", source.normal_texture != null)
+			elif role == "skin":
+				var living := part.get_active_material(s) as ShaderMaterial
+				m.set_shader_parameter("base_map", living.get_shader_parameter("color_map"))
+				m.set_shader_parameter("normal_map", living.get_shader_parameter("detail_map"))
+				m.set_shader_parameter("has_normal", true)
+				m.set_shader_parameter("skin_page", true)
 			m.set_shader_parameter("stone", stone)
 			m.set_shader_parameter("vein", vein)
 			m.set_shader_parameter("grime", grime)

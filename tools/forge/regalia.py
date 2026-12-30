@@ -164,7 +164,11 @@ def hero_mantlepiece(i):
     s = S(); y, z = (1.468, -.055) if i == 0 else (1.428, -.045); hw = 1.0 if i == 0 else .90; pts = [(-.150 * hw, y - .012, .045), (-.170 * hw, y + .024, -.030), (-.125 * hw, y + .044, -.125), (0, y + .046, -.160), (.125 * hw, y + .044, -.125), (.170 * hw, y + .024, -.030), (.150 * hw, y - .012, .045)]; P = smooth_path(pts, 49)
     for k, (o, r) in enumerate(((0, .030), (-.026, .024))): s.merge(sweep(P + np.array([0, o, -.010 * k]) + np.stack([0 * P[:, 0], .005 * np.sin(np.arange(49) * .9 + k), 0 * P[:, 0]], -1), r * (1 - .35 * np.abs(np.linspace(-1, 1, 49))**3), 'cowl', 12, squash=.8))
     for sd in (-1, 1): c = np.array([sd * .150 * hw, y - .016, .058]); s.merge(lathe([(.030, 0), (.031, .006), (.024, .011), (.012, .009), (.001, .009)], 'bronze', 24), c, 0, 1, math.pi / 2 - .2); s.merge(ball(c + [0, 0, .010], .0085, 'heart', 12))
-    s.merge(chain(smooth_path([(-.150 * hw, y - .020, .066), (-.07, y - .062, .112), (0, y - .078, .122), (.07, y - .062, .112), (.150 * hw, y - .020, .066)], 50), 'bronze', .016, .0026)); return s, {}
+    path = smooth_path([(-.150 * hw, y - .020, .066), (-.07, y - .062, .112), (0, y - .078, .122), (.07, y - .062, .112), (.150 * hw, y - .020, .066)], 50); t = body(i)
+    for p in path:   # rest on the tunic, whatever build is under it
+        hit = t.ray_cast(Vector((p[0], p[1], .4)), Vector((0, 0, -1)))[0]
+        if hit: p[2] = max(p[2], hit.z + .007)
+    s.merge(chain(path, 'bronze', .016, .0026)); return s, {}
 def hero_mantle_0(): return hero_mantlepiece(0)
 def hero_mantle_1(): return hero_mantlepiece(1)
 

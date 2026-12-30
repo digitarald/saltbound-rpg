@@ -41,6 +41,16 @@ func _initialize() -> void:
 				for i in int(s.count): colors[i] = Color8(raw[i * 4], raw[i * 4 + 1], raw[i * 4 + 2], raw[i * 4 + 3])
 				arrays[Mesh.ARRAY_COLOR] = colors
 				arrays[Mesh.ARRAY_INDEX] = (cut.call("idx") as PackedByteArray).to_int32_array()
+				if s.has("bones"):
+					arrays[Mesh.ARRAY_BONES] = (cut.call("bones") as PackedByteArray).to_int32_array()
+					arrays[Mesh.ARRAY_WEIGHTS] = (cut.call("weights") as PackedByteArray).to_float32_array()
+				if s.has("uv2"): arrays[Mesh.ARRAY_TEX_UV2] = (cut.call("uv2") as PackedByteArray).to_vector2_array()
+				if s.has("tan"): arrays[Mesh.ARRAY_TANGENT] = (cut.call("tan") as PackedByteArray).to_float32_array()
+				if s.get("tangents", false):
+					var tool := SurfaceTool.new()
+					tool.create_from_arrays(arrays)
+					tool.generate_tangents()
+					arrays = tool.commit_to_arrays()
 				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 				mesh.surface_set_name(mesh.get_surface_count() - 1, s.mat)
 			var folder_out := "res://assets/nacre/%s/" % head.folder

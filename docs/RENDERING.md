@@ -16,12 +16,15 @@ Nacre is built from forged assets. Offline scripts in `tools/forge/` sculpt the 
 | Sea and shoreline | `scripts/nacre/ocean.gd`, `assets/shaders/ocean.gdshader` |
 | Gulls, motes, bunting | `scripts/nacre/life.gd` |
 | Swords, mantles, armor, Thessa's crown and gown | `tools/forge/regalia.py`, `scripts/nacre/regalia.gd` |
-| Skin, dyed cloth and the hero's cape | `scripts/character_visual.gd`, `assets/characters/character_dye.gdshader` |
+| Faces, hands, skin, eyes, brows | `tools/forge/people.py`, `skin.py`; `assets/shaders/skin.gdshader`, `eye.gdshader` |
+| Hairstyles | `tools/forge/grooms.py`, `strands.py`; `assets/shaders/hair.gdshader` |
+| Clothing materials and the hero's cape | `tools/forge/outfit.py`, `assets/shaders/outfit.gdshader` |
+| Complexions, hair and eye colours, blinking, gaze | `scripts/character_visual.gd` |
 | Sword wake and the three gifts | `scripts/fx.gd`, `assets/shaders/fx_blade.gdshader`, `fx_surge.gdshader` |
 
 ## Rebuilding assets
 
-`tools/forge/build_all.sh` rebuilds everything; name stages to rebuild part of it, for example `tools/forge/build_all.sh surfaces water`. `build_kit.sh ship column_b` and `build_regalia.sh tide_skirt` rebuild single pieces. The forge needs Python 3 with numpy, scipy and Pillow, plus Blender 5.3 for sky, rocks, kit and regalia. Playing, testing and exporting need none of that: forged results are committed.
+`tools/forge/build_all.sh` rebuilds everything; name stages to rebuild part of it, for example `tools/forge/build_all.sh surfaces water`. `build_kit.sh ship column_b` and `build_regalia.sh tide_skirt` rebuild single pieces; `build_people.sh` rebuilds both characters. Hair is grown on the finished head, so heads are always built first. The forge needs Python 3 with numpy, scipy and Pillow, plus Blender 5.3 for sky, rocks, kit, people and regalia. Playing, testing and exporting need none of that: forged results are committed.
 
 Seeds are fixed. Open the project once afterwards so Godot reimports changed images.
 
@@ -30,6 +33,9 @@ Seeds are fixed. Open the project once afterwards so Godot reimports changed ima
 - **One surface library.** Twelve tileable materials live in two texture arrays. Every hard surface samples the same two arrays, so a new prop costs geometry, not textures. Vertex colour carries baked occlusion (R), edge wear (G), hue variation (B) and height (A).
 - **One heightfield.** A 641 × 641 grid at 0.5 m drives the visible ground, collision, planting and sea depth. `Topography.height_at` is the walking surface. After changing the terrain, update landmark heights in `content/island.gd` and run the topography and route checks.
 - **Levels of detail.** `Kit.scatter` batches repeated assets and switches between authored LODs by distance.
+- **Forged people.** `people.py` subdivides the licensed heads and fingers and adds eyelid rims, eyes with a cornea, brows and lashes. Hair is ribbons of strands. `fit_people.gd` binds the results to the original skeletons, so animations are untouched. The licensed rigs it starts from are in `tools/forge/sources/characters/`.
+- **Skin is tinted, not painted.** `skin_N_color.png` holds detail, blood, hair density and oil; `skin_N_detail.png` holds cavity, thinness and the normal. The complexion comes from the swatch, so every tone gets the same detail. Blink travel is stored per vertex in UV2.
+- **Stone hair.** `hero_1.scn` carries a hidden `StoneHair` mesh, used only by Thessa's statue.
 - **Fused outfits.** Each separately skinned piece costs its own skinning pass per frame. `character_visual.gd` merges pieces that share a material and bind pose at load. Keep new outfit parts on shared materials.
 - **Shader warm-up.** On the web, `warmup.gd` compiles every shader variant behind the loading page. Shaders used only by enemies or effects must be added to its `LATER` list, or they will stutter on first use. Each new shader adds roughly half a second or more to a first visit, so reuse existing ones.
 - **Pixel budget.** `main.gd` scales the 3D view down on high-density screens; the interface is not scaled.
@@ -39,6 +45,7 @@ Seeds are fixed. Open the project once afterwards so Godot reimports changed ima
 
 - Compatibility only: no SSR, SSIL, volumetric fog or `GeometryInstance3D.transparency`.
 - Godot already flips back-face normals on two-sided materials. Do not flip them again; foliage turns black.
+- Do not feed the packs' roughness maps to a metallic channel. Their blue channel is full, which turned skin into metal in the first 2.0 build.
 - Final gift radius equals the ability's real reach. Effects never deal damage.
 - The settings switch for environment detail also shortens shadows, from four splits over 78 m to two over 46 m.
 

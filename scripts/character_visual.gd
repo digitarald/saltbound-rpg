@@ -2,15 +2,23 @@ extends Node3D
 ## Authored skinned character adapter. Gameplay owns movement and hit timing;
 ## imported clips and directional footwork own the pose. Bundles are required.
 
-const SKINS := [Color("#d7a179"), Color("#9b6248"), Color("#613c31"), Color("#ebc5a1"), Color("#b58164"), Color("#42302d")]
-const HAIRS := [Color("#241e26"), Color("#5b3226"), Color("#dcc38d"), Color("#a34c36"), Color("#d8dde0"), Color("#495a76")]
+const SKINS := [Color("#cb9b7b"), Color("#94634a"), Color("#66422f"), Color("#e0b699"), Color("#b07d5e"), Color("#432b22")]
+const HAIRS := [Color("#2a2322"), Color("#583a28"), Color("#c6a26a"), Color("#8c4527"), Color("#c9c8c4"), Color("#4a5a70")]
 const CLOAKS := [Color("#197f84"), Color("#754765"), Color("#355c89"), Color("#bd7148"), Color("#537863"), Color("#bdad7a")]
 const BUNDLE_PATHS: Array[String] = ["res://assets/characters/hero_0.scn", "res://assets/characters/hero_1.scn"]
-const DYE_SHADER: Shader = preload("res://assets/characters/character_dye.gdshader")
+const TEXTURES := "res://assets/characters/textures/"
+const SKIN_SHADER: Shader = preload("res://assets/shaders/skin.gdshader")
+const HAIR_SHADER: Shader = preload("res://assets/shaders/hair.gdshader")
+const EYE_SHADER: Shader = preload("res://assets/shaders/eye.gdshader")
+const OUTFIT_SHADER: Shader = preload("res://assets/shaders/outfit.gdshader")
 const Timing = preload("res://scripts/action_timing.gd")
 const Motion = preload("res://scripts/character_motion.gd")
 const Regalia = preload("res://scripts/nacre/regalia.gd")
 signal footstep(side: float)
+const BLINK := 0.16
+const RESTING_LID := 0.17
+## Poseidon, Apollo, Hecate: the chosen gift shows in the eyes.
+const IRISES := [Color("#2c6f6a"),Color("#8a5a22"),Color("#665a80")]
 var motion: RefCounted
 
 var appearance: Dictionary = {}
@@ -36,6 +44,11 @@ var _camera_visibility: float=1.0
 var _mantle_material: ShaderMaterial
 var _cloth_travel: float = 0.0
 var regalia: RefCounted
+var _lids: Array[ShaderMaterial] = []
+var _lid_clock := 1.5
+var _eyes: ShaderMaterial
+var _glance := Vector2.ZERO
+var _glance_clock := 0.0
 
 func _ready() -> void:
 	configure(appearance)
@@ -113,7 +126,7 @@ func _fuse_outfit() -> void:
 	for candidate: Node in skeleton.get_children():
 		var part := candidate as MeshInstance3D
 		if part == null or part.skin == null or part.mesh == null or part.mesh.get_surface_count() != 1: continue
-		if part.has_meta("saltbound_role") or "Hood" in part.name or "Pauldron" in part.name or part.name == "Eyes": continue
+		if part.has_meta("saltbound_role") or "Pauldron" in part.name or part.name == "Eyes": continue
 		groups.get_or_add(part.get_active_material(0),[]).append(part)
 	for material: Material in groups:
 		var parts: Array = groups[material]
@@ -172,55 +185,40 @@ func _cache_appearance_targets() -> void:
 	_hair_nodes.clear()
 	_weapons.clear()
 	_render_meshes.clear()
+	# Each character owns its materials, so fading or recolouring one leaves the rest alone.
+	var clothing := _material(OUTFIT_SHADER,{"zone_map":"outfit_zones","relief_map":"fabric_relief"},"cloth")
+	var skin := _material(SKIN_SHADER,{"color_map":"skin_%d_color" % _loaded_body,"detail_map":"skin_%d_detail" % _loaded_body},"skin")
+	var hair := _material(HAIR_SHADER,{"strands":"hair_strands"},"hair")
+	var eyes := _material(EYE_SHADER,{},"eye")
+	_lids = [skin,hair]
+	_eyes = eyes
 	for candidate: Node in model.find_children("*","MeshInstance3D",true,false):
 		var mesh: MeshInstance3D = candidate as MeshInstance3D
 		_render_meshes.append(mesh)
 		var role: String = str(mesh.get_meta("saltbound_role",""))
-		if role == "hair":
-			_hair_nodes.append(mesh)
+		if role == "stone": continue
 		if role == "weapon":
 			_weapons.append(mesh)
 			sword = mesh
-		# Whole-mesh overrides take precedence over surface overrides. Capture
-		# every original before replacing either, and retain it for the mesh's
-		# lifetime so deferred renderer dependency updates never see a freed RID.
-		var sources: Array[Material] = []
-		var has_override := mesh.material_override != null
-		for surface: int in range(mesh.mesh.get_surface_count()):
-			sources.append(mesh.get_active_material(surface))
-		mesh.set_meta("saltbound_source_materials",sources)
-		for surface: int in range(mesh.mesh.get_surface_count()):
-			var source: Material = sources[surface]
-			if source == null:
-				continue
-			var material_role: String = str(source.get_meta("saltbound_role",role))
-			var material: Material
-			if source is StandardMaterial3D:
-				var original: StandardMaterial3D = source as StandardMaterial3D
-				var dyed: ShaderMaterial = ShaderMaterial.new()
-				dyed.shader = DYE_SHADER
-				dyed.set_shader_parameter("base_map",original.albedo_texture)
-				dyed.set_shader_parameter("has_base",original.albedo_texture != null)
-				dyed.set_shader_parameter("base_color",original.albedo_color)
-				dyed.set_shader_parameter("emission_color",original.emission * original.emission_energy_multiplier if original.emission_enabled else Color.BLACK)
-				dyed.set_shader_parameter("normal_map",original.normal_texture)
-				dyed.set_shader_parameter("has_normal",original.normal_texture!=null)
-				dyed.set_shader_parameter("normal_strength",original.normal_scale)
-				dyed.set_shader_parameter("orm_map",original.roughness_texture)
-				dyed.set_shader_parameter("has_orm",original.roughness_texture!=null)
-				dyed.set_shader_parameter("separate_roughness",original.roughness_texture_channel==BaseMaterial3D.TEXTURE_CHANNEL_RED)
-				dyed.set_shader_parameter("roughness_base",original.roughness)
-				dyed.set_shader_parameter("metalness_base",original.metallic)
-				dyed.set_shader_parameter("dye_role",["skin","hair","cloth"].find(material_role))
-				dyed.set_shader_parameter("is_eye",str(mesh.name)=="Eyes")
-				material = dyed
-			else:
-				# Unsupported material types fail visibly during asset validation.
-				continue
-			mesh.set_meta("saltbound_dyed_%d" % surface,material)
-			if has_override: mesh.material_override = material
-			else: mesh.set_surface_override_material(surface,material)
-			_materials.append({"material":material,"role":material_role})
+			continue
+		if role == "hair": _hair_nodes.append(mesh)
+		var material: ShaderMaterial = {"skin":skin,"hair":hair,"eye":eyes}.get(role,clothing)
+		if material == clothing:
+			var source := mesh.get_active_material(0) as StandardMaterial3D
+			if source != null:
+				for slot: Array in [["base_map",source.albedo_texture],["normal_map",source.normal_texture],["orm_map",source.roughness_texture]]: clothing.set_shader_parameter(slot[0],slot[1])
+				# Retained for the mesh's lifetime: deferred renderer updates may
+				# still name a replaced material.
+				mesh.set_meta("saltbound_source_materials",[source])
+		mesh.material_override = null
+		for surface: int in mesh.mesh.get_surface_count(): mesh.set_surface_override_material(surface,material)
+
+func _material(shader: Shader, maps: Dictionary, role: String) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	for slot: String in maps: material.set_shader_parameter(slot,load(TEXTURES+maps[slot]+".png"))
+	_materials.append({"material":material,"role":role})
+	return material
 
 func _equip() -> void:
 	# Forged celestial bronze and a wrapped cowl over the authored Ranger set.
@@ -267,9 +265,8 @@ func _build_travel_mantle() -> void:
 	cloth.mesh = surface.commit()
 	cloth.extra_cull_margin = .25
 	_mantle_material = ShaderMaterial.new()
-	_mantle_material.shader = DYE_SHADER
-	_mantle_material.set_shader_parameter("has_base",false)
-	_mantle_material.set_shader_parameter("dye_role",2)
+	_mantle_material.shader = OUTFIT_SHADER
+	_mantle_material.set_shader_parameter("relief_map",load(TEXTURES+"fabric_relief.png"))
 	_mantle_material.set_shader_parameter("is_mantle",true)
 	_mantle_material.set_shader_parameter("mantle_width",1.0 if _loaded_body==0 else .91)
 	cloth.material_override = _mantle_material
@@ -277,7 +274,7 @@ func _build_travel_mantle() -> void:
 	_render_meshes.append(cloth)
 
 func _mantle_point(uv: Vector2) -> Vector3:
-	# Keep in step with mantle_surface() in character_dye.gdshader.
+	# Keep in step with mantle_surface() in outfit.gdshader.
 	var u := uv.x*2.0-1.0
 	var v := uv.y
 	var width := 1.0 if _loaded_body==0 else .91
@@ -294,13 +291,41 @@ func _apply_appearance() -> void:
 		var material: ShaderMaterial = record.material as ShaderMaterial
 		if material == null:
 			continue
-		var color: Color = skin if str(record.role)=="skin" else hair if str(record.role)=="hair" else dye
-		material.set_shader_parameter("dye_color",color)
+		match str(record.role):
+			"skin":
+				material.set_shader_parameter("tone",skin)
+				material.set_shader_parameter("hair_tone",hair)
+			"hair": material.set_shader_parameter("tone",hair)
+			"eye": material.set_shader_parameter("iris",_iris())
+			_: material.set_shader_parameter("dye_color",dye)
 	if regalia != null: regalia.material("cowl").set_shader_parameter("tint",dye.lerp(Color(.42,.40,.36),.30)*1.5)
 	var style: int = posmod(int(appearance.get("style",0)),4)
 	for node: Node3D in _hair_nodes:
 		var slot: int = int(node.get_meta("saltbound_style",-1))
 		node.visible = slot < 0 or slot == style
+
+## Eyes answer to a godly parent; everyone else has their own.
+func _iris() -> Color:
+	if appearance.has("affinity"): return IRISES[posmod(int(appearance.affinity),IRISES.size())]
+	return [Color("#4a2c17"),Color("#5c5a35"),Color("#50687a"),Color("#6b4a22")][posmod(int(appearance.get("hair",0))*3+int(appearance.get("skin",0)),4)]
+
+## Blinks at irregular intervals; a fallen character's eyes stay shut.
+func _advance_lids(delta: float) -> void:
+	_lid_clock -= delta
+	if _lid_clock < -BLINK: _lid_clock = randf_range(1.8,5.5)
+	var closed := 1.0 if _dead else lerpf(RESTING_LID,1.0,sin(clampf(-_lid_clock/BLINK,0.0,1.0)*PI))
+	var bone := skeleton.find_bone("Head")
+	var turn := skeleton.get_bone_global_pose(bone).basis*skeleton.get_bone_global_rest(bone).basis.inverse()
+	for material in _lids:
+		material.set_shader_parameter("blink_down",turn*Vector3(0,-closed,0))
+		material.set_shader_parameter("blink_out",turn*Vector3(0,0,closed))
+	# Eyes stay on the horizon when a pose dips the head, and wander a little.
+	if _lid_clock < 0.0 and _glance_clock <= 0.0:
+		_glance = Vector2(randf_range(-.07,.07),randf_range(-.03,.03))
+		_glance_clock = 1.2
+	_glance_clock -= delta
+	var level := clampf(-(turn*Vector3(0,0,1)).y,-.25,.45)
+	_eyes.set_shader_parameter("gaze",Vector2(_glance.x,_glance.y+level*.42))
 
 func set_weapon_visible(value: bool) -> void:
 	weapon_visible = value
@@ -338,6 +363,7 @@ func animate(delta: float, speed: float, _attacking: bool = false) -> void:
 	# Explicit controller events are authoritative. A boolean attack flag cannot
 	# identify successive swings and must never synthesize a duplicate action.
 	motion.advance(delta,speed)
+	_advance_lids(delta)
 	_cloth_travel = lerpf(_cloth_travel,clampf(speed/7.6,0.0,1.0),1.0-exp(-delta*5.0))
 	if _mantle_material != null:
 		_mantle_material.set_shader_parameter("travel_strength",_cloth_travel)

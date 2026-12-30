@@ -1,6 +1,6 @@
 # Character rendering pass
 
-> Superseded in part by 2.0: the short mantle is now a longer cape with a forged shoulder mantle. See [rendering](RENDERING.md).
+> Superseded by 2.0, which replaced the skin, hair, eye and clothing materials described here. Also: the short mantle is now a longer cape with a forged shoulder mantle. See [rendering](RENDERING.md).
 
 The authored Quaternius rigs, skeletons, skinning, imported animations and gameplay timing remain unchanged. The existing topology already has smooth character silhouettes; this pass targets material depth and a more expressive outline from the shoulder camera.
 
