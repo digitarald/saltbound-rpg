@@ -282,7 +282,7 @@ func set_input_device(controller: bool) -> void:
 func device_text(text: String) -> String:
 	if not controller_active:
 		return text
-	for pair in [["WASD", "Left stick"], ["Tab / Esc", "View / Menu"], ["[Esc]", "[B]"], ["[Tab", "[View"], ["Tab", "View"], ["[Q]", "[LB]"], ["[E]", "[B]"], ["E  ·", "B  ·"], ["Q  ·", "LB  ·"], ["E talk", "B talk"], ["Q divine sight", "LB divine sight"], ["Q reveals", "LB reveals"], ["E investigates", "B investigates"], ["press E", "press B"]]:
+	for pair in [["WASD", "Left stick"], ["Tab / Esc", "View / Menu"], ["[Esc]", "[B]"], ["[Tab", "[View"], ["Tab", "View"], ["[Q]", "[LB]"], ["[E]", "[B]"], ["E  ·", "B  ·"], ["Q  ·", "LB  ·"], ["E talk", "B talk"], ["Q divine sight", "LB divine sight"], ["Q reveals", "LB reveals"], ["E investigates", "B investigates"], ["press E", "press B"], ["X turns aside", "RB turns aside"], ["T locks on", "R3 locks on"]]:
 		text = text.replace(pair[0], pair[1])
 	return text
 
@@ -303,11 +303,11 @@ func _refresh_device_labels(node: Node) -> void:
 
 func _controls_help() -> String:
 	if controller_active:
-		return "Left stick  Move · Right stick  Look · L3  Sprint\nX  Strike · A  Dodge · Y  Gift · D-pad ↑  Ambrosia\nB  Interact / Return · LB  Divine sight · View  Journal · Menu  Pause\nMenus: D-pad  Select · A  Confirm · Right stick  Scroll text"
-	return "Mouse  Look · Wheel  Camera distance\nWASD  Move · V  Walk / jog · Shift  Sprint\nSpace  Dodge · Click / J / F  Sword · R / right click  Gift\nC  Ambrosia · E  Interact · Q  Sight · Tab / I  Journal · Esc  Pause\nMenus: arrows / Tab  Select · Enter  Confirm · Page Up / Down  Read"
+		return "Left stick  Move · Right stick  Look · L3  Sprint\nX  Strike · A  Dodge · RB  Parry · Y  Gift · D-pad ↑  Ambrosia\nR3  Lock on (flick right stick to switch) · B  Interact / Return · LB  Divine sight · View  Journal · Menu  Pause\nMenus: D-pad  Select · A  Confirm · Right stick  Scroll text"
+	return "Mouse  Look · Wheel  Camera distance\nWASD  Move · V  Walk / jog · Shift  Sprint\nSpace  Dodge · X / G  Parry · T  Lock on (flick mouse to switch)\nClick / J / F  Sword · R / right click  Gift\nC  Ambrosia · E  Interact · Q  Sight · Tab / I  Journal · Esc  Pause\nMenus: arrows / Tab  Select · Enter  Confirm · Page Up / Down  Read"
 
 func _control_hint() -> String:
-	return "Left stick  Move   L3  Sprint   X  Strike   A  Dodge   Y  Gift   LB  Sight   Menu  Pause" if controller_active else "WASD  Move   V  Walk / jog   Shift  Sprint   Click  Strike   Space  Dodge   R  Gift   Q  Sight   Esc  Pause"
+	return "Left stick  Move   L3  Sprint   X  Strike   A  Dodge   RB  Parry   R3  Lock   Y  Gift   LB  Sight   Menu  Pause" if controller_active else "WASD  Move   V  Walk / jog   Shift  Sprint   Click  Strike   Space  Dodge   X  Parry   T  Lock   R  Gift   Q  Sight   Esc  Pause"
 
 func _register_scroll(scroll: ScrollContainer) -> void:
 	scroll.follow_focus = true
@@ -918,6 +918,70 @@ class NavigationMap extends Control:
 		var shape := PackedVector2Array([c+Vector2(0,-extent),c+Vector2(extent*.62,0),c+Vector2(0,extent),c+Vector2(-extent*.62,0)])
 		draw_colored_polygon(shape,Color(color,color.a*(1.0 if absf(x)<.46 else .5)))
 
+class CombatMarks extends Control:
+	## Lock-on reticle and the brief invitation to answer an opening.
+	var locked: Variant = null
+	var opening: Variant = null
+	var key := "Click"
+	var _seen := 0.0
+	func _process(delta: float) -> void:
+		_seen = minf(_seen+delta*6.0,1.0) if locked is Vector3 else 0.0
+		visible = locked is Vector3 or opening is Vector3
+		if visible: queue_redraw()
+	func _draw() -> void:
+		var camera := get_viewport().get_camera_3d()
+		if camera == null: return
+		if locked is Vector3 and not camera.is_position_behind(locked):
+			var c := camera.unproject_position(locked)
+			var r := lerpf(34.0,17.0,_seen)
+			for i in 4:
+				var a := i*PI*.5
+				var d := Vector2(cos(a),sin(a))
+				var side := d.orthogonal()*5.5
+				for ink: Array in [[Color(0,.03,.05,.6*_seen),3.0],[Color(PAPER,.95*_seen),0.0]]:
+					var grow: float = ink[1]*.5
+					draw_colored_polygon(PackedVector2Array([c+d*(r-grow),c+d*(r+13.0+grow)+side*(1.0+grow*.3),c+d*(r+13.0+grow)-side*(1.0+grow*.3)]),ink[0])
+		if opening is Vector3 and not camera.is_position_behind(opening):
+			var at := camera.unproject_position(opening)+Vector2(0,-46)
+			var font := get_theme_default_font()
+			var text := key+"  ·  Answer"
+			var width := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
+			draw_string_outline(font,at-Vector2(width*.5,0),text,HORIZONTAL_ALIGNMENT_LEFT,-1,17,8,Color(0,.02,.03,.75))
+			draw_string(font,at-Vector2(width*.5,0),text,HORIZONTAL_ALIGNMENT_LEFT,-1,17,GOLD)
+
+var combat_marks: CombatMarks
+
+func set_combat_marks(locked: Variant, opening: Variant) -> void:
+	if not is_instance_valid(combat_marks): return
+	combat_marks.locked = locked
+	combat_marks.opening = opening
+	combat_marks.key = "X" if controller_active else "Click"
+
+## Letterbox and a quiet way out. Everything else leaves the picture alone.
+func show_scene() -> void:
+	_reset_screen("scene")
+	_dismiss_transients()
+	for top in [true,false]:
+		var bar := ColorRect.new()
+		bar.color = Color(.004,.012,.018)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		screen.add_child(bar)
+		bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
+		var tall := .085
+		bar.anchor_top = 0.0 if top else 1.0-tall
+		bar.anchor_bottom = tall if top else 1.0
+		bar.offset_top = 0
+		bar.offset_bottom = 0
+	var skip := _shadowed(_label("A  ·  Skip" if controller_active else "Space  ·  Skip",13,Color(PAPER,.62)))
+	screen.add_child(skip)
+	skip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	skip.offset_left = -220
+	skip.offset_right = -76
+	skip.offset_top = -40
+	skip.offset_bottom = -14
+	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 var navigation_map: NavigationMap
 
 func show_hud(profile: Dictionary) -> void:
@@ -975,6 +1039,10 @@ func show_hud(profile: Dictionary) -> void:
 	clue_label = _shadowed(_label("Tab  Journal     Esc  Pause",12,Color("#c3d2d2")))
 	clue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(clue_label)
+	combat_marks = CombatMarks.new()
+	combat_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(combat_marks)
+	combat_marks.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	navigation_map = NavigationMap.new()
 	navigation_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(navigation_map)
@@ -1538,6 +1606,7 @@ func _add_settings(parent: Node) -> void:
 		_toggle(parent,"Subtitles","Show the full text alongside voices. Text always appears if you mute or skip speech.","subtitles")
 	_line(parent)
 	_toggle(parent,"Reduced motion","Reduce camera movement and interface transitions.","reduced_motion")
+	_toggle(parent,"Controller vibration","Feel strikes, parries and wounds in the gamepad.","vibration")
 	_toggle(parent,"Dense vegetation","Full grass and tree detail. Turn off for a lighter scene.","showcase_environment")
 	_toggle(parent,"Larger text","Increase reading size throughout the interface.","large_text")
 	_toggle(parent,"Invert camera Y","Reverse vertical mouse and right-stick look.","invert_y")
@@ -1737,7 +1806,7 @@ func show_death() -> void:
 		settings["story_mode"] = true
 		settings_changed.emit(settings.duplicate())
 		retry_requested.emit()))
-	c.add_child(_body("Watch for the warning ring. Dodge as it brightens, then strike during the recovery.",14,MUTED))
+	c.add_child(_body("Coral marks can be parried, gold ones must be dodged. Move as the mark fills, then answer.",14,MUTED))
 	c.add_child(_button("Return to title",func() -> void: title_requested.emit()))
 	_fade_in(c)
 
@@ -1764,7 +1833,8 @@ func _build_toast() -> void:
 	_ignore_mouse(toast_layer)
 
 func toast(text: String, explicit_notice: bool = false) -> void:
-	if (current_screen != "hud" and not explicit_notice) or not is_instance_valid(toast_panel):
+	# Nothing interrupts a scene.
+	if current_screen == "scene" or (current_screen != "hud" and not explicit_notice) or not is_instance_valid(toast_panel):
 		return
 	if _toast_tween != null and _toast_tween.is_valid():
 		_toast_tween.kill()

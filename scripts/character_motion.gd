@@ -22,6 +22,10 @@ var move_weight: float = 0.0
 var action_weight: float = 0.0
 var transition_weight: float = 1.0
 var dead: bool = false
+## Story poses settle on their last frame (or keep looping) until replaced.
+var held: bool = false
+const HELD := ["kneel","yield","unbound","farewell"]
+const WHOLE_BODY := ["dodge","death","awaken","kneel","yield","unbound","farewell"]
 var _entry_time: float = 0.0
 var _entry_duration: float = 0.12
 var _snapshot: Animation
@@ -154,8 +158,9 @@ func play(kind: String, variant: int, duration: float) -> bool:
 	action_duration=duration
 	action_serial+=1
 	_entry_time=0.0
-	_entry_duration=0.055 if kind=="hurt" else 0.075 if kind=="dodge" else 0.11
+	_entry_duration=0.055 if kind=="hurt" else 0.045 if kind=="parry" else 0.075 if kind=="dodge" else 0.11
 	dead=kind=="death"
+	held=kind in HELD
 	_upper.animation=selected
 	_full.animation=selected
 	var rate:=player.get_animation(selected).length/maxf(duration,0.001)
@@ -171,6 +176,7 @@ func play(kind: String, variant: int, duration: float) -> bool:
 func cancel(reset_motion: bool=false) -> void:
 	if dead: return
 	_capture_pose()
+	held=false
 	action=""
 	action_elapsed=0.0
 	action_duration=0.0
@@ -209,14 +215,14 @@ func advance(delta: float, measured_speed: float) -> void:
 	transition_weight=smoothstep(0.0,_entry_duration,_entry_time)
 	if not action.is_empty():
 		action_elapsed=minf(action_elapsed+delta,action_duration)
-		if action_elapsed>=action_duration and not dead:
+		if action_elapsed>=action_duration and not dead and not held:
 			action=""
 	_update_weights()
 	tree.advance(delta)
 	var directional_weight: float=smoothstep(0.10,0.65,absf(wrapf(direction_yaw,-PI,PI)))*move_weight*transition_weight
-	if action in ["dodge","death"]: directional_weight=0.0
+	if action in WHOLE_BODY: directional_weight=0.0
 	_footwork.apply(Vector3(sin(direction_yaw),0.0,-cos(direction_yaw)),directional_weight)
-	if speed>0.7 and action not in ["dodge","death"]:
+	if speed>0.7 and action not in WHOLE_BODY:
 		if old_phase<0.5 and gait_phase>=0.5: footstep.emit(1.0)
 		elif gait_phase<old_phase: footstep.emit(-1.0)
 
@@ -225,8 +231,8 @@ func _update_weights() -> void:
 	if not action.is_empty():
 		# Fade while the authored recovery is still moving, never after it freezes.
 		var remaining:=action_duration-action_elapsed
-		action_weight=1.0 if dead else smoothstep(0.0,0.16,remaining)
-	var lower_body:=1.0 if action in ["dodge","death"] else 1.0-smoothstep(0.15,1.5,speed)
+		action_weight=1.0 if dead or held else smoothstep(0.0,0.16,remaining)
+	var lower_body:=1.0 if action in WHOLE_BODY else 1.0-smoothstep(0.15,1.5,speed)
 	tree.set("parameters/Gait/blend_position",clampf(speed,1.1,7.6))
 	tree.set("parameters/Cadence/scale",gait_rate)
 	tree.set("parameters/Locomotion/blend_amount",move_weight)

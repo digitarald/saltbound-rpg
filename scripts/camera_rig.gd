@@ -22,6 +22,13 @@ var stick_deadzone: float = 0.18
 var stick_yaw_speed: float = 2.65
 var stick_pitch_speed: float = 2.05
 
+## Lock-on turns the orbit toward this body; the player keeps every other control.
+var focus: Node3D
+signal focus_flicked(side: float)
+var _flick := 0.0
+var _flick_rest := 0.0
+var _focus_blend := 0.0
+
 var _pivot: Vector3 = Vector3.ZERO
 var _last_hero_position: Vector3 = Vector3.ZERO
 var _safe_fraction: float = 1.0
@@ -76,6 +83,10 @@ func handle_input(event: InputEvent) -> void:
 		var motion: Vector2 = mouse.screen_relative
 		if motion.is_zero_approx():
 			motion = mouse.relative
+		if is_instance_valid(focus):
+			_flick += motion.x
+			if absf(_flick) > 110.0 and _flick_rest <= 0.0: _send_flick(signf(_flick))
+			return
 		yaw = wrapf(yaw - motion.x * sensitivity, -PI, PI)
 		pitch = clampf(pitch - motion.y * sensitivity * (-1.0 if invert_y else 1.0), minimum_pitch, maximum_pitch)
 	elif event is InputEventJoypadMotion:
@@ -97,6 +108,7 @@ func update(delta: float, snap: bool = false) -> void:
 	if not enabled or not is_instance_valid(camera) or not is_instance_valid(hero) or not hero.is_inside_tree():
 		return
 	_update_stick_look(delta)
+	_follow_focus(delta)
 	pitch = clampf(pitch, minimum_pitch, maximum_pitch)
 	yaw = wrapf(yaw, -PI, PI)
 	var raw_pivot: Vector3 = hero.global_position + Vector3.UP * pivot_height
@@ -107,7 +119,7 @@ func update(delta: float, snap: bool = false) -> void:
 	var horizontal: Basis = movement_basis()
 	var orbit: Basis = horizontal * Basis(Vector3.RIGHT, pitch)
 	var shoulder: Vector3 = horizontal.x * shoulder_offset
-	var desired: Vector3 = _pivot + shoulder + orbit.z * distance
+	var desired: Vector3 = _pivot + shoulder + orbit.z * (distance + _focus_blend)
 	# Sweep the near-plane volume, not just a point, so wall edges cannot clip.
 	var motion: Vector3 = desired - raw_pivot
 	var allowed_fraction: float = _collision_fraction(raw_pivot, motion)
@@ -126,6 +138,27 @@ func update(delta: float, snap: bool = false) -> void:
 	var desired_fov: float = base_fov if reduced_motion else base_fov + clampf((speed - 5.2) / 2.4, 0.0, 1.0) * 3.0
 	camera.fov = desired_fov if immediate else lerpf(camera.fov, desired_fov, 1.0 - exp(-7.0 * maxf(delta, 0.0)))
 
+func _send_flick(side: float) -> void:
+	_flick = 0.0
+	_flick_rest = .38
+	focus_flicked.emit(side)
+
+func _follow_focus(delta: float) -> void:
+	_flick_rest = maxf(0.0, _flick_rest - delta)
+	_flick = move_toward(_flick, 0.0, delta * 260.0)
+	var tall := 0.0
+	if is_instance_valid(focus):
+		var gap := focus.global_position - hero.global_position
+		var span := Vector2(gap.x, gap.z).length()
+		tall = 1.7 if str(focus.get("kind")) == "guardian" else .35
+		if span > .6:
+			# Aim past the shoulder so the target sits opposite the hero.
+			var wanted := atan2(-gap.x, -gap.z) - atan2(shoulder_offset * .6, span + distance)
+			yaw = lerp_angle(yaw, wanted, 1.0 - exp(-delta * 7.5))
+			var level := clampf(-.20 + (gap.y * .5 + tall * .55) / (span + distance), -.42, .22)
+			pitch = lerpf(pitch, level, 1.0 - exp(-delta * 4.5))
+	_focus_blend = lerpf(_focus_blend, tall, 1.0 - exp(-delta * 3.5))
+
 func _update_stick_look(delta: float) -> void:
 	var devices: PackedInt32Array = Input.get_connected_joypads()
 	if _joy_device < 0 and not devices.is_empty():
@@ -139,6 +172,9 @@ func _update_stick_look(delta: float) -> void:
 		_joy_was_connected = false
 	var length: float = _right_stick.length()
 	if length <= stick_deadzone:
+		return
+	if is_instance_valid(focus):
+		if absf(_right_stick.x) > .7 and _flick_rest <= 0.0: _send_flick(signf(_right_stick.x))
 		return
 	var strength: float = pow(clampf((length - stick_deadzone) / (1.0 - stick_deadzone), 0.0, 1.0), 1.35)
 	var look: Vector2 = _right_stick.normalized() * strength

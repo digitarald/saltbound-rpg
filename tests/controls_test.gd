@@ -158,7 +158,7 @@ func _run() -> void:
 	_record("roll begins with a short protected window", hero.health == protected_health and hero.dodge_invulnerability_timer <= 0.36 and hero.dodge_invulnerability_timer >= 0.30, str(hero.dodge_invulnerability_timer))
 	await _until(func() -> bool: return hero.dodge_invulnerability_timer <= 0.0)
 	hero.take_damage(10.0, hero.position + Vector3.RIGHT)
-	_record("vulnerable roll recovery yields to hit reaction", hero.health == protected_health - 10.0 and hero.dodge_timer == 0.0 and spy.actions.has(["hit",0]), "Hit reaction cancels residual roll travel")
+	_record("vulnerable roll recovery yields to hit reaction", hero.health == protected_health - 10.0 and hero.dodge_timer == 0.0 and spy.actions.has(["hit",3]), "Hit reaction cancels residual roll travel")
 	await _reset()
 	roll_origin = hero.position
 	hero.perform_dodge()
@@ -337,7 +337,7 @@ func _run() -> void:
 	await _finish()
 
 func _setup_actions() -> void:
-	for action: String in ["move_forward", "move_back", "move_left", "move_right", "sprint", "attack", "dodge", "power", "heal"]:
+	for action: String in ["move_forward", "move_back", "move_left", "move_right", "sprint", "attack", "dodge", "power", "heal", "parry"]:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, 0.16)
 	var key: InputEventKey = InputEventKey.new()

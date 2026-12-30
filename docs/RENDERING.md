@@ -20,11 +20,20 @@ Nacre is built from forged assets. Offline scripts in `tools/forge/` sculpt the 
 | Hairstyles | `tools/forge/grooms.py`, `strands.py`; `assets/shaders/hair.gdshader` |
 | Clothing materials and the hero's cape | `tools/forge/outfit.py`, `assets/shaders/outfit.gdshader` |
 | Complexions, hair and eye colours, blinking, gaze | `scripts/character_visual.gd` |
-| Sword wake and the three gifts | `scripts/fx.gd`, `assets/shaders/fx_blade.gdshader`, `fx_surge.gdshader` |
+| Sword wake | `scripts/nacre/blade_trail.gd`, `assets/shaders/fx_blade.gdshader` |
+| The three gifts, sparks and impacts | `scripts/fx.gd`, `fx_surge.gdshader` |
+| Attack marks on the ground | `assets/shaders/telegraph.gdshader`, shaped by `content/attacks.gd` |
+| Swings, parry, enemy strikes and scene gestures | `tools/forge/moves_data.gd`, baked by `moves.gd` into `assets/characters/moves_N.res` |
+| Weather: calm, storm, morning | `scripts/nacre/mood.gd` |
+| Thessa's chains | `scripts/nacre/tethers.gd` |
+| Flooded harbor and reef | `scripts/nacre/aftermath.gd` |
+| Camera work in story scenes | `scripts/story_scene.gd` |
 
 ## Rebuilding assets
 
 `tools/forge/build_all.sh` rebuilds everything; name stages to rebuild part of it, for example `tools/forge/build_all.sh surfaces water`. `build_kit.sh ship column_b` and `build_regalia.sh tide_skirt` rebuild single pieces; `build_people.sh` rebuilds both characters. Hair is grown on the finished head, so heads are always built first. The forge needs Python 3 with numpy, scipy and Pillow, plus Blender 5.3 for sky, rocks, kit, people and regalia. Playing, testing and exporting need none of that: forged results are committed.
+
+Combat moves are baked by Godot itself: `godot --headless --path . --script res://tools/forge/moves.gd`.
 
 Seeds are fixed. Open the project once afterwards so Godot reimports changed images.
 
@@ -38,6 +47,7 @@ Seeds are fixed. Open the project once afterwards so Godot reimports changed ima
 - **Stone hair.** `hero_1.scn` carries a hidden `StoneHair` mesh, used only by Thessa's statue.
 - **Fused outfits.** Each separately skinned piece costs its own skinning pass per frame. `character_visual.gd` merges pieces that share a material and bind pose at load. Keep new outfit parts on shared materials.
 - **Shader warm-up.** On the web, `warmup.gd` compiles every shader variant behind the loading page. Shaders used only by enemies or effects must be added to its `LATER` list, or they will stutter on first use. Each new shader adds roughly half a second or more to a first visit, so reuse existing ones.
+- **One sky, several weathers.** Global shader parameters (`storm`, `haze_far`, `haze_sun`, `sea_level`) move sky, sea and land together. `mood.gd` owns the weather and `aftermath.gd` the sea level; nothing is re-baked.
 - **Pixel budget.** `main.gd` scales the 3D view down on high-density screens; the interface is not scaled.
 - **Lens fade.** Leaves, trunks and stair treads dissolve as they reach the camera. Only `surface_lens.gdshader` pays for `discard`.
 

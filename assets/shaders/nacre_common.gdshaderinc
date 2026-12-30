@@ -3,8 +3,12 @@ global uniform vec3 hero_position;
 global uniform vec3 sun_direction;
 global uniform float wind_strength;
 
-const vec3 HAZE_FAR = vec3(0.46, 0.57, 0.68);
-const vec3 HAZE_SUN = vec3(1.02, 0.70, 0.43);
+// Weather and the tide: scripts/nacre/mood.gd and aftermath.gd move these.
+global uniform vec3 haze_far;
+global uniform vec3 haze_sun;
+global uniform float storm;
+global uniform float storm_clock;
+global uniform float sea_level;
 
 float hash12(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -28,7 +32,7 @@ vec4 nacre_fog(vec3 world, vec3 eye) {
 	float density = 0.0027 * exp(-falloff * max(eye.y, 0.0)) * integral;
 	float amount = 1.0 - exp(-max(span - 9.0, 0.0) * density);
 	float lobe = pow(max(dot(dir, sun_direction), 0.0), 5.0);
-	return vec4(mix(HAZE_FAR, HAZE_SUN, lobe * 0.75 + 0.10), clamp(max(amount, smoothstep(700.0, 2200.0, span)), 0.0, 1.0));
+	return vec4(mix(haze_far, haze_sun, lobe * 0.75 + 0.10), clamp(max(amount, smoothstep(700.0, 2200.0, span)), 0.0, 1.0));
 }
 // Travelling gusts: a slow front plus local flutter. Returns world XZ push.
 vec2 nacre_wind(vec3 at, float flex) {

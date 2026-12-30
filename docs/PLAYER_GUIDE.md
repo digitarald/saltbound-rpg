@@ -26,11 +26,22 @@ Tab or I opens the journal and pauses the action. Escape opens the pause menu an
 
 Use J, F, or left click to attack. A short sequence becomes a three-strike combo. Your blade turns toward a nearby enemy, so get within reach before spending stamina.
 
-Watch for attack markers. Dodge with Space and a movement direction; dodge without a direction to move forward. Dodging costs stamina and protects you briefly. Sprinting and attacking also use stamina. Give yourself room to recover instead of spending it all at once.
+Watch for attack markers. A coral mark can be parried or dodged; a gold one must be dodged. Dodge with Space and a movement direction; dodge without a direction to move forward. Dodging costs stamina and protects you briefly. Sprinting and attacking also use stamina. Give yourself room to recover instead of spending it all at once.
 
 R or right click activates your gift. C drinks ambrosia when you are hurt, restoring health and consuming one flask charge. You begin with three charges. The Moonwell restores your health and supplies before the final encounter.
 
-The guardian changes its attacks as the battle develops. Read each marked area, avoid it, then use the recovery window. You can pause whenever you need a break.
+Press X or G just before a coral strike lands to parry it. The attacker staggers, and your next strike hits much harder. A mistimed parry leaves you open for a moment. A dodge at the last instant slows time briefly and gives you the same opening.
+
+T locks on to the enemy you are facing. Flick the mouse or right stick to switch targets, and press T again to let go.
+
+| Enemy | What to expect |
+| --- | --- |
+| Salt-woken | Cuts once, then sometimes a quick backhand. Wait for the second blow. |
+| Drowned lancer | A long, straight thrust. Step sideways or parry it. |
+| Tide cantor | Keeps away and sings a bolt of salt at you. Parry it to send it back, or put stone between you. |
+| Thessa | Sweeps, lunges and slams. After her chains break she adds a wave that rolls across the court and a second sweep. The slam and the wave are gold. |
+
+Read each marked area, answer it, then use the recovery window. You can pause whenever you need a break.
 
 ## Investigate, then prepare
 
@@ -49,7 +60,9 @@ Oil is optional preparation. The Moonwell lets you proceed after finding all thr
 
 ## A story at your pace
 
-Pause settings offer Story mode, larger text, reduced motion, mute, camera sensitivity, inverted vertical look, and dense vegetation. Turn off dense vegetation for a lighter scene; the world and quests remain the same. Story mode reduces incoming damage and adds recovery, while preserving all story choices. If you fall, Retry returns you with restored supplies; your discoveries remain.
+Short scenes play when you arrive, when Thessa wakes, when her chains break and after your final choice. Space, or A on a controller, skips one; you miss nothing you need. Your choice changes the harbor, and it stays changed when you continue that save.
+
+Pause settings offer Story mode, larger text, reduced motion, controller vibration, mute, camera sensitivity, inverted vertical look, and dense vegetation. Turn off dense vegetation for a lighter scene; the world and quests remain the same. Story mode reduces incoming damage and adds recovery, while preserving all story choices. If you fall, Retry returns you with restored supplies; your discoveries remain.
 
 Progress saves automatically in this browser on this website. Use the same browser and address to continue; clearing site data removes the save. Private browsing may keep progress only for the current session. Desktop app saves do not transfer automatically. There is one adventure slot, and starting a new character replaces it. Continue restores the current adventure, including a completed epilogue. An interrupted guardian fight restarts at its checkpoint with your health, focus, stamina and three ambrosia charges restored; the guardian also starts fresh.
 
@@ -67,7 +80,7 @@ A second tap during a swing queues one follow-up. Holding the button does not at
 
 In Settings, adjust Voices, Music, Ambience and Effects separately. Mute audio keeps your mix for when you turn it back on. These preferences are saved in this browser.
 
-Listen for a chain pulling tight as the Guardian raises both arms. A slam is coming. Ordinary strikes have a shorter growl. The red ground markings still show the full reach of both attacks with sound off.
+Listen for a chain pulling tight: a slam or a wave is coming, and you must dodge it. Strikes you can parry have a shorter growl. The ground markings still show the full reach of every attack with sound off.
 
 The cast uses AI-generated OpenAI voices. To listen without the transcript, switch **Subtitles** off in Settings, click **CC**, press **T**, or use **Y** on a controller during a conversation. Your preference carries over to the next scene and is saved in this browser. Choices stay visible. Muting or skipping the performance brings back the text so you can still read the scene.
 
@@ -75,6 +88,6 @@ Press **R** or **LB** to replay a conversation. Press **X** or **RB** to stop th
 
 ## Controller and reading controls
 
-Use the left stick to move, right stick to look, and hold the left stick button to sprint. X strikes, A dodges, Y uses your gift, D-pad Up drinks ambrosia, B interacts, and the left shoulder button toggles divine sight. Start pauses; Back opens the journal. Prompts change with the device you are using.
+Use the left stick to move, right stick to look, and hold the left stick button to sprint. X strikes, A dodges, the right shoulder button parries, pressing the right stick locks on, Y uses your gift, D-pad Up drinks ambrosia, B interacts, and the left shoulder button toggles divine sight. Start pauses; Back opens the journal. Prompts change with the device you are using.
 
 In menus, A selects and B returns. Use the D-pad to move between controls. Reading panes support keyboard and controller scrolling; the journal retains discovered clues and lore. Larger text also enlarges the buttons and fields you must read and select.

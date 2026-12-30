@@ -96,6 +96,7 @@ func run() -> void:
 	identity.pronouns="ze/zir"
 	identity.body=1
 	game.start_new(identity)
+	game.skip_scene()
 	game._on_choice("leave")
 	game.hero.health=23.0
 	game.hero.potions=0
@@ -120,6 +121,7 @@ func run() -> void:
 	game._on_choice("begin_hunt")
 	check(game.current_dialogue=="guardian","Moonwell leads to guardian introduction")
 	game._on_choice("begin_hunt")
+	game.skip_scene()
 	check(game.mode=="play" and is_instance_valid(game.boss),"guardian encounter starts from offered choices")
 	game.hero.health=23.0
 	game.hero.potions=0
@@ -144,8 +146,8 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(is_instance_valid(game.boss) and game.boss.dead and not game.boss.enabled,"unresolved final-choice actor restored nonhostile")
-	check(game.boss._collision.disabled and not game.boss._ring.visible,"restored defeated actor has no collider or telegraph")
-	check(is_equal_approx(game.boss.visual.position.y,-.75) and is_equal_approx(game.boss.visual.rotation.x,.2),"restored defeated actor has settled pose")
+	check(game.boss._collision.disabled and not game.boss._telegraph.visible,"restored defeated actor has no collider or telegraph")
+	check(is_zero_approx(game.boss.visual.position.y) and is_zero_approx(game.boss.visual.rotation.x) and game.boss._body.current_action=="yield","restored defeated actor has settled pose")
 	check(game.hero.health==61.0 and not game.transition_busy,"loading settled victory does not replay rewards or delayed transition")
 	var defeat_signals: Array[int]=[0]
 	game.boss.defeated.connect(func(_enemy: Node) -> void: defeat_signals[0]+=1)

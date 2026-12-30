@@ -16,9 +16,12 @@ func _ready() -> void:
 	material_override = material
 	position.y = Topography.SEA_LEVEL
 
+## Metres above the ordinary sea, set by scripts/nacre/aftermath.gd.
+var rise := 0.0
+
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
-	if camera: position = Vector3(snappedf(camera.global_position.x, 0.5), Topography.SEA_LEVEL, snappedf(camera.global_position.z, 0.5))
+	if camera: position = Vector3(snappedf(camera.global_position.x, 0.5), Topography.SEA_LEVEL + rise, snappedf(camera.global_position.z, 0.5))
 
 static func _grid() -> ArrayMesh:
 	const RINGS := 120

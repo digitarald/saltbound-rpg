@@ -37,6 +37,7 @@ func run(adventure: Node) -> void:
 	_restore_needed = true
 	game._on_settings({"story_mode":false,"muted":true,"reduced_motion":true})
 	game.start_new({"name":"Route walker","pronouns":"they/them","affinity":route_affinity,"skin":2,"hair":0,"cloak":0,"style":0,"body":route_affinity%2})
+	game.skip_scene()
 	game.ui.choice_selected.emit("leave")
 	await get_tree().physics_frame
 	_last_position = game.hero.position
@@ -98,6 +99,7 @@ func run(adventure: Node) -> void:
 	_record("legitimate Moonwell recovery",game.hero.health==100 and game.hero.potions==3,"")
 	game.ui.choice_selected.emit("begin_hunt")
 	game.ui.choice_selected.emit("begin_hunt")
+	game.skip_scene()
 	_connect_enemies()
 	_last_position=game.hero.position
 	_previous_health=game.hero.health
@@ -107,6 +109,7 @@ func run(adventure: Node) -> void:
 	for i: int in range(125):
 		await get_tree().physics_frame
 	game.ui.choice_selected.emit("spare")
+	game.skip_scene()
 	_record("walked adventure reaches release ending",game.mode=="ending" and game.flags.get("spared",false),"")
 	_finish()
 
@@ -149,6 +152,7 @@ func _tick(goal: Vector3) -> bool:
 		_record("combat survival",false,"Player defeated at "+str(game.hero.position))
 		_finish()
 		return false
+	if game.mode=="scene": game.skip_scene()
 	if game.mode!="play":
 		_record("route remained in gameplay",false,"Unexpected mode "+str(game.mode))
 		_finish()
@@ -225,9 +229,18 @@ func _imminent_threat():
 	var soonest: float=0.25
 	for enemy in game.enemies:
 		if not is_instance_valid(enemy) or enemy.dead or enemy.state!="windup": continue
-		if enemy._state_time<soonest and _horizontal_distance(game.hero.position,enemy.position)<enemy._attack_radius+0.6:
+		if enemy._state_time<soonest and not enemy.attack.get("bolt",false) and enemy.attack.shape!="wave" and _horizontal_distance(game.hero.position,enemy.position)<enemy._attack_radius+0.6:
 			soonest=enemy._state_time
 			imminent=enemy
+	# Water and song are dodged when they arrive, not when they are sent.
+	for wave: Node3D in get_tree().get_nodes_in_group("waves"):
+		var eta: float=wave.arrives_in(game.hero.position)
+		if eta>=0.0 and eta<minf(soonest,0.16):
+			soonest=eta
+			imminent=wave
+	for bolt: Node3D in get_tree().get_nodes_in_group("bolts"):
+		if not bolt.returned and _horizontal_distance(game.hero.position,bolt.position)<2.0:
+			imminent=bolt
 	return imminent
 
 func _move_toward(destination: Vector3) -> void:

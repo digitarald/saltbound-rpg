@@ -115,6 +115,8 @@ func run() -> void:
 	game.dialogue_voice._catalogue[arrival] = [path, path]
 	game.dialogue_voice._cues[path] = {"actor":"narrator", "text":str(Story.intro(profile).body).get_slice("\n\n",0), "seconds":.5}
 	game.start_new(profile)
+	check(game.mode == "scene" and not game.dialogue_voice.speaking, "the arrival plays before anybody speaks")
+	game.skip_scene()
 	await process_frame
 	check(game.ui._active_paragraph == 0 and game.ui._voice_speaker.text == "Narrator", "the current speaker and highlighted paragraph match the take")
 	check(game.dialogue_voice.speaking and game.ui._voice_row.visible, "new adventure starts narration with accessible controls")

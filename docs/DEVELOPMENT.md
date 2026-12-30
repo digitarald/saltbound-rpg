@@ -14,6 +14,14 @@ The director creates it when the investigation begins, connects defeat, and reco
 
 `POINTS` defines interaction/marker locations, not every decorative mesh. Landmarks are hand-composed in `world.gd`; move their geometry too when relocating a clue. `ARRIVAL`, `MOONWELL_CHECKPOINT`, `HUNT_CHECKPOINT` and `GUARDIAN` keep repeated spawn coordinates together. This remains one authored island, not a general level editor.
 
+## Add or tune an enemy strike
+
+`content/attacks.gd` lists every strike with its shape, reach, timing, damage and whether it can be parried. `PATTERNS` puts strikes in order for each kind of fighter and `FIGHTERS` holds health, speed and sight. The ground mark and the hit test both read these numbers, so there is no second place to update. A new motion needs a clip in `tools/forge/moves_data.gd`. Run `tests/combat_test.gd` and all three routes afterwards.
+
+## Change a story scene
+
+Each scene in `scripts/story_scene.gd` is a list of shots, cues and ramps with times in seconds. Put lasting changes where skipping also reaches them, and run `tests/scenes_test.gd`, which compares the watched and skipped results.
+
 ## Add dialogue or a consequence
 
 `content/story.gd` returns speaker/body/choices dictionaries. `_choice(id, label, detail)` supplies a stable action ID. Add its consequence to `main.gd`'s `_on_choice`: set a boolean flag, update a checkpoint, or open the next dialogue. Presentation belongs in `interface.gd`; save-affecting behavior belongs in the director.
@@ -24,7 +32,7 @@ Update the objective when a new quest stage needs guidance. Keep consequences re
 
 Bindings live in `content/controls.gd`. Add the action there, consume it in its actor/director, and update UI hints and the player guide. `install()` is idempotent because fixtures and scene reloads invoke it repeatedly.
 
-Movement/resource constants are near the top of `hero.gd`. `action_timing.gd` shares action timing; change contact and animation together. Enemy setup/phases live in `enemy.gd`. Keep hit logic out of effects and shaders. Run controller and animation checks when changing an action window.
+Movement/resource constants are near the top of `hero.gd`. `action_timing.gd` shares action timing; change contact and animation together. Enemy strikes and stats live in `content/attacks.gd`, phases in `enemy.gd`. Keep hit logic out of effects and shaders. Run controller and animation checks when changing an action window.
 
 ## Change characters, textures or scenery
 
@@ -42,13 +50,13 @@ Village walls are real obstacles. Update walked-route waypoints when a new garde
 
 `web/shell.html` is plain HTML/CSS/JavaScript using Godot export placeholders. Edit it instead of generated `.build/web/index.html`. It launches on a click, handles loading/errors and exposes fullscreen. No framework, bundler or server API is involved.
 
-`browser_session.gd` listens for pointer-lock loss so browser Escape pauses gameplay. It is the only production runtime module using JavaScriptBridge. Headless editor checks still work. Embedding hosts may deny capture; Alt+mouse and middle-drag remain usable without it.
+`browser_session.gd` listens for pointer-lock loss so browser Escape pauses gameplay. Only this module and `haptics.gd` use JavaScriptBridge. Headless editor checks still work. Embedding hosts may deny capture; Alt+mouse and middle-drag remain usable without it.
 
 Saves are origin-local. Changing the host, browser profile or preview port does not migrate them. Test the same URL for reload persistence. Use isolated fixtures for corrupt/old-save tests, never a player's save.
 
 ## Verification and generated files
 
-`python3 tools/web.py test` runs web behavior, terrain/save restoration, controller physics and integration. `--full` adds animation, five revision suites, smoke isolation and all three routes. Logs/reports go to `.build/`; subprocess and script errors fail the command. Checks have time limits so aborted coroutines cannot hang the workflow indefinitely.
+`python3 tools/web.py test` runs web behavior, terrain/save restoration, controller physics and integration. `--full` adds animation, combat, story scenes, dialogue, voice, sound, five revision suites, smoke isolation and all three routes. Logs/reports go to `.build/`; subprocess and script errors fail the command. Checks have time limits so aborted coroutines cannot hang the workflow indefinitely.
 
 The web suite covers immutable defaults, content-driven encounter restoration, per-character fade isolation and independent effect alpha. Existing suites cover quests, saves, action transitions and routes. Rendered browser checks remain necessary for capture, shaders, persistence and audio; headless success is not a performance measurement.
 

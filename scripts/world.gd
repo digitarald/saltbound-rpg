@@ -11,6 +11,9 @@ const Flora = preload("res://scripts/nacre/flora.gd")
 const Geology = preload("res://scripts/nacre/geology.gd")
 const Kit = preload("res://scripts/nacre/kit.gd")
 const Life = preload("res://scripts/nacre/life.gd")
+const Mood = preload("res://scripts/nacre/mood.gd")
+const Tethers = preload("res://scripts/nacre/tethers.gd")
+const Aftermath = preload("res://scripts/nacre/aftermath.gd")
 const POINTS = Island.POINTS
 const NAMES := {"keeper":"Ione","clue_net":"Salt-stiff net","clue_bell":"The drowned bell","clue_memorial":"A name erased","altar":"Moonwell","gate":"Tidal sanctuary","camp_letter":"Camp Half-Blood letter","iris_message":"Iris fountain","prophecy":"The ninth prophecy","herb_a":"Moonwort","herb_b":"Moonwort","herb_c":"Moonwort"}
 const PIER_Y := -0.035
@@ -27,6 +30,10 @@ var showcase_detail := false
 var environment: Environment
 var sun: DirectionalLight3D
 var life: Node3D
+var mood: Node
+var aftermath: Node3D
+var tethers: Node3D
+var _ocean: MeshInstance3D
 var _flora: Dictionary = {}
 var _beacons: Dictionary = {}
 var _shafts: Dictionary = {}
@@ -44,7 +51,14 @@ func _ready() -> void:
 	environment = light.environment
 	sun = light.sun
 	Terrain.build(self, Kit.surface_a, Kit.surface_b)
-	add_child(Ocean.new())
+	_ocean = Ocean.new()
+	add_child(_ocean)
+	mood = Mood.new()
+	add_child(mood)
+	mood.setup(environment, sun)
+	aftermath = Aftermath.new()
+	aftermath.world = self
+	add_child(aftermath)
 	_harbor()
 	_village()
 	_road()
@@ -107,10 +121,11 @@ func _harbor() -> void:
 	skiff.set_meta("float", [skiff.position.y, .07, 1.1])
 	var beached := put("boat", 11.5, 26.6, 1.15, 1.0, -.42)
 	beached.rotation.z = .16
-	put("netrack", -9.5, 25.0, .25)
-	put("crates", -5.2, 21.6, -.5)
+	aftermath.adopt(put("netrack", -9.5, 25.0, .25), "wreck")
+	aftermath.adopt(beached, "float")
+	aftermath.adopt(put("crates", -5.2, 21.6, -.5), "float")
 	_block("crates", -5.2, 21.6, Vector3(2.4, 1.2, 1.0), -.5)
-	put("jars", 4.6, 21.4, .4)
+	aftermath.adopt(put("jars", 4.6, 21.4, .4), "float")
 	# Far anchorage gives the horizon a human scale.
 	var far_ship := Kit.place(self, "kit/ship", Transform3D(Basis(Vector3.UP, 2.2), Vector3(44, -1.2, 4)), [60.0], {}, false)
 	far_ship.set_meta("float", [far_ship.position.y, .06, 1.9])
@@ -119,13 +134,14 @@ func _block(_id: String, x: float, z: float, size: Vector3, yaw := 0.0) -> void:
 	solid_box(at(x, z, size.y * .5), size, yaw, "Prop")
 
 func _house(id: String, x: float, z: float, yaw: float, footprint: Vector3, vine := "") -> void:
-	put(id, x, z, yaw, 1.0, .08)
+	var house: Node3D = aftermath.adopt(put(id, x, z, yaw, 1.0, .08), "lean")
 	solid_box(at(x, z, footprint.y * .5), footprint, yaw, "House")
 	if vine.is_empty(): return
 	var q := _offset(x, z, yaw, -footprint.x * .5 + .75, footprint.z * .5 + .02)
-	Kit.place(self, "flora/" + vine, Kit.ground(q.x, q.y, .05, yaw), [22.0])
+	# Climbers belong to their wall, so they lean with it.
+	Kit.place(house, "flora/" + vine, house.transform.affine_inverse() * Kit.ground(q.x, q.y, .05, yaw), [22.0])
 	q = _offset(x, z, yaw, footprint.x * .5 + .02, -footprint.z * .22)
-	Kit.place(self, "flora/" + vine, Kit.ground(q.x, q.y, .05, yaw + PI * .5, .9), [22.0])
+	Kit.place(house, "flora/" + vine, house.transform.affine_inverse() * Kit.ground(q.x, q.y, .05, yaw + PI * .5, .9), [22.0])
 
 func _village() -> void:
 	_house("house_a", -11, 16, .15, Vector3(5.6, 3.8, 5.0), "bougainvillea")
@@ -139,14 +155,14 @@ func _village() -> void:
 	for sx in [-1, 1]:
 		solid_box(at(-.9 + sx * 3.17, 4, 2.4), Vector3(1.3, 4.8, 1.3), 0.0, "ArchPier")
 		solid_box(at(-.9 + sx * 5.5, 4, .6), Vector3(3.4, 1.2, .7), 0.0, "ArchWall")
-	put("stall", -11.7, 8.9, .3)
+	aftermath.adopt(put("stall", -11.7, 8.9, .3), "wreck")
 	_block("stall", -11.55, 9.6, Vector3(3.8, 1.0, 1.0), .3)
 	put("fountain", 10, 3, 0.0, 1.0, .02)
 	solid_cylinder(at(10, 3, .35), 1.05, .7, "FountainObstacle")
 	_pool(at(10, 3, .57), .84, Color("1c5a5c"), Color.BLACK, 0.0)
 	_pool(at(10, 2.9, 1.21), .44, Color("1c5a5c"), Color.BLACK, 0.0)
 	for q in [[-7.6, 18.2, .5, "jars"], [-14.5, 12.9, 2.0, "pots"], [5.8, 17.6, 1.2, "pots"], [12.8, 11.4, .2, "crates"], [14.2, 6.0, .7, "jars"], [-15.0, 5.0, 1.0, "crates"], [-20.8, 10.6, .4, "pots"], [6.0, 12.3, 2.2, "jars"], [-8.4, 7.1, .9, "jars"]]:
-		put(q[3], q[0], q[1], q[2])
+		aftermath.adopt(put(q[3], q[0], q[1], q[2]), "float")
 		solid_cylinder(at(q[0], q[1], .5), .62, 1.0, "Prop")
 	for q in [[3.6, 17.5, PI], [-3.7, 9.6, 0.0], [4.2, -8.8, PI], [-5.6, -17.2, 0.0], [5.6, -27.4, PI]]: _lantern(q[0], q[1], q[2])
 	_hill_village()
@@ -605,15 +621,31 @@ func set_environment_detail(showcase: bool) -> void:
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if showcase else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		sun.directional_shadow_max_distance = 78.0 if showcase else 46.0
 
+## Chains the guardian where the elders left her. Each fight begins afresh.
+func bind_guardian(body: Node3D, only_last := false) -> void:
+	if is_instance_valid(tethers): tethers.queue_free()
+	tethers = Tethers.bind(self, body, Topography.surface(0, -45), only_last)
+
+func unbind_guardian() -> void:
+	if is_instance_valid(tethers): tethers.queue_free()
+	tethers = null
+
+## Everything a story has changed goes back to the first evening.
+func reset_story() -> void:
+	unbind_guardian()
+	aftermath.clear()
+	mood.set_mood("evening", 0.0)
+
 func _process(delta: float) -> void:
 	_clock += delta
+	_ocean.rise = aftermath.level
 	for i in _flame_lights.size():
 		var light := _flame_lights[i]
 		light.light_energy = float(light.get_meta("energy")) * (.86 + .10 * sin(_clock * 9.0 + i * 2.1) + .07 * sin(_clock * 17.0 + i * 5.0))
 	for child in get_children():
 		if child.has_meta("float"):
 			var f: Array = child.get_meta("float")
-			child.position.y = f[0] + sin(_clock * f[2]) * f[1]
+			child.position.y = f[0] + aftermath.level + sin(_clock * f[2]) * f[1]
 			child.rotation.z = sin(_clock * f[2] * .8 + 1.0) * f[1] * .45
 			child.rotation.x = cos(_clock * f[2] * .6) * f[1] * .22
 	for id: String in _beacons:

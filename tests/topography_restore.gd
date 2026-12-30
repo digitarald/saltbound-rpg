@@ -68,6 +68,7 @@ func run() -> void:
 	check(game.hero.position.is_equal_approx(Main.MOONWELL_CHECKPOINT) and game.checkpoint.is_equal_approx(Main.MOONWELL_CHECKPOINT),"earlier Moonwell-rim migration still applies")
 
 	game.start_new(game._default_profile())
+	game.skip_scene()
 	check(game.hero.position.is_equal_approx(Island.ARRIVAL) and game.checkpoint.is_equal_approx(Island.ARRIVAL),"fresh arrival stays in the harbor")
 	game._on_choice("leave")
 	game.checkpoint = Vector3(2,0,-26.5)
@@ -77,6 +78,7 @@ func run() -> void:
 	check(echo.position.y>surface_y(echo.position) and echo.position.x==8 and echo.position.z== -25,"encounter spawn lifts a legacy ground-level coordinate")
 	game._clear_enemies()
 	game.begin_hunt()
+	game.skip_scene()
 	check(game.hero.position==game.checkpoint and game.hero.position.y>=surface_y(game.hero.position),"hunt begins above its elevated checkpoint")
 	check(game.boss.position.y>=surface_y(game.boss.position),"guardian spawns above the sanctuary plateau")
 	game.hero.position = Vector3(0,1,-45)

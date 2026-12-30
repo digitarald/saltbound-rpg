@@ -29,10 +29,10 @@ func run() -> void:
 	game.ui.settings.large_text=false
 	var ids: Array = []
 	for encounter: Dictionary in Island.ENCOUNTERS: ids.append(encounter.id)
-	check(ids==["wraith_0","wraith_1","wraith_2","wraith_3"],"encounter IDs preserve existing save keys")
+	check(ids==["wraith_0","wraith_1","wraith_2","wraith_3","echo_4","echo_5"],"encounter IDs preserve existing save keys")
 	game.flags.wraith_1=true
 	game._spawn_wraiths()
-	check(game.enemies.size()==3,"data-driven encounters respect a saved defeat")
+	check(game.enemies.size()==5,"data-driven encounters respect a saved defeat")
 	var correct := true
 	for enemy in game.enemies:
 		var found := false

@@ -30,7 +30,7 @@ func pose_change(a: Array,b: Array) -> float:
 	return result
 
 func run() -> void:
-	for action in ["move_left","move_right","move_forward","move_back","sprint","walk","attack","dodge","power","heal"]:
+	for action in ["move_left","move_right","move_forward","move_back","sprint","walk","attack","dodge","power","heal","parry"]:
 		if not InputMap.has_action(action): InputMap.add_action(action)
 	stage=Node3D.new()
 	root.add_child(stage)
@@ -91,22 +91,23 @@ func run() -> void:
 	guardian._attack_count=0
 	guardian._begin_attack(Vector3.FORWARD)
 	var rear_radius: float=0.0
-	for p: Vector3 in guardian._ring_fill.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+	for p: Vector3 in guardian._telegraph.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		p.y=0.0
 		if p.z>0 and p.length()>0.001 and Vector3.FORWARD.dot(p.normalized()) < -0.151: rear_radius=maxf(rear_radius,p.length())
-	check(rear_radius<=1.0/guardian._attack_radius+0.001,"ordinary telegraph rear area is only close-contact disc",str(rear_radius))
+	check(rear_radius>0.0 and rear_radius<=1.001,"ordinary telegraph rear area is only close-contact disc",str(rear_radius))
 	guardian._attack_count=2
 	guardian._begin_attack(Vector3.FORWARD)
 	var full_rear: bool=false
-	for p: Vector3 in guardian._ring_fill.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-		if p.z>0.95: full_rear=true
-	check(guardian._slam and full_rear,"slam telegraph retains complete damaging circle")
+	for p: Vector3 in guardian._telegraph.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if p.z>guardian._attack_radius*0.95: full_rear=true
+	check(guardian.attack_id=="slam" and full_rear,"slam telegraph retains complete damaging circle")
 	guardian.defeated.connect(func(_actor): reward_events+=1)
 	var children_before: int=stage.get_child_count()
 	guardian.restore_defeated()
 	await frames(1)
 	check(guardian.dead and not guardian.enabled and guardian.state=="dead","restored guardian is settled and nonhostile")
-	check(guardian._collision.disabled and not guardian._ring.visible and not guardian._ring_fill.visible and not guardian._tell_marks.visible,"restored guardian hides collider and telegraphs")
-	check(is_equal_approx(guardian.visual.position.y,-0.75) and is_equal_approx(guardian.visual.rotation.x,0.2),"restored guardian matches defeat end pose")
+	check(guardian._collision.disabled and not guardian._telegraph.visible,"restored guardian hides collider and telegraphs")
+	check(is_zero_approx(guardian.visual.position.y) and is_zero_approx(guardian.visual.rotation.x) and guardian._body.current_action=="yield","restored guardian matches defeat end pose")
 	check(reward_events==0 and stage.get_child_count()<=children_before,"restore emits no defeat reward or new effect")
 	for body in range(2):
 		for direction in [Vector3.BACK,Vector3.LEFT,Vector3.RIGHT]:

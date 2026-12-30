@@ -172,7 +172,35 @@ def hero_mantlepiece(i):
 def hero_mantle_0(): return hero_mantlepiece(0)
 def hero_mantle_1(): return hero_mantlepiece(1)
 
-NAMES = 'tide_crown tide_gorget tide_pauldron_l tide_pauldron_r tide_skirt tide_trident drowned_helm drowned_shield drowned_skirt drowned_cuirass hero_sword hero_mantle_0 hero_mantle_1'.split()
+def drowned_spear():
+    """A hoplite's dory: leaf point along -Y, bronze butt-spike behind."""
+    s = S(); r = R(8); s.merge(sweep([(0, y, 0) for y in np.linspace(.62, -1.10, 16)], np.linspace(.0135, .0125, 16), 'leather', 10))
+    for y in (-.98, -.52, -.05, .34): s.merge(lathe([(.014, -.030), (.0185, -.020), (.0185, .020), (.014, .030)], 'verdigris', 14, at=(0, y, 0), caps=False))
+    s.merge(lathe([(.001, .80), (.010, .70), (.018, .635), (.0145, .60)], 'verdigris', 12)); s.merge(lathe([(.0135, -1.04), (.020, -1.08), (.016, -1.15), (.010, -1.19)], 'verdigris', 14)); q = []
+    for v in np.linspace(0, 1, 18): w = .010 + .036 * math.sin(min(v * 1.35 + .10, 1) * math.pi)**1.1 if v < .62 else .046 * ((1 - v) / .38)**.80 * .86 + .0004; y = -1.17 - v * .40; h = .0085 * (1 - v * .7); q.append([[-w, y, 0], [-w * .28, y, h * .6], [0, y, h], [w * .28, y, h * .6], [w, y, 0], [w * .28, y, -h * .6], [0, y, -h], [-w * .28, y, -h * .6]])
+    s.merge(grid(np.array(q)[:, ::-1], 'verdigris', True)); s.merge(ball((0, -1.115, .017), .009, 'heart', 10)); s.merge(ball((0, -1.115, -.017), .009, 'heart', 10))
+    for k in range(9): a, y = r.uniform(0, 6.3), r.uniform(-.92, -.55); s.merge(sweep(smooth_path([(math.sin(a) * .012, y, math.cos(a) * .012), (math.sin(a) * .03, y + .05, math.cos(a) * .03), (math.sin(a + .6) * .026, y + .17 + .1 * r.random(), math.cos(a + .6) * .026)], 9), np.linspace(.006, .0016, 9), 'kelp', 5))
+    return s, {}
+def choir_halo():
+    """Pipes of a drowned organ, fanned behind the shoulders of the singer."""
+    s = S(); r = R(9)
+    for k, a in enumerate(np.linspace(-1.12, 1.12, 11)):
+        l = .56 + .20 * math.cos(a * 1.3) + .05 * (k % 2); d = np.array([math.sin(a), math.cos(a), -.20]); d /= np.linalg.norm(d); foot = np.array([math.sin(a) * .13, 1.36 + math.cos(a) * .05, -.215]); top = foot + d * l; rad = .021 - .0035 * abs(a)
+        s.merge(sweep([foot + d * l * t for t in np.linspace(0, 1, 12)], [rad * (.72 + .28 * min(t * 5, 1)) * (1.30 if t > .97 else 1) for t in np.linspace(0, 1, 12)], 'verdigris', 12)); s.merge(ball(top, rad * .92, 'heart', 9)); m = foot + d * l * .34; s.merge(ball(m + np.array([0, 0, rad * .75]), rad * .50, 'void', 8))
+    for q, w in ((.18, .013), (.34, .010)): s.merge(sweep(smooth_path([(math.sin(a) * (.13 + q), 1.36 + math.cos(a) * (.05 + q), -.215 - .2 * q) for a in np.linspace(-1.2, 1.2, 13)], 40), w, 'bronze', 8))
+    s.merge(sweep(smooth_path([(-.155, 1.44, .02), (-.150, 1.47, -.10), (0, 1.475, -.165), (.150, 1.47, -.10), (.155, 1.44, .02), (.08, 1.385, .115), (0, 1.365, .135), (-.08, 1.385, .115), (-.155, 1.44, .02)], 60), .020, 'verdigris', 10))
+    for k in range(20): a = r.uniform(-1.1, 1.1); q = r.uniform(.15, .5); s.merge(lathe([(.012, 0), (.009, .009), (.004, .010), (.003, .006)], 'barnacle', 8), (math.sin(a) * (.13 + q), 1.36 + math.cos(a) * (.05 + q), -.20 - .2 * q), 0, r.uniform(.8, 1.6), math.pi / 2)
+    return s, {}
+def reef(seed, spread, tall, stems):
+    s = S(); r = R(seed); tips = []
+    for k in range(stems):
+        a = k * 2.4 + r.uniform(-.4, .4); q = spread * math.sqrt((k + .3) / stems); lean = np.array([math.sin(a) * .55 * q / spread, 1, math.cos(a) * .55 * q / spread]); coral(s, (math.sin(a) * q, -.25, math.cos(a) * q), tuple(lean / np.linalg.norm(lean)), tall * r.uniform(.55, 1) * (1 - .3 * q / spread), .085 * tall, 2, r, tips)
+    for p, _ in tips: s.merge(ball(p, .030 * tall, 'pearl', 6))
+    return s, {'ao_dist': .5}
+def reef_a(): return reef(11, .75, .95, 6)
+def reef_b(): return reef(12, .95, .62, 8)
+
+NAMES = 'tide_crown tide_gorget tide_pauldron_l tide_pauldron_r tide_skirt tide_trident drowned_helm drowned_shield drowned_skirt drowned_cuirass hero_sword hero_mantle_0 hero_mantle_1 drowned_spear choir_halo reef_a reef_b'.split()
 args = sys.argv[sys.argv.index('--') + 1:]
 if args == ['list']: print('NAMES', ' '.join(NAMES))
 else:

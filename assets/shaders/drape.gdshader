@@ -11,6 +11,7 @@ uniform float tatter = 0.35;
 uniform float sway = 0.05;
 uniform float travel = 0.0;
 uniform float flash = 0.0;
+uniform float camera_visibility = 1.0;
 varying vec2 weave;
 void vertex() {
 	float v = UV.y;
@@ -27,7 +28,7 @@ void fragment() {
 	float grain = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))));
 	float n = vnoise(vec2(weave.x * 34.0, v * 7.0 - TIME * 0.5)) * 0.6 + vnoise(vec2(weave.x * 90.0, v * 17.0 - TIME * 0.9)) * 0.4;
 	float hem = 1.0 - smoothstep(1.0 - tatter, 1.02, v + (n - 0.5) * tatter * 1.3);
-	if (hem < grain * 0.96 + 0.02) discard;
+	if (hem * camera_visibility < grain * 0.96 + 0.02) discard;
 	float sea = smoothstep(turn - 0.28, turn + 0.30, v + (n - 0.5) * 0.34);
 	vec3 color = mix(upper.rgb * (0.85 + 0.25 * vnoise(weave * vec2(120.0, 40.0))), lower.rgb, sea);
 	float facing = clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);

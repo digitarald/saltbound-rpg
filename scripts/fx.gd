@@ -3,7 +3,6 @@ extends Node3D
 ## Combat radii and timings live in the actors; these meshes never deal damage.
 
 const SURGE: Shader = preload("res://assets/shaders/fx_surge.gdshader")
-const BLADE: Shader = preload("res://assets/shaders/fx_blade.gdshader")
 
 static func reduced_motion(parent: Node) -> bool:
 	var current: Node = parent
@@ -140,6 +139,7 @@ static func damage_number(parent: Node3D, at: Vector3, amount: int, color: Color
 	if not is_instance_valid(parent) or not parent.is_inside_tree():
 		return
 	var label: Label3D = Label3D.new()
+	label.add_to_group("damage_numbers")
 	label.text = str(amount)
 	label.font = load("res://assets/fonts/ZillaSlab-Regular.ttf")
 	label.font_size = 54
@@ -156,43 +156,6 @@ static func damage_number(parent: Node3D, at: Vector3, amount: int, color: Color
 	tween.tween_property(label, "modulate:a", 0.0, 0.8).set_delay(0.15)
 	tween.chain().tween_callback(label.queue_free)
 
-static func slash(parent: Node3D, at: Vector3, angle: float, color: Color) -> void:
-	var root: Node3D = _root(parent, at + Vector3.UP * 1.08)
-	if root == null:
-		return
-	root.rotation = Vector3(-0.30, angle, 0.42)
-	var wake := MeshInstance3D.new()
-	wake.mesh = _wake_arc()
-	var material := ShaderMaterial.new()
-	material.shader = BLADE
-	material.set_shader_parameter("tint", color)
-	wake.material_override = material
-	wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(wake)
-	var tween: Tween = root.create_tween().set_parallel(true)
-	tween.tween_method(func(value: float) -> void: material.set_shader_parameter("progress", value), 0.12, 1.0, 0.27)
-	if not reduced_motion(parent):
-		tween.tween_property(root, "scale", Vector3.ONE * 1.10, 0.27).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.chain().tween_callback(root.queue_free)
-	flash(parent, at + Vector3.UP, color, 0.4)
-
-static var _wake_mesh: ArrayMesh
-static func _wake_arc() -> ArrayMesh:
-	if _wake_mesh != null: return _wake_mesh
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 40:
-		for corner: Vector2i in [Vector2i(0,0), Vector2i(1,0), Vector2i(1,1), Vector2i(0,0), Vector2i(1,1), Vector2i(0,1)]:
-			var t := float(i + corner.x) / 40.0
-			var theta := lerpf(1.45, -1.45, t)
-			var r := 2.05 if corner.y == 1 else 0.90
-			surface.set_uv(Vector2(t, corner.y))
-			surface.set_normal(Vector3.UP)
-			surface.add_vertex(Vector3(sin(theta) * r, 0.30 * (t - 0.5), -cos(theta) * r))
-	_wake_mesh = surface.commit()
-	return _wake_mesh
-
-## Four vertices across the width preserve a glowing core and soft outer edges.
 static func _ribbon_arc(radius: float, width: float, start: float, end: float, segments: int, rise: float) -> ArrayMesh:
 	var surface: SurfaceTool = SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)

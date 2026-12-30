@@ -2,7 +2,24 @@
 
 Checked December 30, 2026 with Godot 4.7.2 stable, its official single-threaded web template (checksum matched `.github/godot-release.json`) and embedded Chromium 156 on an Apple M4 Pro. The [1.5 review](history/WEB_VERIFICATION_V1_5.md) is kept for comparison.
 
-## In the browser
+## Combat and story scenes
+
+Checked in the same browser after the combat, scene and sound work was combined. Played: the arrival, Thessa's awakening, both endings, a lancer fight, and Thessa's fight with lock-on. No engine, script or shader errors were logged. Her second phase, the cantor, a landed parry and a perfect dodge were checked in the native build and by the suites, not in the browser.
+
+| Scene, 2560 × 1440 canvas | Median | 95th percentile |
+| --- | ---: | ---: |
+| Title | 9.2 ms | 17.1 ms |
+| Arrival scene | 8.4 ms | 17.6 ms |
+| Awakening scene | 8.4 ms | 17.3 ms |
+| Freed ending, harbor flooding | 8.5 ms | 17.5 ms |
+| Lancer fight by the bell | 16.6 ms | 24.1 ms |
+| Thessa's fight | 8.8 ms | 17.3 ms |
+
+These are short samples of 2 to 12 seconds, so compare them with the table below only loosely. The longest single frame was 100 ms.
+
+Two faults found this way are fixed and now have checks: a new story was not saved until after the opening conversation, and lock-on failed from the steps below the court.
+
+## In the browser, before combat and sound changed
 
 Played from `python3 tools/web.py serve`: title, character creator, opening dialogue, walking from the harbor, sword and gift, a restored save, the boss fight and the pause menu. The picture matches the native build, with no shader or engine errors. This embedded browser refuses mouse capture, so the fallback notice appeared, and captured mouse look was not tested.
 
@@ -21,26 +38,30 @@ Measured after the character overhaul. Medians are within 1 ms of the build befo
 
 The first browser run took 33.7 ms on the title. The 3D view is now capped at about 2.3 million pixels, or 1.25 million with dense vegetation off. Text stays at full density.
 
-**Loading, without download time:** about 28 s on a first visit and 6 s on a return visit. Nearly all of the first is the browser compiling 243 shader programs (205 before skin, eyes, hair and clothing got their own shaders) one by one. `scripts/nacre/warmup.gd` does this behind the loading page and reports progress. Before that, the page froze for 19 s and combat would have compiled more shaders mid-fight. The longest remaining stall is 7.3 s, while the world is built. Entering the boss fight caused one 0.7 s hitch.
+**Loading, without download time, measured before the new combat shaders and sound:** about 28 s on a first visit and 6 s on a return visit. Nearly all of the first is the browser compiling 243 shader programs (205 before skin, eyes, hair and clothing got their own shaders) one by one. `scripts/nacre/warmup.gd` does this behind the loading page and reports progress. Before that, the page froze for 19 s and combat would have compiled more shaders mid-fight. The longest remaining stall is 7.3 s, while the world is built. Entering the boss fight caused one 0.7 s hitch.
 
 The first-visit figure comes from a test page that altered every shader on each load to defeat browser caches.
 
 ## Gameplay checks
 
-All suites of `tools/web.py test --full` passed, run side by side with that tool's own failure rules: **845 passed, 0 failed**.
+All 21 suites that `tools/web.py test --full` runs passed, run side by side with that tool's own failure rules: **1,187 passed, 0 failed**. In one earlier run, two input-timing checks in the controls suite failed while a web export was running at the same time. The suite then passed on its own three times and in the final full run.
 
 | Suite | Passed |
 | --- | ---: |
-| Adventure integration | 119 |
+| Adventure integration | 123 |
+| Combat | 50 |
+| Story scenes | 42 |
 | Controls and camera | 57 |
-| Animation regression | 220 |
+| Animation regression | 226 |
 | Tide, Ember and Veil routes | 126 |
+| Sound and acoustics | 125 |
+| Voice, dialogue camera and performance | 82 |
 | Focused control fixes | 32 |
 | Focused combat fixes | 81 |
 | Story/save fixes | 41 |
 | Save isolation smoke | 3 |
 | World fixes | 31 |
-| Interface/layout fixes | 91 |
+| Interface/layout fixes | 124 |
 | Web behavior contract | 15 |
 | Terrain/save restoration | 29 |
 
@@ -48,7 +69,7 @@ The world suite has 31 checks, down from 44. It was rewritten because it inspect
 
 ## Download
 
-The pack is 96 MB and the engine `.wasm` 40 MB (about 10 MB gzipped). The pack is mostly compressed already, so HTTP compression will not shrink it much. The pack passes `tools/check_export.gd` from an isolated folder.
+The pack is 114 MB, up from 96 MB, mostly from recorded voices and sound, and the engine `.wasm` 40 MB (about 10 MB gzipped). The pack is mostly compressed already, so HTTP compression will not shrink it much. The pack passes `tools/check_export.gd` from an isolated folder.
 
 ## Native frame time
 
@@ -59,4 +80,4 @@ Average over 90 frames, 1280 × 720, vsync off, full detail, native: 11.2–16.4
 - Safari, Firefox and Windows. Shader compilation there can be slower than on this Mac.
 - The hosted site: real download time and save persistence.
 - Low-end GPUs, and GPUs without S3TC texture support.
-- Captured mouse look, physical controllers, audio latency and long sessions.
+- Captured mouse look, physical controllers and their vibration, audio latency and long sessions.

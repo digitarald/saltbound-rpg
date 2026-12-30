@@ -63,6 +63,9 @@ func run(adventure: Node) -> void:
 	await _capture("02-character")
 	game.ui.new_game.emit(custom)
 	await _frames(3)
+	_record("arrival opens on a skippable scene",game.mode=="scene" and not game.hero.enabled,str(game.mode))
+	game.skip_scene()
+	await _frames(3)
 	_record("new journey preserves custom profile", game.mode == "dialogue" and game.hero.profile == custom, str(game.mode))
 	_record("arrival pauses gameplay", not game.hero.enabled, "")
 	await _assert_modal_input_gating("arrival dialogue")
@@ -100,7 +103,7 @@ func run(adventure: Node) -> void:
 	_record("keeper interaction", game.mode == "dialogue" and game.current_dialogue == "keeper", str(game.current_dialogue))
 	game.ui.choice_selected.emit("accept_contract")
 	await _frames(2)
-	_record("contract spawns investigation encounters", bool(game.flags.get("contract", false)) and game.enemies.size() == 4, str(game.enemies.size()))
+	_record("contract spawns investigation encounters", bool(game.flags.get("contract", false)) and game.enemies.size() == load("res://content/island.gd").ENCOUNTERS.size(), str(game.enemies.size()))
 	game.hero.invulnerable = true
 	var first = game.enemies[0]
 	_place(first.position + Vector3(0, 0, 2.0))
@@ -254,6 +257,9 @@ func run(adventure: Node) -> void:
 	_record("preparation returns to guardian before combat",game.mode=="dialogue" and game.current_dialogue=="guardian" and game._dialogue_data==guardian_context and not game.flags.get("hunt_started",false),"")
 	game.ui.choice_selected.emit("begin_hunt")
 	await _frames(3)
+	_record("Thessa wakes before the fight begins",game.mode=="scene" and game.boss.dormant,str(game.mode))
+	game.skip_scene()
+	await _frames(3)
 	_record("boss encounter begins", game.mode == "play" and is_instance_valid(game.boss) and game.boss.kind == "guardian", "")
 	await _capture("05-sanctuary")
 	game.hero.invulnerable = false
@@ -267,6 +273,8 @@ func run(adventure: Node) -> void:
 	game.hero.invulnerable = true
 	game.boss.receive_hit(game.boss.max_health * 0.51,game.hero.position,1.5)
 	await _frames(3)
+	_record("breaking her chains interrupts the fight",game.mode=="scene",str(game.mode))
+	game.skip_scene()
 	_record("guardian enters second phase", game.boss.phase == 2 and not game.boss.dead, str(game.boss.phase))
 	# Actual actor hit/death signals must carry completion into quest logic.
 	game.boss.receive_hit(1000.0, game.hero.position, 0.2)
@@ -275,11 +283,16 @@ func run(adventure: Node) -> void:
 	await _capture("06-final-choice")
 	game.ui.choice_selected.emit("spare")
 	await _frames(3)
+	_record("release plays out before the last words",game.mode=="scene",str(game.mode))
+	game.skip_scene()
+	await _frames(3)
 	_record("release ending", game.mode == "ending" and bool(game.flags.get("spared",false)), str(game.mode))
 	await _capture("07-release-ending")
 	game.flags.erase("spared")
 	game._show_dialogue("guardian_choice")
 	game.ui.choice_selected.emit("sever")
+	await _frames(3)
+	game.skip_scene()
 	await _frames(3)
 	_record("sever ending", game.mode == "ending" and game.flags.has("spared") and not bool(game.flags.spared), str(game.mode))
 	await _capture("08-sever-ending")
@@ -436,6 +449,7 @@ func _test_optional_preparation() -> void:
 	_record("Moonwell offers entrance without oil",game.current_dialogue=="altar" and _choice_available("begin_hunt") and not game.flags.get("oil",false),"")
 	game.ui.choice_selected.emit("begin_hunt")
 	game.ui.choice_selected.emit("begin_hunt")
+	game.skip_scene()
 	_record("unprepared player can begin the guardian encounter",game.mode=="play" and game.flags.get("hunt_started",false) and is_instance_valid(game.boss) and not game.boss.dead and not game.hero.oil_active,"")
 
 func _assert_authored_model(visual: Node3D, label: String) -> void:

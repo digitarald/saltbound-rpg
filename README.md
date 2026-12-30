@@ -42,8 +42,10 @@ Import `project.godot` in Godot for the quickest edit/run loop. The editor uses 
 | Encounters, checkpoints or interaction locations | `content/island.gd` |
 | Initial character or settings | `content/defaults.gd` |
 | Keyboard, mouse or controller bindings | `content/controls.gd` |
-| Movement, stamina or attack behavior | `scripts/hero.gd`, `scripts/action_timing.gd` |
+| Movement, stamina, parry or lock-on | `scripts/hero.gd`, `scripts/action_timing.gd` |
+| Enemy strikes: reach, timing, damage, parry or dodge | `content/attacks.gd` |
 | Enemy behavior and telegraphs | `scripts/enemy.gd` |
+| Story scenes and what the endings do to the harbor | `scripts/story_scene.gd`, `scripts/nacre/aftermath.gd` |
 | Camera orbit and collision | `scripts/camera_rig.gd` |
 | Character appearance and animation blending | `scripts/character_visual.gd`, `scripts/character_motion.gd` |
 | Scenery, architecture, vegetation and lighting | `scripts/world.gd`, `scripts/nacre/`, `assets/shaders/`, `tools/forge/`, [rendering guide](docs/RENDERING.md) |
@@ -75,6 +77,7 @@ Do not double-click `index.html`; use HTTP(S). Test the final hosted URL too. De
 | Move / look | WASD or arrows / mouse or right stick |
 | Sprint / walk | Shift or left-stick press / V |
 | Strike / dodge | Left click, J or F / Space |
+| Parry / lock on | X or G / T (flick the mouse to switch target) |
 | Gift / ambrosia | R or right click / C |
 | Interact / divine sight | E / Q |
 | Journal / pause | Tab or I / Escape |

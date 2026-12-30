@@ -6,6 +6,7 @@ static func install() -> void:
 		"move_left":[KEY_A,KEY_LEFT],"move_right":[KEY_D,KEY_RIGHT],
 		"sprint":[KEY_SHIFT],"walk_toggle":[KEY_V],"dodge":[KEY_SPACE],"attack":[KEY_J,KEY_F],
 		"power":[KEY_R],"heal":[KEY_C],"interact":[KEY_E],"sight":[KEY_Q],
+		"parry":[KEY_X,KEY_G],"lock_on":[KEY_T],
 		"journal":[KEY_TAB,KEY_I],"pause":[KEY_ESCAPE]
 	}
 	for action in keys:
@@ -21,7 +22,7 @@ static func install() -> void:
 	var power_mouse := InputEventMouseButton.new()
 	power_mouse.button_index = MOUSE_BUTTON_RIGHT
 	InputMap.action_add_event("power",power_mouse)
-	var joy_buttons := {"attack":JOY_BUTTON_X,"dodge":JOY_BUTTON_A,"power":JOY_BUTTON_Y,"heal":JOY_BUTTON_DPAD_UP,"interact":JOY_BUTTON_B,"pause":JOY_BUTTON_START,"journal":JOY_BUTTON_BACK,"sight":JOY_BUTTON_LEFT_SHOULDER,"sprint":JOY_BUTTON_LEFT_STICK}
+	var joy_buttons := {"attack":JOY_BUTTON_X,"dodge":JOY_BUTTON_A,"power":JOY_BUTTON_Y,"heal":JOY_BUTTON_DPAD_UP,"interact":JOY_BUTTON_B,"pause":JOY_BUTTON_START,"journal":JOY_BUTTON_BACK,"sight":JOY_BUTTON_LEFT_SHOULDER,"sprint":JOY_BUTTON_LEFT_STICK,"parry":JOY_BUTTON_RIGHT_SHOULDER,"lock_on":JOY_BUTTON_RIGHT_STICK}
 	for action in joy_buttons:
 		var ev := InputEventJoypadButton.new()
 		ev.button_index = joy_buttons[action]

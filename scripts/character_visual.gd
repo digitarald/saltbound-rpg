@@ -6,6 +6,8 @@ const SKINS := [Color("#cb9b7b"), Color("#94634a"), Color("#66422f"), Color("#e0
 const HAIRS := [Color("#2a2322"), Color("#583a28"), Color("#c6a26a"), Color("#8c4527"), Color("#c9c8c4"), Color("#4a5a70")]
 const CLOAKS := [Color("#197f84"), Color("#754765"), Color("#355c89"), Color("#bd7148"), Color("#537863"), Color("#bdad7a")]
 const BUNDLE_PATHS: Array[String] = ["res://assets/characters/hero_0.scn", "res://assets/characters/hero_1.scn"]
+## Moves authored for this game (tools/forge/moves.gd) beside the licensed bank.
+const MOVES: Array[String] = ["res://assets/characters/moves_0.res", "res://assets/characters/moves_1.res"]
 const TEXTURES := "res://assets/characters/textures/"
 const SKIN_SHADER: Shader = preload("res://assets/shaders/skin.gdshader")
 const HAIR_SHADER: Shader = preload("res://assets/shaders/hair.gdshader")
@@ -111,7 +113,8 @@ func _load_model() -> void:
 		return
 	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	animation_player.playback_default_blend_time = 0.14
-	_clips = model.get_meta("saltbound_clips",{})
+	_clips = (model.get_meta("saltbound_clips",{}) as Dictionary).duplicate(true)
+	_learn_moves()
 	_fuse_outfit()
 	_cache_appearance_targets()
 	_build_travel_mantle()
@@ -121,6 +124,19 @@ func _load_model() -> void:
 	motion = Motion.new()
 	motion.setup(model,skeleton,animation_player,_clips,_loaded_body)
 	motion.footstep.connect(func(side: float): footstep.emit(side))
+
+func _learn_moves() -> void:
+	var library: AnimationLibrary = load(MOVES[_loaded_body])
+	animation_player.add_animation_library(&"moves",library)
+	var ids := Array(library.get_animation_list()).map(func(id: StringName) -> String: return str(id))
+	ids.sort()
+	for id: String in ids:
+		# attack_1 is a second attack; riposte and kneel are moves of their own.
+		var stem := id.get_slice("_",0)
+		var known: Array = _clips.get(stem,[])
+		if known is not Array: known = [known]
+		known.append(StringName("moves/"+id))
+		_clips[stem] = known
 
 ## Every separately skinned piece costs its own GPU skinning pass each frame.
 ## Pieces that share a material and compatible bindings become one surface.

@@ -56,7 +56,7 @@ func begin(id: String, camera: Camera3D, hero: CharacterBody3D, keeper: Node3D, 
 		if mirror: angle = -angle
 		var offset := facing.rotated(Vector3.UP, angle) * distance + Vector3.UP * .035
 		_frame(eyes, offset, 32.0 if intimate else 35.0, Vector2(.57 if mirror else .43, .24))
-	elif id == "guardian_choice" and is_instance_valid(boss):
+	elif id in ["guardian", "guardian_choice"] and is_instance_valid(boss):
 		_guardian(boss.visual)
 	else:
 		_cutaway(id)
@@ -143,7 +143,7 @@ func _cutaway(id: String) -> void:
 		"clues_complete":
 			_frame(_at(0, -55, 6.65), Vector3(2.18, -1.16, 24.45), 51.0)
 		"echo", "guardian", "guardian_choice":
-			# Before the hunt Thessa exists only in the sanctuary mosaic.
+			# Until she can be approached, Thessa is only the sanctuary mosaic.
 			_frame(_at(0, -45, 4.05) + Vector3(-.65, .49, -17.12), Vector3(-.92, -.20, 5.98), 41.0, Vector2(.43, .29))
 		_:
 			_framed = false

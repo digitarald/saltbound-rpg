@@ -60,7 +60,7 @@ void fragment() {
 
 	vec3 albedo = meadow * weight.x + pa.rgb * weight.y + sa.rgb * weight.z + ra.rgb * weight.w;
 	vec4 detail = gb * weight.x + pb * weight.y + sb * weight.z + rb * weight.w;
-	float wet = light.b * (1.0 - smoothstep(0.6, 2.4, world.y + 1.4));
+	float wet = light.b * (1.0 - smoothstep(0.6, 2.4, world.y - sea_level));
 	albedo *= mix(1.0, 0.46, wet);
 	// Rain channels carry darker silt down the slopes.
 	albedo *= 1.0 - light.a * 0.26 * weight.w;

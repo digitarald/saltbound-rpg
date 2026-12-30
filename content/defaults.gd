@@ -9,5 +9,6 @@ const SETTINGS := {
 	"story_mode":false, "muted":false, "voice_enabled":true, "voice_volume":0.85,
 	"music_volume":0.8, "ambience_volume":0.8, "effects_volume":0.8,
 	"subtitles":true, "reduced_motion":false, "large_text":false, "showcase_environment":true,
+	"vibration":true,
 	"look_sensitivity":1.0, "invert_y":false
 }

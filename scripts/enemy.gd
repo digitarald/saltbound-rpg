@@ -1,10 +1,22 @@
 extends CharacterBody3D
-## Telegraph-driven encounter AI with an interruptible hunt and a two-phase guardian.
+## Telegraph-driven encounter AI: three drowned fighters and a two-phase guardian.
+## What each strike does lives in content/attacks.gd.
 signal defeated(enemy)
+## The guardian has broken half her chains; the director may stage it.
+signal unbound(enemy)
 const Effects = preload("res://scripts/fx.gd")
 const Visual = preload("res://scripts/character_visual.gd")
 const Regalia = preload("res://scripts/nacre/regalia.gd")
 const Melee = preload("res://scripts/melee_contact.gd")
+const Attacks = preload("res://content/attacks.gd")
+const Topography = preload("res://content/topography.gd")
+const Trail = preload("res://scripts/nacre/blade_trail.gd")
+const Bolt = preload("res://scripts/salt_bolt.gd")
+const Undertow = preload("res://scripts/undertow.gd")
+const TELEGRAPH: Shader = preload("res://assets/shaders/telegraph.gdshader")
+## Coral can be turned aside with a parry; gold can only be dodged.
+const TURNABLE := Color("#ff6a4a")
+const HEAVY := Color("#ffbf45")
 var kind: String = "wraith"
 var target: Node3D
 var enabled: bool = true
@@ -22,13 +34,23 @@ var _render_clock: float = 0.0
 var _attack_count: int = 0
 var _strike_remaining: float = 0.0
 var _attack_radius: float = 2.7
-var _slam: bool = false
+## The strike in progress or most recently thrown; see content/attacks.gd.
+var attack: Dictionary = {}
+var attack_id := ""
+var spec: Dictionary = {}
+## A scene is moving this body; the fight itself stays suspended.
+var staged := false
+## Chained and asleep. She can be seen from the Moonwell long before the hunt.
+var dormant := false
+var _chain: Array = []
+var _jolt := Vector2.ZERO
+var _trail: MeshInstance3D
+var _weapon: MeshInstance3D
 var _facing: Vector3 = Vector3.FORWARD
-var _ring: MeshInstance3D
-var _ring_fill: MeshInstance3D
+var _telegraph: MeshInstance3D
+var _tell: ShaderMaterial
 var _health_bar: MeshInstance3D
 var _glow_mat: StandardMaterial3D
-var _tell_mat: StandardMaterial3D
 var _light: OmniLight3D
 var _collision: CollisionShape3D
 var regalia: RefCounted
@@ -40,7 +62,6 @@ var _swing_at := 0.0
 var _configured: bool = false
 var _spawn_position: Vector3
 var _wake: MeshInstance3D
-var _tell_marks: Node3D
 var _motion_quiet: bool = false
 var _visual_settings_clock: float = 0.0
 var _avoid_side: float = 1.0
@@ -49,9 +70,10 @@ func configure(type: String, at: Vector3) -> void:
 	kind = type
 	position = at
 	_spawn_position = at
-	max_health = 480.0 if kind == "guardian" else 54.0
+	spec = Attacks.FIGHTERS.get(kind, Attacks.FIGHTERS.wraith)
+	max_health = spec.health
 	health = max_health
-	display_name = "Thessa · The Bound Tide" if kind == "guardian" else "Salt-woken"
+	display_name = spec.name
 	if is_inside_tree():
 		_build()
 	_configured = true
@@ -69,51 +91,32 @@ func _build() -> void:
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
+	if spec.is_empty(): spec = Attacks.FIGHTERS.get(kind, Attacks.FIGHTERS.wraith)
 	regalia = Regalia.new()
 	visual = Node3D.new()
 	add_child(visual)
 	_collision = CollisionShape3D.new()
 	var shape: CapsuleShape3D = CapsuleShape3D.new()
-	shape.radius = 1.0 if kind == "guardian" else 0.42
-	shape.height = 3.8 if kind == "guardian" else 2.0
+	shape.radius = spec.radius
+	shape.height = spec.height
 	_collision.shape = shape
 	_collision.position.y = shape.height * 0.5
 	add_child(_collision)
 	_glow_mat = _mat(Color("#8debd8"), 0.1, true)
-	_tell_mat = _mat(Color("#ef8d68"), 0.0, true)
-	_tell_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_tell_mat.albedo_color.a = 0.85
-	if kind == "guardian":
-		_build_guardian()
-	else:
-		_build_wraith()
-	_ring = MeshInstance3D.new()
-	var ring_mesh: TorusMesh = TorusMesh.new()
-	ring_mesh.inner_radius = 0.96
-	ring_mesh.outer_radius = 1.0
-	ring_mesh.rings = 64
-	ring_mesh.ring_segments = 6
-	_ring.mesh = ring_mesh
-	_ring.material_override = _tell_mat
-	_ring.position.y = 0.07
-	_ring.visible = false
-	add_child(_ring)
-	_ring_fill = MeshInstance3D.new()
-	var fill_mesh: CylinderMesh = CylinderMesh.new()
-	fill_mesh.top_radius = 1
-	fill_mesh.bottom_radius = 1
-	fill_mesh.height = 0.012
-	fill_mesh.radial_segments = 48
-	_ring_fill.mesh = fill_mesh
-	var fill_mat: StandardMaterial3D = _mat(Color("#f37653"), 0, true)
-	fill_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	fill_mat.albedo_color.a = 0.09
-	fill_mat.emission_energy_multiplier = 0.5
-	_ring_fill.material_override = fill_mat
-	_ring_fill.position.y = 0.045
-	_ring_fill.visible = false
-	add_child(_ring_fill)
-	_build_telegraph_details()
+	match kind:
+		"guardian": _build_guardian()
+		"lancer": _build_lancer()
+		"cantor": _build_cantor()
+		_: _build_wraith()
+	_telegraph = MeshInstance3D.new()
+	_telegraph.name = "Telegraph"
+	_telegraph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_tell = ShaderMaterial.new()
+	_tell.shader = TELEGRAPH
+	_telegraph.material_override = _tell
+	_telegraph.visible = false
+	add_child(_telegraph)
+	if is_instance_valid(_weapon): _trail = Trail.attach(self, _weapon, Color("ffd9a0") if kind == "guardian" else regalia.glow.lerp(Color.WHITE, .45), .55)
 	_light = OmniLight3D.new()
 	_light.position.y = 2.4 if kind == "guardian" else 1.3
 	_light.light_color = Color("#69d7ce")
@@ -148,52 +151,48 @@ func _physics_process(delta: float) -> void:
 	var to_target: Vector3 = target.global_position - global_position
 	to_target.y = 0
 	var distance: float = to_target.length()
-	if distance > (27.0 if kind == "guardian" else 15.0) and state != "windup":
+	if distance > float(spec.sight) and state != "windup":
 		state = "idle"
 		velocity = Vector3.ZERO
 		return
 	if is_instance_valid(_health_bar):
 		_health_bar.get_parent().visible = distance < 11.0
 	if kind == "guardian" and health <= max_health * 0.5 and phase == 1:
-		phase = 2
-		_glow_mat.albedo_color = Color("#f3bd85")
-		_glow_mat.emission = Color("#f3bd85")
-		_light.light_color = Color("#f3bd85")
-		Effects.gift(get_parent(), global_position, 0, 7.0)
-		regalia.set_glow(Color("#ff9a4a"))
-		Effects.burst(get_parent(), global_position + Vector3.UP * 2.5, Color("#efbc88"), 32)
-		_ring.visible = false
-		_ring_fill.visible = false
-		state = "recover"
-		_state_time = 1.4
+		_unbind()
+		return
 	match state:
 		"idle", "chase":
 			state = "chase"
-			var stop_distance: float = 3.2 if kind == "guardian" else 1.8
-			if distance > stop_distance or not Melee.has_clear_path(self,target):
-				var speed: float = (2.1 + (phase-1) * 0.5) if kind == "guardian" else 2.7
-				var approach: Vector3 = _clear_approach(to_target.normalized(),distance)
-				if kind != "guardian" and distance < 4.0 and approach.dot(to_target.normalized())>0.98:
+			var next: Dictionary = Attacks.ATTACKS[_plan()[0]]
+			var toward := to_target.normalized()
+			var clear: bool = Melee.has_clear_path(self,target)
+			var keep: float = spec.get("keep",0.0)
+			if distance > float(next.start) or not clear:
+				var speed: float = float(spec.speed) + (phase-1) * 0.5
+				var approach: Vector3 = _clear_approach(toward,distance)
+				if kind != "guardian" and distance < 4.0 and approach.dot(toward)>0.98:
 					approach = (approach + approach.cross(Vector3.UP) * sin(_clock * 0.7) * 0.20).normalized()
 				velocity.x = approach.x * speed
 				velocity.z = approach.z * speed
 				visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-approach.x, -approach.z), delta * 5.0)
+			elif _state_time <= 0 and _may_strike(next):
+				velocity.x = 0.0
+				velocity.z = 0.0
+				_begin_attack(toward)
 			else:
-				velocity.x = move_toward(velocity.x, 0, delta * 15)
-				velocity.z = move_toward(velocity.z, 0, delta * 15)
-				if _state_time <= 0:
-					_begin_attack(to_target.normalized())
+				# Hold the measure: give ground when crowded, otherwise circle.
+				var drift := Vector3.ZERO
+				if distance < keep: drift = _clear_approach(-toward,3.0) * float(spec.speed)
+				elif kind != "guardian": drift = toward.cross(Vector3.UP) * _avoid_side * 0.95
+				velocity.x = move_toward(velocity.x, drift.x, delta * 15)
+				velocity.z = move_toward(velocity.z, drift.z, delta * 15)
+				visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-toward.x, -toward.z), delta * 6.0)
 		"windup":
 			velocity.x = 0
 			velocity.z = 0
-			var duration: float = _windup_duration()
-			var progress: float = clampf(1.0 - _state_time / duration, 0.0, 1.0)
-			_ring.scale = Vector3.ONE * _attack_radius
-			_ring_fill.scale = Vector3.ONE * _attack_radius * progress
-			_tell_mat.emission_energy_multiplier = 0.8 + progress * 1.3
-			_tell_marks.rotation.y = 0.0 if _motion_quiet else _clock * (0.14 if phase == 1 else -0.22)
-			_tell_marks.position.y = 0.008 + progress * (0.012 if _slam else 0.004)
-			_light.light_color = Color("#f59979")
+			var progress: float = clampf(1.0 - _state_time / _windup_duration(), 0.0, 1.0)
+			_tell.set_shader_parameter("progress", progress)
+			_light.light_color = HEAVY if not attack.parry else TURNABLE
 			_light.light_energy = 0.8 + progress
 			if _state_time <= 0:
 				_resolve_attack()
@@ -201,8 +200,12 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0, delta * 16)
 			velocity.z = move_toward(velocity.z, 0, delta * 16)
 			if _state_time <= 0:
-				state = "chase"
-				_state_time = 0.12
+				if not _chain.is_empty() and distance < float(attack.reach) + 1.4: _begin_attack(to_target.normalized())
+				else:
+					_chain.clear()
+					state = "chase"
+					# Company takes turns; a duel presses on.
+					_state_time = 0.12 if kind == "guardian" else 0.35
 		"stagger":
 			velocity.x = move_toward(velocity.x, 0, delta * 9)
 			velocity.z = move_toward(velocity.z, 0, delta * 9)
@@ -222,57 +225,115 @@ func _physics_process(delta: float) -> void:
 		_light.light_color = _glow_mat.emission
 
 func _process(delta: float) -> void:
-	if dead or not enabled: return
+	if not enabled and not staged: return
 	_render_clock+=delta
 	_idle_animation(delta)
+	if kind == "guardian":
+		var rig: Skeleton3D = _body.skeleton
+		var hip := rig.find_bone("pelvis")
+		regalia.set_drop(maxf(rig.get_bone_global_rest(hip).origin.y-rig.get_bone_global_pose(hip).origin.y,0.0))
+
+## The next combination, chosen by rhythm rather than chance: a fight can be learned.
+func _plan() -> Array:
+	if not _chain.is_empty(): return _chain
+	var patterns: Array = Attacks.PATTERNS.get("guardian_unbound" if phase == 2 else kind, Attacks.PATTERNS.wraith)
+	return patterns[_attack_count % patterns.size()]
+
+## One blade at a time. Singers may join in over a friend's shoulder.
+func _may_strike(next: Dictionary) -> bool:
+	if next.get("bolt", false): return true
+	for other: Node in get_tree().get_nodes_in_group("enemies"):
+		if other == self or bool(other.get("dead")) or other.get("state") != "windup": continue
+		if not (other.get("attack") as Dictionary).get("bolt", false) and global_position.distance_to(other.global_position) < 12.0: return false
+	return true
 
 func _begin_attack(direction: Vector3) -> void:
+	if _chain.is_empty():
+		_chain = _plan().duplicate()
+		_attack_count += 1
+	attack_id = _chain.pop_front()
+	attack = Attacks.ATTACKS[attack_id]
 	state = "windup"
-	_attack_count += 1
-	_slam = kind == "guardian" and _attack_count % (2 if phase == 2 else 3) == 0
-	_attack_radius = (5.6 if _slam else 3.8) if kind == "guardian" else 2.6
+	_attack_radius = attack.reach
 	_state_time = _windup_duration()
 	_facing = direction
 	visual.rotation.y = atan2(-direction.x, -direction.z)
-	_ring.visible = true
-	_ring_fill.visible = true
-	_ring.scale = Vector3.ONE * _attack_radius
-	_ring_fill.scale = Vector3.ONE * 0.001
-	var tell_color: Color = Color("#ffbd7b") if _slam else Color("#ed8a72")
-	if phase == 2:
-		tell_color = Color("#ffb6c3") if _slam else Color("#ff9868")
-	_tell_mat.albedo_color = Color(tell_color, 0.82)
-	_tell_mat.emission = tell_color
-	_refresh_telegraph_shape()
+	_tell.set_shader_parameter("tint", TURNABLE if attack.parry else HEAVY)
+	_tell.set_shader_parameter("heavy", 0.0 if attack.parry else 1.0)
+	_tell.set_shader_parameter("progress", 0.0)
+	_telegraph.mesh = _telegraph_surface()
+	_telegraph.rotation.y = visual.rotation.y
+	_telegraph.visible = true
 	_begin_swing()
-	_cue("strain" if _slam else "windup", _light.global_position, _state_time)
+	_cue("windup" if attack.parry else "strain", _light.global_position, _state_time)
 
 func _windup_duration() -> float:
-	if kind == "guardian":
-		return (1.35 if _slam else 0.95) * (0.86 if phase == 2 else 1.0)
-	return 0.82
+	return float(attack.get("windup", .82)) * (0.88 if phase == 2 else 1.0)
 
 func _resolve_attack() -> void:
 	_strike_remaining = 0.28
-	_ring.visible = false
-	_ring_fill.visible = false
-	var color: Color = Color("#ffb28a") if kind == "guardian" else Color("#80c9c7")
-	if _slam:
-		_cue("slam", global_position)
-		Effects.gift(get_parent(), global_position, 0, _attack_radius)
-		Effects.ring(get_parent(), global_position, color, _attack_radius)
-		Effects.burst(get_parent(), global_position + Vector3.UP * 0.3, color, 18)
-	else:
-		# This is the swing through the air. Only the hero can confirm hurt
-		# after the reach, obstruction and invulnerability checks.
-		_cue("strike", _light.global_position + _facing * _body_scale)
-		Effects.slash(get_parent(), global_position, visual.rotation.y, color)
-	if is_instance_valid(target) and bool(target.get("enabled")):
-		if Melee.can_hit(self,target,_attack_radius,_facing,-1.1 if _slam else -0.15,1.0):
-			var amount: float = (27.0 if _slam else 20.0) if kind == "guardian" else 12.0
-			target.call("take_damage", amount * damage_multiplier, global_position)
+	_telegraph.visible = false
 	state = "recover"
-	_state_time = (1.3 if _slam else 0.95) if kind == "guardian" else 1.05
+	# A linked blow follows almost at once; the last one leaves the opening.
+	_state_time = 0.16 if not _chain.is_empty() else float(attack.recover)
+	var amount: float = float(attack.damage) * damage_multiplier
+	if attack.has("lunge"): velocity = _facing * float(attack.lunge)
+	# The swing through the air. Only the hero can confirm hurt after the
+	# reach, obstruction and invulnerability checks.
+	_cue("strike" if attack.parry else "slam", global_position if not attack.parry else _light.global_position + _facing)
+	match str(attack.shape):
+		"circle":
+			Effects.gift(get_parent(), global_position, 0, _attack_radius)
+			Effects.burst(get_parent(), global_position + Vector3.UP * 0.3, HEAVY, 22)
+		"wave":
+			Undertow.release(self, target, attack, amount)
+			Effects.burst(get_parent(), global_position + Vector3.UP * 0.3, Color("#bff6ea"), 26)
+			return
+	if attack.get("bolt", false):
+		Bolt.launch(self, _hand(), target, amount, regalia.glow)
+		return
+	if is_instance_valid(target) and bool(target.get("enabled")) and _reaches(target):
+		target.call("take_damage", amount, global_position, self, bool(attack.parry))
+
+func _reaches(other: Node3D) -> bool:
+	if attack.shape == "lane": return Melee.in_lane(self, other, _attack_radius, attack.width, _facing)
+	return Melee.can_hit(self, other, _attack_radius, _facing, float(attack.get("min_dot", -1.1)), 1.0)
+
+func _hand() -> Vector3:
+	var rig: Skeleton3D = _body.skeleton
+	return rig.global_transform * rig.get_bone_global_pose(rig.find_bone("hand_l")).origin
+
+## Turned aside: the swing dies and the guard stays open.
+func parried(from: Vector3) -> void:
+	if dead: return
+	_break_guard(1.35 if kind == "guardian" else 1.7, from, 1.0)
+
+func _break_guard(seconds: float, source: Vector3, push: float) -> void:
+	_strike_remaining = 0.0
+	_chain.clear()
+	_telegraph.visible = false
+	state = "stagger"
+	_state_time = seconds
+	_swing_clip = ""
+	_body.motion.play("hurt", Melee.struck_side(visual.global_basis, global_position, source), clampf(seconds, .34, .85))
+	var away: Vector3 = (global_position - source) * Vector3(1, 0, 1)
+	velocity = away.normalized() * push * (0.8 if kind == "guardian" else 3.0)
+
+func _unbind() -> void:
+	phase = 2
+	_attack_count = 0
+	_chain.clear()
+	_glow_mat.albedo_color = Color("#f3bd85")
+	_glow_mat.emission = Color("#f3bd85")
+	_light.light_color = Color("#f3bd85")
+	Effects.gift(get_parent(), global_position, 0, 7.0)
+	regalia.set_glow(Color("#ff9a4a"))
+	Effects.burst(get_parent(), global_position + Vector3.UP * 2.5, Color("#efbc88"), 32)
+	_telegraph.visible = false
+	state = "recover"
+	_state_time = 1.4
+	velocity = Vector3.ZERO
+	unbound.emit(self)
 
 func _clear_approach(desired: Vector3, distance: float) -> Vector3:
 	# A short collision fan lets a pursuing enemy round a trunk or memorial.
@@ -312,55 +373,64 @@ func restore_defeated() -> void:
 	velocity=Vector3.ZERO
 	_strike_remaining=0.0
 	set_physics_process(false)
-	_ring.visible=false
-	_ring_fill.visible=false
-	_tell_marks.visible=false
+	_telegraph.visible=false
+	if is_instance_valid(_trail): _trail.clear()
 	_collision.set_deferred("disabled",true)
 	if is_instance_valid(_health_bar): _health_bar.get_parent().visible=false
-	visual.position.y=-0.75 if kind=="guardian" else 0.4
-	visual.rotation.x=0.2 if kind=="guardian" else 0.0
-	if kind!="guardian": visual.scale=Vector3(0.2,0.05,0.2)
+	if kind=="guardian":
+		visual.position.y=0.0
+		visual.rotation.x=0.0
+		perform("yield",2.0)
+		_body.animate(2.5,0.0)
+	else:
+		visual.position.y=0.4
+		visual.rotation.x=0.0
+		visual.scale=Vector3(0.2,0.05,0.2)
 	_light.light_energy=1.0 if kind=="guardian" else 0.0
 
-func _refresh_telegraph_shape() -> void:
-	# A directional sweep plus its close-range contact disc matches can_hit().
-	# Slam remains a complete circle. Geometry is normalized to attack radius.
-	_ring.mesh=_telegraph_surface(false)
-	_ring_fill.mesh=_telegraph_surface(true)
-	var facing_angle:=atan2(-_facing.x,-_facing.z)
-	_ring.rotation.y=facing_angle
-	_ring_fill.rotation.y=facing_angle
-	_tell_marks.visible=_slam
-
-func _telegraph_surface(fill: bool) -> ArrayMesh:
-	var st:=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var half_angle: float=acos(-0.15)
-	var angles: Array[float]=[]
-	if _slam:
-		for i in range(65): angles.append(float(i)/64.0*TAU)
+## The strike's true footprint, laid over the ground it covers. UV.y runs out
+## from the attacker, UV2.x is the distance to the nearest border in metres.
+func _telegraph_surface() -> ArrayMesh:
+	var rows: Array = [] # each row: [position, edge, along, around]
+	var yaw := Basis(Vector3.UP, atan2(-_facing.x, -_facing.z))
+	var size: float = 2.4 if attack.shape == "wave" else _attack_radius
+	if attack.shape == "lane":
+		var half: float = attack.width
+		for i in 26:
+			var z := (size - .16) * i / 24.0 if i < 25 else size
+			var row: Array = []
+			for x: float in [-half, -half * .5, 0.0, half * .5, half]:
+				row.append([Vector3(x, 0, -z), minf(half - absf(x), minf(size - z, z + .3)), z / size, x])
+			rows.append(row)
 	else:
-		# Exact boundary angles make both radial edges line up with the damage arc.
-		for i in range(41): angles.append(-half_angle+float(i)/40.0*half_angle*2.0)
-		angles.append(half_angle)
-		for i in range(1,25): angles.append(half_angle+float(i)/24.0*(TAU-half_angle*2.0))
-		angles.append(TAU-half_angle)
-	var points: Array[Vector3]=[]
-	for i in range(angles.size()):
-		var radius: float=1.0
-		if not _slam and i>=41: radius=1.0/_attack_radius
-		points.append(Vector3(sin(angles[i])*radius,0,-cos(angles[i])*radius))
-	if not _slam: points.append(points[0])
-	for i in range(points.size()-1):
-		var a:=points[i]
-		var b:=points[i+1]
-		var edge: Vector3=(b-a).normalized()
-		var inward:=Vector3(-edge.z,0,edge.x)*0.025
-		var inner_a:=Vector3.ZERO if fill else a+inward
-		var inner_b:=Vector3.ZERO if fill else b+inward
-		for point in [inner_a,b,a,inner_a,inner_b,b]:
-			st.set_normal(Vector3.UP)
-			st.add_vertex(point)
+		var half := PI if attack.shape != "arc" else acos(float(attack.min_dot))
+		for ring: float in [0.0, .25, .5, .75, .9, .96, 1.0]:
+			var row: Array = []
+			for i in 97:
+				var a := lerpf(-PI, PI, i / 96.0)
+				# Behind the sweep only the close-contact disc can hurt.
+				var limit := size if absf(a) <= half + .001 else 1.0
+				var r := ring * limit
+				var edge := limit - r
+				if half < PI and absf(a) <= half and r > 1.0: edge = minf(edge, r * sin(minf(half - absf(a), PI * .5)))
+				row.append([Vector3(sin(a) * r, 0, -cos(a) * r), edge, r / size, float(i) / 96.0])
+			rows.append(row)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var columns: int = rows[0].size()
+	for row: Array in rows:
+		for point: Array in row:
+			var at: Vector3 = point[0]
+			var world := global_position + yaw * at
+			# Follow gentle ground, but never leap up a wall or down a cliff.
+			at.y = clampf(Topography.surface(world.x, world.z) - global_position.y, -1.2, 1.2) + .07
+			st.set_uv(Vector2(point[3], point[2]))
+			st.set_uv2(Vector2(point[1], 0))
+			st.add_vertex(at)
+	for r in rows.size() - 1:
+		for c in columns - 1:
+			var q := r * columns + c
+			for index: int in [q, q + 1, q + columns, q + 1, q + columns + 1, q + columns]: st.add_index(index)
 	return st.commit()
 
 func receive_hit(amount: float, source: Vector3, stagger: float = 0.2) -> void:
@@ -380,23 +450,19 @@ func receive_hit(amount: float, source: Vector3, stagger: float = 0.2) -> void:
 		_cue("hit", global_position + Vector3.UP * 1.4, clampf(amount / 28.0, .25, 1.0))
 	# Guardian resists ordinary sword stagger; divine gifts interrupt it.
 	if kind != "guardian" or stagger >= 1.0:
-		_strike_remaining = 0.0
-		state = "stagger"
-		_state_time = stagger * (0.55 if kind == "guardian" else 1.0)
-		_ring.visible = false
-		_ring_fill.visible = false
-		var push: Vector3 = global_position - source
-		push.y = 0
-		_swing_clip = ""
-		_body.motion.play("hurt",0,clampf(_state_time,.30,.60))
-		velocity = push.normalized() * (0.8 if kind == "guardian" else 3.0)
+		# A guard already broken by a parry stays open for its full time.
+		var seconds: float = stagger * (0.55 if kind == "guardian" else 1.0)
+		_break_guard(maxf(seconds, _state_time if state == "stagger" else 0.0), source, 1.0)
+	else:
+		# Stone still feels it: rock away from the blow without losing the swing.
+		var local := visual.global_basis.inverse() * (global_position - source).normalized()
+		_jolt = Vector2(local.z, -local.x) * (0.085 if amount >= 28.0 else 0.05)
 
 func _die() -> void:
 	dead = true
 	enabled = false
 	state = "dead"
-	_ring.visible = false
-	_ring_fill.visible = false
+	_telegraph.visible = false
 	velocity = Vector3.ZERO
 	_collision.set_deferred("disabled", true)
 	if is_instance_valid(_health_bar):
@@ -404,9 +470,10 @@ func _die() -> void:
 	Effects.burst(get_parent(), global_position + Vector3.UP * 1.7, Color("#a0f1dd"), 32)
 	_cue("death", global_position + Vector3.UP * 1.7)
 	if kind == "guardian":
-		var settle: Tween = create_tween().set_parallel(true)
-		settle.tween_property(visual, "position:y", -0.75, 1.3).set_trans(Tween.TRANS_SINE)
-		settle.tween_property(visual, "rotation:x", 0.2, 1.3).set_trans(Tween.TRANS_SINE)
+		# She has a last choice coming: the body kneels, it does not break.
+		visual.position.y = 0.0
+		staged = true
+		perform("yield",2.0)
 		_light.light_energy = 1.0
 	else:
 		create_tween().tween_method(regalia.set_flash, 1.6, 0.4, 0.6)
@@ -420,7 +487,8 @@ func _die() -> void:
 func _cue(event: String, at: Vector3, strength: float = 1.0) -> void:
 	var sound := get_tree().get_first_node_in_group("soundscape")
 	if sound == null: return
-	var key := kind + "_" + event
+	# Lancers and cantors are the same drowned choir as the first wraiths.
+	var key := ("guardian" if kind == "guardian" else "wraith") + "_" + event
 	if sound.has_method("emit_at"):
 		sound.call("emit_at", key, at, strength)
 	elif sound.has_method("cue"):
@@ -434,20 +502,23 @@ func _idle_animation(delta: float) -> void:
 		regalia.set_still(_motion_quiet)
 	if not is_instance_valid(visual):
 		return
-	if is_instance_valid(_tell_marks):
-		_tell_marks.visible = state == "windup" and _slam
+	_tell.set_shader_parameter("still", 1.0 if _motion_quiet else 0.0)
 	var moving: float = Vector2(velocity.x, velocity.z).length()
-	var recoil: float = 0.10 if state=="stagger" else 0.0
-	visual.rotation.x = lerp_angle(visual.rotation.x,-recoil,1.0-exp(-delta*12.0))
+	_jolt = _jolt.lerp(Vector2.ZERO, 1.0 - exp(-delta * 9.0))
+	var recoil: float = 0.10 if state=="stagger" and kind!="guardian" else 0.0
+	visual.rotation.x = lerp_angle(visual.rotation.x,-recoil+_jolt.x,1.0-exp(-delta*22.0))
+	visual.rotation.z = lerp_angle(visual.rotation.z,_jolt.y,1.0-exp(-delta*22.0))
+	_body.set_movement(visual.global_basis.inverse()*velocity)
 	_drive_swing(delta)
 	_body.animate(delta,moving/_body_scale)
+	if is_instance_valid(_trail): _trail.advance(delta, not _swing_clip.is_empty() and _swing_at > _swing_contact*.72 and _swing_at < _swing_contact*1.75 and not attack.get("bolt",false) and attack.get("shape","") != "wave")
 	regalia.set_travel(lerpf(regalia.travel,clampf(moving*.12,0.0,.35),1.0-exp(-delta*4.0)))
 	if kind == "guardian":
-		visual.position.y = 0.02 + sin(_render_clock * 1.3) * 0.03
+		visual.position.y = 0.0
 		if is_instance_valid(_wake):
 			_wake.rotation.y = _render_clock * 0.08
 			_wake.scale = Vector3.ONE * (1.0 + sin(_render_clock * 1.1) * 0.06)
-	else:
+	elif not dead:
 		visual.position.y = 0.10 + sin(_render_clock * 1.9) * 0.06
 		var camera := get_viewport().get_camera_3d()
 		if camera and is_instance_valid(_health_bar): _health_bar.get_parent().global_basis = camera.global_basis
@@ -462,7 +533,28 @@ func _build_wraith() -> void:
 	regalia.bind(_body,"drowned_cuirass","spine_03")
 	regalia.bind(_body,"drowned_skirt","pelvis")
 	regalia.bind(_body,"drowned_shield","lowerarm_l")
-	regalia.wield(_body,"hero_sword")
+	_weapon = regalia.wield(_body,"hero_sword")
+
+func _build_lancer() -> void:
+	# Lighter armour, a longer reach, and a colder light in the helm.
+	regalia.aliases = {"bronze":"verdigris","edge":"verdigris"}
+	regalia.glow = Color("5b9dff")
+	_embody(1,1.13)
+	regalia.statue(_body,Color("66717d"),Color("1d2a3c"),Color("1b2730"),[.44,.52,.18,.10,.70])
+	regalia.bind(_body,"drowned_helm","Head")
+	regalia.bind(_body,"drowned_skirt","pelvis")
+	_weapon = regalia.wield(_body,"drowned_spear")
+
+func _build_cantor() -> void:
+	# Bare-headed and unarmed: the pipes at her back carry the note.
+	regalia.aliases = {"bronze":"verdigris","edge":"verdigris"}
+	regalia.glow = Color("b8ef74")
+	_embody(1,1.08)
+	regalia.statue(_body,Color("7f8472"),Color("33402a"),Color("2a3322"),[.40,.60,.10,.24,.86],true)
+	regalia.bind(_body,"choir_halo","spine_03")
+	regalia.bind(_body,"drowned_skirt","pelvis")
+	for child in _body.sword.get_parent().get_children(): (child as Node3D).visible = false
+	_body.motion.set_armed(false)
 
 func _build_guardian() -> void:
 	# Thessa: a colossal votive statue the drowned sea has learned to wear.
@@ -473,7 +565,7 @@ func _build_guardian() -> void:
 	regalia.bind(_body,"tide_pauldron_l","upperarm_l")
 	regalia.bind(_body,"tide_pauldron_r","upperarm_r")
 	regalia.bind(_body,"tide_skirt","pelvis")
-	regalia.wield(_body,"tide_trident")
+	_weapon = regalia.wield(_body,"tide_trident")
 	_body.motion.set_armed(false)
 	_build_wake()
 
@@ -487,10 +579,32 @@ func _embody(body: int, size: float) -> void:
 ## The authored swing is slowed into a readable tell, then released so its
 ## contact frame coincides with the gameplay hit at the end of the wind-up.
 func _begin_swing() -> void:
-	_swing_clip = "power" if _slam else "attack"
-	_swing_contact = .36 if _slam else .30
+	_swing_clip = attack.clip
+	_swing_contact = attack.contact
 	_swing_at = 0.0
-	_body.motion.play(_swing_clip,0,_windup_duration()+(1.3 if _slam else .95))
+	_body.motion.play(_swing_clip,int(attack.get("variant",0)),_windup_duration()+maxf(float(attack.recover),.95))
+
+## Hands the body to a scene: any authored move, at the scene's pace.
+func perform(move: String, seconds: float) -> void:
+	_swing_clip = ""
+	_body.motion.play(move,0,seconds)
+
+func set_weapon_visible(value: bool) -> void:
+	if is_instance_valid(_weapon): _weapon.visible = value
+
+func wake() -> void:
+	dormant = false
+	staged = false
+	_state_time = 0.9
+
+## Asleep in her chains until the hunt begins.
+func lie_dormant() -> void:
+	enabled = false
+	staged = true
+	dormant = true
+	visual.rotation.y = PI
+	perform("kneel",4.0)
+	_body.animate(.5,0.0)
 
 func _drive_swing(delta: float) -> void:
 	if _swing_clip.is_empty() or _body.motion.action != _swing_clip: return
@@ -534,23 +648,3 @@ func _build_wake() -> void:
 	_wake.position.y = 0.07
 	_wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_wake)
-
-func _build_telegraph_details() -> void:
-	_tell_marks = Node3D.new()
-	_tell_marks.name = "TideCountdown"
-	_ring.add_child(_tell_marks)
-	var geometry: SurfaceTool = SurfaceTool.new()
-	geometry.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var count: int = 20 if kind == "guardian" else 12
-	for i: int in range(count):
-		var a: float = float(i) / float(count) * TAU
-		var direction: Vector3 = Vector3(sin(a), 0, cos(a))
-		var sideways: Vector3 = Vector3(cos(a), 0, -sin(a))
-		for vertex: Vector3 in [direction * 0.90, direction * 0.96 + sideways * 0.014, direction * 0.96 - sideways * 0.014]:
-			geometry.set_normal(Vector3.UP)
-			geometry.add_vertex(vertex)
-	var glyphs: MeshInstance3D = MeshInstance3D.new()
-	glyphs.mesh = geometry.commit()
-	glyphs.material_override = _tell_mat
-	glyphs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_tell_marks.add_child(glyphs)

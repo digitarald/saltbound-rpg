@@ -11,6 +11,7 @@ const CharacterModel = preload("res://scripts/character_visual.gd")
 const Effects = preload("res://scripts/fx.gd")
 const Timing = preload("res://scripts/action_timing.gd")
 const MeleeContact = preload("res://scripts/melee_contact.gd")
+const Trail = preload("res://scripts/nacre/blade_trail.gd")
 const WALK_SPEED: float = 5.2
 const EXPLORATION_WALK_SPEED: float = 1.7
 const RUN_SPEED: float = 7.6
@@ -24,7 +25,10 @@ const ATTACK_CHAIN_WINDOW: float = Timing.ATTACK_CHAIN_WINDOW
 const SWING_SOUND_LEAD := 0.10
 const ACCELERATION: float = 34.0
 const BRAKING: float = 46.0
-const ACTION_BUFFERS: Dictionary = {"attack":0.18, "dodge":0.16, "power":0.16, "heal":0.16}
+const ACTION_BUFFERS: Dictionary = {"attack":0.18, "dodge":0.16, "power":0.16, "heal":0.16, "parry":0.10}
+const LOCK_RANGE: float = 17.0
+## Damage and stagger for the strike that answers an opening.
+const RIPOSTE_DAMAGE: float = 46.0
 
 var profile: Dictionary = {}
 var health: float = 100.0
@@ -70,7 +74,17 @@ var _motion_quiet: bool = false
 var _configured: bool = false
 var _dead_emitted: bool = false
 var _pulse_light: OmniLight3D
-var _buffered_actions: Dictionary = {"attack":0.0, "dodge":0.0, "power":0.0, "heal":0.0}
+var parry_timer: float = 0.0
+## An enemy just turned aside or perfectly evaded; the next strike is a riposte.
+var opening_timer: float = 0.0
+var opening: Node3D
+var riposting: bool = false
+var lock_target: Node3D
+## Walking pace while a scene moves the body.
+var stage_speed: float = 0.0
+var _trail: MeshInstance3D
+var _trail_weapon: Node3D
+var _buffered_actions: Dictionary = {"attack":0.0, "dodge":0.0, "power":0.0, "heal":0.0, "parry":0.0}
 var _blocked_actions: Dictionary = {}
 var _input_guard_frames: int = 0
 var _walk_toggle_pending: bool = false
@@ -117,6 +131,9 @@ func _physics_process(delta: float) -> void:
 	power_timer = maxf(0.0, power_timer - delta)
 	recovery_timer = maxf(0.0, recovery_timer - delta)
 	combo_timeout = maxf(0.0, combo_timeout - delta)
+	parry_timer = maxf(0.0, parry_timer - delta)
+	opening_timer = maxf(0.0, opening_timer - delta)
+	_check_lock()
 	attack_timer = maxf(0.0, attack_timer - delta)
 	if attack_pending:
 		# Cue the moving blade just before contact, on the same cancellable
@@ -163,6 +180,10 @@ func _physics_process(delta: float) -> void:
 		var speed: float = RUN_SPEED if _sprinting else (EXPLORATION_WALK_SPEED if walking else WALK_SPEED)
 		if attack_timer > 0.0:
 			speed *= 0.45
+		elif parry_timer > 0.0:
+			speed *= 0.35
+		elif is_instance_valid(lock_target) and not _sprinting:
+			speed *= 0.80
 		var horizontal_velocity: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
 		var acceleration: float = ACCELERATION if move_direction.length_squared() > 0.001 else BRAKING
 		horizontal_velocity = horizontal_velocity.move_toward(move_direction * speed, acceleration * delta)
@@ -174,6 +195,8 @@ func _physics_process(delta: float) -> void:
 			stamina = minf(100.0, stamina + delta * (16.0 if attack_timer <= 0.0 else 6.0))
 		if attack_timer > 0.0:
 			visual.rotation.y = lerp_angle(visual.rotation.y,attack_facing,1.0-exp(-delta*25.0))
+		elif is_instance_valid(lock_target) and not _sprinting:
+			visual.rotation.y = lerp_angle(visual.rotation.y,_bearing(lock_target),1.0-exp(-delta*15.0))
 		elif move_direction.length() > 0.1:
 			visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-move_direction.x, -move_direction.z), 1.0 - exp(-delta * 17.0))
 	focus = minf(100.0, focus + delta * 4.2)
@@ -201,7 +224,19 @@ func _process(delta: float) -> void:
 	if is_instance_valid(visual):
 		# Render-rate skeletal playback; physics remains authoritative for movement.
 		visual.visible = true
-		visual.animate(delta,_visual_speed)
+		visual.animate(delta,_visual_speed if enabled else stage_speed)
+		_advance_trail(delta)
+
+func _advance_trail(delta: float) -> void:
+	var blade: Node3D = visual.get("sword")
+	if not is_instance_valid(blade): return
+	if _trail_weapon != blade or not is_instance_valid(_trail):
+		if is_instance_valid(_trail): _trail.queue_free()
+		_trail_weapon = blade
+		_trail = Trail.attach(self,blade,Color("#ffe3a6"))
+	_trail.tint = Color("#a5ffe2") if oil_active else Color("#ffe3a6")
+	var through: float = visual.motion.action_elapsed/maxf(visual.motion.action_duration,.01)
+	_trail.advance(delta,visual.current_action in ["attack","riposte"] and through > .13 and through < .46)
 
 func _on_footstep(side: float) -> void:
 	if enabled and is_on_floor() and dodge_timer<=0.0 and _visual_speed>0.7:
@@ -212,46 +247,146 @@ func _on_footstep(side: float) -> void:
 func perform_attack() -> void:
 	if not enabled or health <= 0.0 or attack_timer > ATTACK_CHAIN_WINDOW or dodge_timer > 0.0 or recovery_timer > 0.0:
 		return
+	if opening_timer > 0.0 and is_instance_valid(opening) and not bool(opening.get("dead")) and global_position.distance_to(opening.global_position) < 5.0:
+		_riposte()
+		return
 	var next_combo: int = 1 if combo_timeout <= 0.0 else (attack_combo % 3) + 1
 	var stamina_cost: float = 15.0 if next_combo == 3 else 9.0
 	if stamina < stamina_cost:
 		feedback.emit("Your finisher needs 15 stamina." if next_combo == 3 else "Catch your breath — stamina is low.")
 		return
 	attack_combo = next_combo
+	riposting = false
+	parry_timer = 0.0
 	combo_timeout = 1.2
 	stamina -= stamina_cost
 	attack_timer = Timing.duration("attack",attack_combo-1)
 	attack_impact = Timing.contact(attack_combo-1)
 	attack_pending = true
 	attack_facing = visual.rotation.y
-	var nearest: Node3D = _nearest_enemy(4.1)
-	if nearest != null:
-		var delta_position: Vector3 = nearest.global_position - global_position
-		attack_facing = atan2(-delta_position.x, -delta_position.z)
+	var nearest: Node3D = lock_target if is_instance_valid(lock_target) and global_position.distance_to(lock_target.global_position) < 5.0 else _nearest_enemy(4.1)
+	if nearest != null: attack_facing = _bearing(nearest)
 	_visual_action("attack", attack_combo - 1)
 	stats_changed.emit()
 
 func _resolve_attack() -> void:
 	if not enabled or health <= 0.0:
 		return
-	var amount: float = (29.0 if attack_combo == 3 else 18.0) * damage_multiplier
+	var amount: float = (RIPOSTE_DAMAGE if riposting else 29.0 if attack_combo == 3 else 18.0) * damage_multiplier
+	var heavy: bool = riposting or attack_combo == 3
 	if oil_active:
 		amount *= 1.65
 	var forward: Vector3 = -visual.global_basis.z
-	var color: Color = Color("#e9d29a") if not oil_active else Color("#a5ffe2")
-	Effects.slash(get_parent(), global_position, visual.rotation.y, color)
 	var hit_registered: bool = false
 	for candidate: Node in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(candidate) or bool(candidate.get("dead")):
 			continue
 		var enemy: Node3D = candidate as Node3D
-		var reach: float = 3.3 if str(enemy.get("kind")) == "guardian" else 2.75
+		var reach: float = (3.3 if str(enemy.get("kind")) == "guardian" else 2.75) + (0.7 if riposting else 0.0)
 		if MeleeContact.can_hit(self, enemy, reach, forward, 0.05, 0.8):
-			enemy.call("receive_hit", amount, global_position, 0.4 if attack_combo == 3 else 0.17)
+			enemy.call("receive_hit", amount, global_position, 0.6 if riposting else 0.4 if attack_combo == 3 else 0.17)
 			focus = minf(100.0, focus + 5.0)
 			if not hit_registered:
-				impact.emit("hit", 0.75 if attack_combo == 3 else 0.42, enemy.global_position + Vector3.UP * 1.1)
+				impact.emit("finisher" if heavy else "hit", 1.0 if riposting else 0.75 if heavy else 0.42, enemy.global_position + Vector3.UP * 1.1)
 				hit_registered = true
+
+## The answer to an opening: no stamina, a longer step, and most of a health bar.
+func _riposte() -> void:
+	riposting = true
+	attack_combo = 3
+	combo_timeout = 0.0
+	parry_timer = 0.0
+	attack_timer = Timing.duration("riposte")
+	attack_impact = Timing.RIPOSTE_CONTACT
+	attack_pending = true
+	attack_facing = _bearing(opening)
+	var gap: Vector3 = (opening.global_position - global_position) * Vector3(1,0,1)
+	velocity = gap.normalized() * clampf((gap.length()-2.0)*9.0,0.0,14.0)
+	opening_timer = 0.0
+	opening = null
+	_visual_action("riposte")
+	stats_changed.emit()
+
+func perform_parry() -> void:
+	if not enabled or health <= 0.0 or attack_timer > ATTACK_CHAIN_WINDOW or dodge_timer > 0.0 or recovery_timer > 0.0 or parry_timer > 0.0:
+		return
+	if stamina < 8.0:
+		feedback.emit("Catch your breath — stamina is low.")
+		return
+	stamina -= 8.0
+	parry_timer = Timing.duration("parry")
+	attack_timer = 0.0
+	attack_pending = false
+	var threat: Node3D = lock_target if is_instance_valid(lock_target) else _nearest_enemy(7.0)
+	if threat != null: visual.rotation.y = _bearing(threat)
+	_visual_action("parry")
+	stats_changed.emit()
+
+func _parrying() -> bool:
+	return parry_timer > Timing.duration("parry") - Timing.PARRY_WINDOW
+
+func _open(attacker: Node3D) -> void:
+	# Only a body can be answered; a thrown note already flies home by itself.
+	if attacker == null or not attacker.is_in_group("enemies"): return
+	opening = attacker
+	opening_timer = Timing.RIPOSTE_WINDOW
+
+func _bearing(at: Node3D) -> float:
+	var offset: Vector3 = at.global_position - global_position
+	return atan2(-offset.x, -offset.z)
+
+# ------------------------------------------------------------------- lock-on
+func toggle_lock() -> void:
+	if is_instance_valid(lock_target):
+		lock_target = null
+		return
+	lock_target = _lock_candidate(0.0)
+	if lock_target == null: feedback.emit("No enemy in sight.")
+
+## side: -1 looks left of the current target, 1 right, 0 straight ahead.
+func shift_lock(side: float) -> void:
+	if not is_instance_valid(lock_target): return
+	var next: Node3D = _lock_candidate(side)
+	if next != null: lock_target = next
+
+func _lock_candidate(side: float) -> Node3D:
+	var forward: Vector3 = -movement_basis().z
+	var from: float = 0.0
+	if side != 0.0 and is_instance_valid(lock_target): from = forward.signed_angle_to(((lock_target.global_position-global_position)*Vector3(1,0,1)).normalized(),Vector3.UP)
+	var best: Node3D = null
+	var best_score: float = INF
+	for candidate: Node in get_tree().get_nodes_in_group("enemies"):
+		if candidate == lock_target or not is_instance_valid(candidate) or bool(candidate.get("dead")) or candidate.get("dormant") == true: continue
+		var enemy: Node3D = candidate as Node3D
+		var gap: Vector3 = (enemy.global_position-global_position)*Vector3(1,0,1)
+		if gap.length() > LOCK_RANGE or not _can_see(enemy): continue
+		var angle: float = forward.signed_angle_to(gap.normalized(),Vector3.UP)-from
+		if side != 0.0 and signf(-angle) != signf(side): continue
+		var score: float = absf(angle)*(9.0 if side == 0.0 else 14.0)+gap.length()
+		if score < best_score:
+			best_score = score
+			best = enemy
+	return best
+
+## Eyes, not reach: an enemy up a flight of stairs is out of a sword's way but
+## plainly in view.
+func _can_see(enemy: Node3D) -> bool:
+	var chest: float = 2.6 if str(enemy.get("kind")) == "guardian" else 1.3
+	var query := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*1.55,enemy.global_position+Vector3.UP*chest,1)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+func _check_lock() -> void:
+	# A freed enemy equals null yet still poisons a typed reference.
+	if not is_instance_valid(lock_target):
+		lock_target = null
+		return
+	var lost: bool = not is_instance_valid(lock_target) or lock_target.is_queued_for_deletion() or bool(lock_target.get("dead"))
+	if lost:
+		lock_target = null
+		# Carry on to whoever is still close enough to matter.
+		var next: Node3D = _nearest_enemy(9.0)
+		if next != null: lock_target = next
+	elif global_position.distance_to(lock_target.global_position) > LOCK_RANGE + 6.0: lock_target = null
 
 func perform_dodge() -> void:
 	if not enabled or health <= 0.0 or dodge_timer > 0.0:
@@ -268,6 +403,7 @@ func perform_dodge() -> void:
 	dodge_facing = atan2(-dodge_direction.x, -dodge_direction.z)
 	attack_pending = false
 	attack_timer = 0.0
+	parry_timer = 0.0
 	recovery_timer = 0.0
 	combo_timeout = 0.0
 	_buffered_actions["attack"] = 0.0
@@ -316,12 +452,37 @@ func cast_power() -> void:
 				enemy.set("velocity", push * 12.0)
 	stats_changed.emit()
 
-func take_damage(amount: float, from_position: Vector3) -> void:
-	if not enabled or health <= 0.0 or invulnerable or dodge_invulnerability_timer > 0.0 or hurt_timer > 0.0:
-		return
+## Returns how the blow was answered: hit, parried, evaded or ignored.
+func take_damage(amount: float, from_position: Vector3, attacker: Node3D = null, can_parry: bool = false) -> String:
+	if not enabled or health <= 0.0: return "ignored"
+	if dodge_invulnerability_timer > 0.0:
+		if attacker != null and dodge_invulnerability_timer > DODGE_INVULNERABILITY - Timing.PERFECT_DODGE:
+			stamina = minf(100.0, stamina + 24.0)
+			focus = minf(100.0, focus + 10.0)
+			_open(attacker)
+			impact.emit("perfect", 0.6, global_position)
+			stats_changed.emit()
+		return "evaded"
+	if can_parry and _parrying():
+		var toward: Vector3 = (from_position - global_position) * Vector3(1,0,1)
+		if toward.length() < 0.2 or (-visual.global_basis.z).dot(toward.normalized()) > -0.1:
+			var contact: Vector3 = global_position + Vector3.UP * 1.25 + toward.normalized() * 0.65
+			Effects.impact_sparks(get_parent(), contact, Color("#fff0c4"), 1.6)
+			stamina = minf(100.0, stamina + 20.0)
+			focus = minf(100.0, focus + 12.0)
+			parry_timer = minf(parry_timer, 0.12)
+			_open(attacker)
+			if attacker != null and attacker.has_method("parried"): attacker.call("parried", global_position)
+			impact.emit("parry", 0.9, contact)
+			_cue("guardian_hit", contact)
+			stats_changed.emit()
+			return "parried"
+	if invulnerable or hurt_timer > 0.0: return "ignored"
 	health = maxf(0.0, health - amount * damage_received_multiplier)
 	hurt_timer = 0.65
 	combo_timeout = 0.0
+	parry_timer = 0.0
+	opening_timer = 0.0
 	# A replaced attack cannot keep its pending invisible damage contact.
 	attack_pending = false
 	attack_timer = 0.0
@@ -336,7 +497,7 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 		velocity += away.normalized() * 3.0
 	Effects.burst(get_parent(), global_position + Vector3.UP, Color("#ff9f8f"), 12)
 	Effects.damage_number(get_parent(), global_position + Vector3.UP * 2.5, int(amount * damage_received_multiplier), Color("#ffab96"))
-	_visual_action("hit")
+	_visual_action("hit", MeleeContact.struck_side(visual.global_basis, global_position, from_position))
 	var strength := clampf(amount * damage_received_multiplier / 30.0, 0.25, 1.0)
 	impact.emit("hurt", strength, global_position)
 	if health > 0.0 and amount * damage_received_multiplier > 0.0:
@@ -349,6 +510,7 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 		_visual_action("death")
 		_cue("death", global_position)
 		died.emit()
+	return "hit"
 
 func heal() -> void:
 	if not enabled or health <= 0.0 or attack_timer>0.0 or dodge_timer>0.0 or recovery_timer>0.0:
@@ -386,6 +548,9 @@ func restore() -> void:
 	hurt_timer = 0.0
 	power_timer = 0.0
 	recovery_timer = 0.0
+	parry_timer = 0.0
+	opening_timer = 0.0
+	lock_target = null
 	_dead_emitted = false
 	velocity = Vector3.ZERO
 	if is_instance_valid(visual):
@@ -444,6 +609,9 @@ func clear_input() -> void:
 	dodge_timer = 0.0
 	dodge_invulnerability_timer = 0.0
 	recovery_timer = 0.0
+	parry_timer = 0.0
+	opening_timer = 0.0
+	riposting = false
 	_visual_speed = 0.0
 	move_direction = Vector3.ZERO
 	velocity = Vector3.ZERO
@@ -490,6 +658,9 @@ func _consume_buffered_actions() -> void:
 		_buffered_actions["dodge"] = 0.0
 		perform_dodge()
 		if dodge_timer>0.0: return
+	if float(_buffered_actions["parry"]) > 0.0 and attack_timer <= ATTACK_CHAIN_WINDOW and dodge_timer <= 0.0 and recovery_timer <= 0.0 and parry_timer <= 0.0:
+		_buffered_actions["parry"] = 0.0
+		perform_parry()
 	if float(_buffered_actions["attack"]) > 0.0 and attack_timer <= ATTACK_CHAIN_WINDOW and dodge_timer <= 0.0 and recovery_timer<=0.0:
 		_buffered_actions["attack"] = 0.0
 		perform_attack()

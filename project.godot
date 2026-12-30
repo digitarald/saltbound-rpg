@@ -50,3 +50,23 @@ wind_strength={
 "type": "float",
 "value": 1.0
 }
+haze_far={
+"type": "vec3",
+"value": Vector3(0.46, 0.57, 0.68)
+}
+haze_sun={
+"type": "vec3",
+"value": Vector3(1.02, 0.7, 0.43)
+}
+storm={
+"type": "float",
+"value": 0.0
+}
+storm_clock={
+"type": "float",
+"value": 0.0
+}
+sea_level={
+"type": "float",
+"value": -1.4
+}

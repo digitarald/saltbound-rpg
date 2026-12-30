@@ -47,7 +47,7 @@ func run() -> void:
 			root.add_child(v)
 			v.configure({"body":body})
 			frames(v,0.4,0.0,fps)
-			var reference: Array=[]
+			var reference: Dictionary={}
 			var worst_start_jump: float=0.0
 			for swing in range(6):
 				var before:=pose(v)
@@ -58,9 +58,10 @@ func run() -> void:
 				frames(v,0.25 if swing%3==2 else 0.2,0.0,fps)
 				var contact:=pose(v)
 				check(pose_angle(before,contact)>0.35,"every swing visibly moves the rig %d/%d/%d"%[body,fps,swing])
-				if swing%3!=2:
-					if reference.is_empty(): reference=contact
-					else: check(pose_angle(reference,contact)<0.004,"repeated strike reaches same authored contact pose %d/%d/%d"%[body,fps,swing])
+				if not reference.has(swing%3): reference[swing%3]=contact
+				else: check(pose_angle(reference[swing%3],contact)<0.004,"repeated strike reaches same authored contact pose %d/%d/%d"%[body,fps,swing])
+				if swing==2:
+					check(pose_angle(reference[0],reference[1])>0.35 and pose_angle(reference[1],reference[2])>0.35,"each strike of the chain is its own swing %d/%d"%[body,fps])
 				frames(v,0.46 if swing%3==2 else 0.38,0.0,fps)
 			check(v.motion.action_serial==6,"six explicit swings, no synthetic duplicate %d/%d"%[body,fps])
 			frames(v,0.5,0.0,fps)
@@ -131,7 +132,7 @@ func press(hero: CharacterBody3D,action: String) -> void:
 	hero._unhandled_input(event)
 
 func test_controller() -> void:
-	for action in ["move_left","move_right","move_forward","move_back","sprint","attack","dodge","power","heal"]:
+	for action in ["move_left","move_right","move_forward","move_back","sprint","attack","dodge","power","heal","parry"]:
 		if not InputMap.has_action(action): InputMap.add_action(action)
 	var stage:=Node3D.new()
 	root.add_child(stage)

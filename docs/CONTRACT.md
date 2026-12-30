@@ -10,6 +10,7 @@ Godot 4.7.2 Standard, GDScript, desktop browsers. One Compatibility renderer in 
 | `content/island.gd` | Stable encounter IDs, positions, checkpoints and interaction locations |
 | `content/defaults.gd` | Initial profile/preferences; callers duplicate before mutation |
 | `content/controls.gd` | Input bindings, installed idempotently |
+| `content/attacks.gd` | Every enemy strike and fighter: reach, timing, damage, and whether it can be parried |
 | `scripts/main.gd` | State, mode transitions, interactions and save/load orchestration |
 | `scripts/save_data.gd` | Validate saves before changing the adventure |
 | `scripts/browser_session.gd` | Pointer-lock loss, storage availability and loading progress |
@@ -21,8 +22,11 @@ Godot 4.7.2 Standard, GDScript, desktop browsers. One Compatibility renderer in 
 | `scripts/directional_footwork.gd` | Bounded adaptation of existing lower-body clips |
 | `scripts/melee_contact.gd` | Shared height, reach, facing and obstruction policy |
 | `scripts/enemy.gd`, `scripts/fx.gd` | Enemy behavior, telegraphs and effects |
+| `scripts/salt_bolt.gd`, `scripts/undertow.gd` | Attacks that travel: the cantor's bolt and Thessa's wave |
+| `scripts/story_scene.gd` | The five directed scenes: shots, cues and the state each one leaves behind |
+| `scripts/haptics.gd` | Controller vibration, through the Gamepad API on the web |
 | `scripts/world.gd` | Scene composition, colliders and markers |
-| `scripts/nacre/` | Terrain, sky, sea, planting, rocks, asset kit and regalia |
+| `scripts/nacre/` | Terrain, sky, sea, weather, planting, rocks, asset kit, regalia, chains and the harbor after each ending |
 | `tools/forge/` | Offline generation of everything in `assets/nacre/` |
 | `scripts/interface.gd` | Creator, HUD, dialogue, journal and menus |
 | `scripts/soundscape.gd` | Adaptive score, regional ambience, spatial cues, pause and dialogue mix using Stream playback |
@@ -34,11 +38,15 @@ Movement follows camera yaw, never shake, pitch or dialogue framing. Only play m
 
 Gameplay owns displacement, contact timing, costs and invulnerability. Animation never moves the physics body a second time. One sword follow-up may be buffered. Interruptions clear both the displayed action and pending contact. A blocked action cannot spend resources. Melee and targeting respect solid-world separation; gifts retain their independent radial policy.
 
+Telegraphs are drawn from the same `content/attacks.gd` numbers that decide the hit. Coral means the strike can be parried, gold means it must be dodged; do not mark one as the other. Lock-on uses a sight line, not melee reach, so targets on higher ground stay selectable. Bolts and waves end with the fight that launched them.
+
+A story scene must leave the same world behind whether it is watched or skipped. Save before starting one, because it moves the hero.
+
 The camera's `configure`, `set_active`, `update`, `handle_input`, `movement_basis` and `reset_behind_character` methods are its director interface. The visual adapter exposes `configure`, `animate`, `play_action`, `cancel_action`, `set_movement`, `set_weapon_visible` and `set_camera_visibility`. Prepared Broad and Slender rigs are required assets. There is no legacy fallback.
 
 ## State and persistence
 
-Modes: title, creator, play, dialogue, journal, pause, dead and ending. A director transition controls actor activity, velocity, time scale and capture. A new adventure invalidates old delayed callbacks. Returning from the journal restores the conversation and selected choice.
+Modes: title, creator, play, scene, dialogue, journal, pause, dead and ending. A director transition controls actor activity, velocity, time scale and capture. A new adventure invalidates old delayed callbacks. Returning from the journal restores the conversation and selected choice.
 
 Version-1 saves remain compatible. Encounter IDs/flags are persistent keys; never renumber them when rearranging content. Parsing validates types and finite values before mutating state. Temporary-file replacement keeps the last complete save intact. Browser IndexedDB stores Godot's `user://` files for this origin, with one adventure slot and separate settings. Unresolved guardian fights restart both sides; defeated guardians restore without replaying rewards. Identity never restricts gifts or relationships.
 

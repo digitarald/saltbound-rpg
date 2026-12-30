@@ -5,7 +5,6 @@ uniform sampler2D water_detail : filter_linear_mipmap_anisotropic, repeat_enable
 uniform sampler2D height_map : filter_linear, repeat_disable;
 uniform sampler2D screen : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
-const float SEA = -1.4;
 varying vec3 world;
 varying float swell;
 
@@ -31,7 +30,7 @@ void gerstner(vec2 at, float calm, out vec3 offset, out vec2 slope) {
 }
 void vertex() {
 	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float depth = SEA - seabed(at.xz);
+	float depth = sea_level - seabed(at.xz);
 	float calm = mix(0.16, 1.0, smoothstep(0.2, 7.0, depth));
 	vec3 offset; vec2 slope;
 	gerstner(at.xz, calm, offset, slope);
@@ -49,7 +48,7 @@ void fragment() {
 	vec3 eye = CAMERA_POSITION_WORLD;
 	float dist = length(world - eye);
 	float bed = seabed(world.xz);
-	float column = max(SEA + swell - bed, 0.0);
+	float column = max(sea_level + swell - bed, 0.0);
 	float calm = mix(0.16, 1.0, smoothstep(0.2, 7.0, column));
 	vec3 offset; vec2 slope;
 	gerstner(world.xz, calm, offset, slope);

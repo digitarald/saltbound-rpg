@@ -7,9 +7,11 @@ const HUNT_CHECKPOINT := Vector3(0,5.622965,-36)
 const GUARDIAN := Vector3(0,7.400000,-45)
 const ENCOUNTERS := [
 	{"id":"wraith_0","kind":"wraith","position":Vector3(-10,0.000000,-3)},
-	{"id":"wraith_1","kind":"wraith","position":Vector3(10,0.000000,-12)},
-	{"id":"wraith_2","kind":"wraith","position":Vector3(-5,3.146387,-23)},
-	{"id":"wraith_3","kind":"wraith","position":Vector3(14,3.400000,-25)}
+	{"id":"wraith_1","kind":"lancer","position":Vector3(10,0.000000,-12)},
+	{"id":"wraith_2","kind":"cantor","position":Vector3(-5,3.146387,-23)},
+	{"id":"wraith_3","kind":"wraith","position":Vector3(14,3.400000,-25)},
+	{"id":"echo_4","kind":"lancer","position":Vector3(-12.5,1.84,-19)},
+	{"id":"echo_5","kind":"cantor","position":Vector3(18.5,3.54,-24)}
 ]
 
 const POINTS := {

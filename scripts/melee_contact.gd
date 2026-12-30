@@ -27,3 +27,18 @@ static func can_hit(attacker: Node3D, target: Node3D, reach: float, forward: Vec
 	if distance>reach: return false
 	if distance>=close_radius and forward.dot(offset.normalized())<=min_dot: return false
 	return has_clear_path(attacker,target)
+
+## A straight strip, for points and thrown things.
+static func in_lane(attacker: Node3D, target: Node3D, reach: float, width: float, forward: Vector3) -> bool:
+	if not is_instance_valid(attacker) or not is_instance_valid(target): return false
+	var offset:=target.global_position-attacker.global_position
+	offset.y=0.0
+	var along:=offset.dot(forward)
+	if along<-0.4 or along>reach: return false
+	return (offset-forward*along).length()<=width and has_clear_path(attacker,target)
+
+## Which side of a body a blow lands on: 0 front, 1 back, 2 left, 3 right.
+static func struck_side(facing: Basis, at: Vector3, source: Vector3) -> int:
+	var local:=facing.inverse()*(source-at)
+	if absf(local.x)>absf(local.z)*1.1: return 2 if local.x<0.0 else 3
+	return 0 if local.z<=0.0 else 1

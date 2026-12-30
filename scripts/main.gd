@@ -17,6 +17,8 @@ const Controls = preload("res://content/controls.gd")
 const BrowserSession = preload("res://scripts/browser_session.gd")
 const Warmup = preload("res://scripts/nacre/warmup.gd")
 const Topography = preload("res://content/topography.gd")
+const StoryScene = preload("res://scripts/story_scene.gd")
+const Haptics = preload("res://scripts/haptics.gd")
 const MOONWELL_CHECKPOINT = Island.MOONWELL_CHECKPOINT
 var save_path := "user://saltbound-save.json"
 var settings_path := "user://saltbound-settings.json"
@@ -63,6 +65,9 @@ var _dialogue_data: Dictionary = {}
 var _journal_return: Dictionary = {}
 var _adventure_generation := 0
 var _web_orbit_drag := false
+var scene := StoryScene.new()
+var _after_scene := Callable()
+var _ending_clock := 0.0
 
 func _ready() -> void:
 	if "--smoketest" in OS.get_cmdline_user_args():
@@ -105,6 +110,7 @@ func _ready() -> void:
 	add_child(camera_rig)
 	camera_rig.configure(camera,hero)
 	hero.camera_rig = camera_rig
+	camera_rig.focus_flicked.connect(hero.shift_lock)
 	keeper = Visual.new()
 	add_child(keeper)
 	keeper.configure({"skin":3,"hair":2,"cloak":2,"style":2,"body":1})
@@ -195,10 +201,12 @@ func _setup_input() -> void:
 func _input(event: InputEvent) -> void:
 	if not is_instance_valid(ui): return
 	if event is InputEventJoypadButton and event.pressed:
+		Haptics.active = true
 		ui.set_input_device(true)
 	elif event is InputEventJoypadMotion and absf(event.axis_value) > .3:
 		ui.set_input_device(true)
 	elif event is InputEventKey and event.pressed and not event.echo:
+		Haptics.active = false
 		ui.set_input_device(false)
 	elif event is InputEventMouseButton and event.pressed:
 		ui.set_input_device(false)
@@ -206,6 +214,15 @@ func _input(event: InputEvent) -> void:
 		ui.set_input_device(false)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if mode == "scene":
+		# The press that opened a scene must not also close it.
+		if scene.elapsed < .45 or not event.is_pressed() or event.is_echo(): return
+		for action: String in ["ui_accept","ui_cancel","interact","attack","dodge","pause"]:
+			if event.is_action_pressed(action):
+				get_viewport().set_input_as_handled()
+				skip_scene()
+				return
+		return
 	var modal_cancel := mode != "play" and event.is_action_pressed("ui_cancel")
 	if event.is_action_pressed("pause") or modal_cancel:
 		if ui.handle_cancel(): pass
@@ -224,6 +241,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var pointer_owned := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _web_orbit_drag or Input.is_physical_key_pressed(KEY_ALT)
 	if event is InputEventJoypadMotion or ((event is InputEventMouseMotion or event is InputEventMouseButton) and pointer_owned):
 		camera_rig.handle_input(event)
+	if event.is_action_pressed("lock_on"): hero.toggle_lock()
 	if event.is_action_pressed("journal"):
 		open_journal()
 	elif event.is_action_pressed("sight"):
@@ -274,8 +292,10 @@ func _process(delta: float) -> void:
 		if settings.story_mode:
 			hero.health = minf(100,hero.health+delta*3)
 			hero.stamina = minf(100,hero.stamina+delta*6)
+		camera_rig.focus = hero.lock_target if is_instance_valid(hero.lock_target) else null
 		_update_camera(delta)
 		_update_interactions()
+		ui.set_combat_marks(_chest(hero.lock_target),_chest(hero.opening if hero.opening_timer > 0.0 else null))
 		if hero.position.z < -30 and flags.get("truth",false) and not flags.get("banter_northgate",false):
 			_road_banter("northgate")
 	elif mode=="title":
@@ -288,6 +308,12 @@ func _process(delta: float) -> void:
 		preview.animate(delta,0)
 	elif mode=="dialogue":
 		_update_dialogue_camera(delta)
+	elif mode=="scene":
+		scene.update(delta)
+		if scene.finished: _close_scene()
+	elif mode=="ending":
+		_ending_clock += delta
+		StoryScene.hold_ending(camera,flags.get("spared",false),_ending_clock,settings.get("reduced_motion",false))
 	if keeper and keeper.has_method("animate"):
 		var exchange := mode in ["dialogue", "journal"] and current_dialogue in DialogueCamera.IONE
 		var scene := "companion" if current_dialogue == "keeper" and flags.get("truth", false) else current_dialogue
@@ -299,10 +325,38 @@ func _process(delta: float) -> void:
 		if span < 12.0 or (span < 45.0 and _keeper_debt > .066):
 			keeper.animate(_keeper_debt,0)
 			_keeper_debt = 0.0
-	if hud_timer>.10 and mode not in ["title","creator"]:
+	if hud_timer>.10 and mode not in ["title","creator","scene"]:
 		hud_timer=0
 		_refresh_hud()
-	sound.direct(mode, hero.position, current_dialogue, flags, mode == "play" and _near_enemy())
+	sound.direct(_score_mode(), hero.position, "guardian" if _score_mode() == "dialogue" and mode == "scene" else current_dialogue, flags, mode == "play" and _near_enemy())
+
+## The score follows a scene as if it were the conversation or fight around it.
+func _score_mode() -> String:
+	if mode != "scene": return mode
+	if scene.id == "awakening" and scene.elapsed < 6.7: return "dialogue"
+	return "play" if scene.id in ["awakening","unbound"] else mode
+
+func _chest(body: Variant) -> Variant:
+	if not is_instance_valid(body) or bool(body.get("dead")): return null
+	return body.global_position+Vector3.UP*(2.7 if body.get("kind")=="guardian" else 1.25)
+
+func play_scene(id: String, then: Callable) -> void:
+	_after_scene = then
+	_still_the_field()
+	for number: Node in get_tree().get_nodes_in_group("damage_numbers"): number.queue_free()
+	_set_mode("scene")
+	ui.show_scene()
+	scene.play(id,self,settings.get("reduced_motion",false))
+
+func skip_scene() -> void:
+	if mode != "scene": return
+	scene.skip()
+	_close_scene()
+
+func _close_scene() -> void:
+	var then := _after_scene
+	_after_scene = Callable()
+	if then.is_valid(): then.call()
 
 func _update_camera(delta: float, snap: bool = false) -> void:
 	camera_rig.update(delta,snap)
@@ -329,13 +383,17 @@ func _update_dialogue_camera(delta: float) -> void:
 func _on_impact(kind: String, strength: float, _at: Vector3) -> void:
 	if not is_instance_valid(ui) or mode != "play": return
 	ui.impact_feedback(kind,strength)
+	Haptics.play(kind,clampf(strength*1.2,.4,1.0))
 	if settings.get("reduced_motion",false): return
 	camera_impulse = maxf(camera_impulse,clampf(strength*.045,0,.13))
 	var now := Time.get_ticks_msec()
-	if kind == "hit" and now-last_hitstop > 180:
+	# Weight: a light cut barely catches, a finisher bites, a parry rings, and a
+	# perfect dodge lets the player see how close it was.
+	var hold: Array = {"hit":[38,.18],"finisher":[74,.10],"parry":[120,.08],"perfect":[260,.32]}.get(kind,[])
+	if not hold.is_empty() and (now-last_hitstop > 180 or kind != "hit"):
 		last_hitstop = now
-		hitstop_until = now+38
-		Engine.time_scale = .18
+		hitstop_until = now+int(hold[0])
+		Engine.time_scale = hold[1]
 
 func _road_banter(stage: String) -> void:
 	var key := "banter_"+stage
@@ -355,16 +413,17 @@ func _set_mode(value: String) -> void:
 			dialogue_voice.set_paused(true)
 		elif mode != "dialogue":
 			dialogue_voice.stop()
-	if mode in ["dialogue","title","creator"]:
+	if mode in ["dialogue","title","creator","scene","ending"]:
 		for marker in world.markers.values(): marker.visible = false
 	var active := mode=="play"
 	_web_orbit_drag = false
 	hero.enabled=active
 	camera_rig.set_active(active)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if active else Input.MOUSE_MODE_VISIBLE
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if active or mode=="scene" else Input.MOUSE_MODE_VISIBLE
 	for e in enemies:
-		if is_instance_valid(e): e.enabled=active and not e.dead
+		if is_instance_valid(e): e.enabled=active and not e.dead and not e.dormant
 	hero.velocity=Vector3.ZERO
+	if not active: ui.set_combat_marks(null,null)
 
 func _on_preview(value: Dictionary) -> void:
 	profile=value.duplicate(true)
@@ -396,6 +455,7 @@ func start_new(value: Dictionary) -> void:
 	checkpoint=_surface_position(Island.ARRIVAL)
 	_clear_enemies()
 	world.reset_markers()
+	world.reset_story()
 	preview.visible=false
 	_portrait_seen = {}
 	hero.visible=true
@@ -408,9 +468,16 @@ func start_new(value: Dictionary) -> void:
 	camera_rig.reset_behind_character()
 	camera_rig.set_active(true)
 	_update_camera(.01,true)
+	# The creator never saves, so leave it first. The scene then moves the hero.
+	_set_mode("scene")
+	save_game()
+	play_scene("arrival",_land)
+
+func _land() -> void:
+	camera_rig.reset_behind_character()
+	camera_rig.update(.01,true)
 	ui.show_hud(profile)
 	_show_dialogue("arrival")
-	save_game()
 
 ## High-density screens would shade four times the pixels for little visible
 ## gain. Scale only the 3D view to a budget; text and HUD stay at full density.
@@ -423,6 +490,8 @@ func _fit_resolution() -> void:
 func return_title() -> void:
 	if mode not in ["title","creator"] and not profile.is_empty(): save_game()
 	_reset_transients()
+	world.reset_story()
+	_clear_enemies()
 	_set_mode("title")
 	hero.visible=false
 	preview.visible=false
@@ -465,6 +534,7 @@ func open_journal() -> void:
 	ui.show_journal({"entries":Story.journal_entries(flags,profile),"clues":clues,"recipe_available":clue_count()==3,"oil":flags.get("oil",false),"herbs":herbs,"profile":profile,"return_to_dialogue":not _journal_return.is_empty()})
 
 func _show_dialogue(id: String) -> void:
+	if id == "guardian" and not is_instance_valid(boss): _chain_guardian()
 	_present_dialogue(id,Story.dialogue(id,profile,flags))
 
 func _present_dialogue(id: String, data: Dictionary, resume_voice: bool = false) -> void:
@@ -510,6 +580,7 @@ func _on_choice(id: String) -> void:
 		"farewell":
 			if mode == "ending" and flags.has("spared"):
 				hero.position = _surface_position(World.POINTS.keeper + Vector3(1.8,0,1.6))
+				hero.visual.set_weapon_visible(true)
 				ui.show_hud(profile)
 				_show_dialogue("farewell")
 		"clues_reveal":
@@ -675,13 +746,48 @@ func begin_hunt() -> void:
 	checkpoint=_surface_position(Island.HUNT_CHECKPOINT)
 	hero.position=checkpoint
 	hero.restore()
-	if not is_instance_valid(boss) or boss.dead:
-		boss=_spawn_enemy("guardian",Island.GUARDIAN)
-	resume_game()
-	_update_camera(.01,true)
-	ui.chapter_card("III · THE LAST PROMISE","Thessa, the Tidebound")
-	ui.toast("THESSA, THE TIDEBOUND\nRed marks warn of a strike. Dodge, then punish the opening.")
+	# Asking twice must not restart the scene that is already playing.
+	if mode == "scene": return
+	if not is_instance_valid(boss) or boss.dead: _chain_guardian()
+	hero.visual.rotation.y = 0.0
+	camera_rig.reset_behind_character()
 	save_game()
+	play_scene("awakening",_face_guardian)
+
+func _face_guardian() -> void:
+	_enter_fight()
+	ui.toast("THESSA, THE TIDEBOUND\nX turns aside coral marks. Dodge the gold ones. T locks on.")
+
+func _enter_fight() -> void:
+	current_dialogue = ""
+	_dialogue_data.clear()
+	ui.show_hud(profile)
+	_set_mode("play")
+	_update_camera(.01,true)
+	_refresh_hud()
+
+## Kneeling in the court, held by four chains, until someone answers her.
+func _chain_guardian() -> void:
+	boss = _spawn_enemy("guardian",Island.GUARDIAN)
+	boss.lie_dormant()
+	boss.unbound.connect(_on_unbound)
+	world.bind_guardian(boss._body)
+
+## Back into a fight already begun: no scene, the same storm.
+func _resume_hunt() -> void:
+	_chain_guardian()
+	boss.wake()
+	world.mood.set_mood("storm",0.0)
+
+func _on_unbound(_guardian: Node) -> void:
+	if mode != "play":
+		world.tethers.snap_all()
+		return
+	var held: Node3D = hero.lock_target
+	boss.staged = true
+	play_scene("unbound",func() -> void:
+		_enter_fight()
+		hero.lock_target = held if is_instance_valid(held) else null)
 
 func _spawn_enemy(kind: String, at: Vector3) -> CharacterBody3D:
 	var e := Enemy.new()
@@ -702,6 +808,7 @@ func _spawn_wraiths() -> void:
 
 func _on_enemy_defeated(enemy: Node) -> void:
 	if enemy==boss:
+		_still_the_field()
 		flags.boss_defeated=true
 		hero.health=maxf(hero.health,55)
 		save_game()
@@ -724,7 +831,13 @@ func _near_enemy(distance: float = 10) -> bool:
 		if is_instance_valid(e) and not e.dead and e.position.distance_to(hero.position)<distance: return true
 	return false
 
+## Waves and notes belong to the fight that made them.
+func _still_the_field() -> void:
+	for group: String in ["waves","bolts"]:
+		for thing: Node in get_tree().get_nodes_in_group(group): thing.queue_free()
+
 func _clear_enemies() -> void:
+	_still_the_field()
 	for e in enemies:
 		if is_instance_valid(e):
 			e.enabled=false
@@ -748,7 +861,7 @@ func retry() -> void:
 		if is_instance_valid(boss):
 			enemies.erase(boss)
 			boss.queue_free()
-		boss=_spawn_enemy("guardian",Island.GUARDIAN)
+		_resume_hunt()
 	resume_game_from_death()
 	_update_camera(.01,true)
 	ui.toast("The tide returns you · your discoveries remain")
@@ -763,10 +876,14 @@ func complete_story(spared: bool) -> void:
 	flags.spared=spared
 	hero.restore()
 	save_game()
-	sound.cue("win" if spared else "sever")
-	show_ending()
+	if not is_instance_valid(boss):
+		boss=_spawn_enemy("guardian",Island.GUARDIAN)
+		boss.restore_defeated()
+	play_scene("spared" if spared else "severed",show_ending)
 
 func show_ending() -> void:
+	StoryScene.settle_ending(self,flags.get("spared",false))
+	_ending_clock = 0.0
 	_set_mode("ending")
 	var ending: Dictionary=Story.ending(flags.get("spared",false),profile,flags)
 	ui.show_ending(ending.title,ending.body)
@@ -797,6 +914,7 @@ func _on_feedback(message: String) -> void:
 func _on_settings(value: Dictionary) -> void:
 	settings.merge(value,true)
 	ui.settings.merge(settings,true)
+	Haptics.enabled = bool(settings.get("vibration",true))
 	hero.damage_received_multiplier = .45 if settings.get("story_mode",false) else 1.0
 	sound.configure(settings)
 	dialogue_voice.configure(settings)
@@ -809,6 +927,7 @@ func _load_settings() -> void:
 		var value=JSON.parse_string(FileAccess.get_file_as_string(settings_path))
 		if value is Dictionary: settings.merge(value,true)
 	ui.settings.merge(settings,true)
+	Haptics.enabled = bool(settings.get("vibration",true))
 	hero.damage_received_multiplier = .45 if settings.get("story_mode",false) else 1.0
 	sound.configure(settings)
 	dialogue_voice.configure(settings)
@@ -853,6 +972,7 @@ func load_game() -> void:
 	elapsed=float(data.get("elapsed",0))
 	_clear_enemies()
 	world.reset_markers()
+	world.reset_story()
 	for id in flags:
 		if flags[id] and world.markers.has(id): world.mark_collected(id)
 		if str(id).begins_with("lore_") and flags[id]: world.mark_collected(str(id).trim_prefix("lore_"))
@@ -884,13 +1004,16 @@ func load_game() -> void:
 		# both combatants rather than keeping only the player's spent resources.
 		hero.restore()
 		hero.position=checkpoint
-		boss=_spawn_enemy("guardian",Island.GUARDIAN)
+		_resume_hunt()
 		restarted_hunt = true
 	elif flags.get("boss_defeated",false) and not flags.has("spared"):
 		# Reconstruct the person awaiting a decision without replaying victory
 		# signals, rewards, effects, or the delayed dialogue callback.
 		boss=_spawn_enemy("guardian",Island.GUARDIAN)
+		boss.visual.rotation.y = PI
 		boss.restore_defeated()
+		world.bind_guardian(boss._body,true)
+		world.mood.set_mood("storm",0.0)
 	_set_mode("play")
 	_update_camera(.01,true)
 	ui.show_hud(profile)
@@ -904,7 +1027,7 @@ func objective() -> Dictionary:
 		if not flags.get("truth",false):
 			return {"title":"One truth still missing","detail":"Thessa can wait. Bring the evidence back to Ione.","target":World.POINTS.keeper}
 		return {"title":"The last promise","detail":"Return to Thessa in the sanctuary.","target":Island.GUARDIAN+Vector3(0,0,1)}
-	if flags.get("hunt_started",false): return {"title":"Break the guardian's strength","detail":"Dodge the telegraphs. Strike during recovery.","target":Island.GUARDIAN+Vector3(0,0,1)}
+	if flags.get("hunt_started",false): return {"title":"Break the guardian's strength","detail":"Parry coral marks, dodge gold ones, then answer.","target":Island.GUARDIAN+Vector3(0,0,1)}
 	if not flags.get("contract",false): return {"title":"A light in the harbor","detail":"Speak to Ione, the lighthouse keeper.","target":World.POINTS.keeper}
 	if clue_count()<3:
 		var available:Array[String]=[]
@@ -936,8 +1059,10 @@ func _refresh_hud() -> void:
 	var points:Array=[]
 	for id in ["keeper","clue_net","clue_bell","clue_memorial","altar"]:
 		points.append({"position":World.POINTS[id],"kind":"clue" if str(id).begins_with("clue") else id,"done":flags.get(id,false)})
-	ui.update_hud({"health":hero.health,"stamina":hero.stamina,"focus":hero.focus,"potions":hero.potions,"objective":obj.title,"objective_detail":obj.detail+"  ·  "+str(int(hero.position.distance_to(target)))+"m","location":location,"clues":clue_count(),"herbs":herbs,"oil":flags.get("oil",false),"boss_name":boss.display_name if is_instance_valid(boss) and not boss.dead else "","boss_health":boss.health if is_instance_valid(boss) else 0,"boss_max":boss.max_health if is_instance_valid(boss) else 1,"time":elapsed,"player_position":hero.position,"target_position":target,"map_points":points})
+	ui.update_hud({"health":hero.health,"stamina":hero.stamina,"focus":hero.focus,"potions":hero.potions,"objective":obj.title,"objective_detail":obj.detail+"  ·  "+str(int(hero.position.distance_to(target)))+"m","location":location,"clues":clue_count(),"herbs":herbs,"oil":flags.get("oil",false),"boss_name":boss.display_name if is_instance_valid(boss) and not boss.dead and not boss.dormant else "","boss_health":boss.health if is_instance_valid(boss) else 0,"boss_max":boss.max_health if is_instance_valid(boss) else 1,"time":elapsed,"player_position":hero.position,"target_position":target,"map_points":points})
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(ui) and mode == "play":
 		pause_game()
+
+func _exit_tree() -> void: scene.release()

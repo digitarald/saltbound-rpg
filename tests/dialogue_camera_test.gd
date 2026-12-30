@@ -82,6 +82,7 @@ func run() -> void:
 	game.dialogue_voice.configure({"muted":true})
 	await physics_frame
 	game.start_new(game._default_profile())
+	game.skip_scene()
 	game._update_dialogue_camera(1.0)
 	var arrival := onscreen(game.hero.position + Vector3.UP * 1.7)
 	check(arrival.x > .24 and arrival.x < .4 and arrival.y < .48, "arrival frames the created hero above the transcript")

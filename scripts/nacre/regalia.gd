@@ -30,6 +30,8 @@ var travel := 0.0
 ## Lets one forged piece appear in another culture's metal.
 var aliases: Dictionary = {}
 var _cache: Dictionary = {}
+var _drop := 0.0
+var _gone := 0.0
 
 func material(id: String) -> ShaderMaterial:
 	id = aliases.get(id, id)
@@ -156,3 +158,27 @@ func set_travel(value: float) -> void:
 
 func set_still(quiet: bool) -> void:
 	for m in drapes: m.set_shader_parameter("sway", 0.0 if quiet else float(m.get_meta("sway", .04)))
+
+## The mist sits at a height on the standing body. When she kneels it follows,
+## a hand higher, so a bent knee never shows through the skirt.
+func set_drop(metres: float) -> void:
+	metres = maxf(metres - .17, 0.0)
+	if absf(metres - _drop) < .004: return
+	_drop = metres
+	_shape_mist()
+
+## 0 present, 1 gone: stone thins from the ground up and the metal goes with it.
+func dissolve(amount: float) -> void:
+	_gone = amount
+	_shape_mist()
+	for m in materials + glow_materials:
+		if not m.shader.resource_path.ends_with("statue.gdshader"): m.set_shader_parameter("camera_visibility", 1.0 - smoothstep(.10, .85, amount))
+
+func _shape_mist() -> void:
+	# Eyes glow without belonging to the stone, so both lists are needed.
+	for m in materials + glow_materials:
+		if not m.shader.resource_path.ends_with("statue.gdshader"): continue
+		if not m.has_meta("mist"): m.set_meta("mist", [m.get_shader_parameter("mist_from"), m.get_shader_parameter("mist_to")])
+		var rest: Array = m.get_meta("mist")
+		m.set_shader_parameter("mist_from", lerpf(rest[0] - _drop, 2.1, _gone))
+		m.set_shader_parameter("mist_to", maxf(lerpf(rest[1] - _drop, 2.5, _gone), .02))

@@ -10,6 +10,7 @@ OpenAI Sound generated 17 original instrumental, ambience and effects recordings
 | Following a trace | The sound of the port fades beneath the olives. The surf returns on the eastern trail. The clapper is gone, so the bell only rings when you inspect its trace. |
 | A wraith closes in | *Undertow* enters. The pulse lingers for 3.5 seconds after you step out of danger. |
 | The hunt | *Oath* takes over. Stone reflects the impacts. Listen for the short growl before a sweep and a chain catching before a slam. Both warnings follow the faster second phase. |
+| New opponents and scenes | Lancers and cantors use the wraith cues. A parry rings like a hit on the Guardian. The chain catch warns of every strike that cannot be parried, and snapping chains reuse the severing sound. |
 | Thessa kneels | Music fades out. Her first free words are heard against the open sea. |
 | Your decision | The lighthouse answers or the chains sound. *After* carries the epilogue. |
 

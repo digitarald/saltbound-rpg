@@ -44,6 +44,8 @@ func run() -> void:
 						valid = valid and absf(stream.get_length() - float(cue.seconds)) < .2
 		game.dialogue_voice.configure({})
 		game.start_new(game._default_profile())
+		valid = valid and game.mode == "scene"
+		game.skip_scene()
 		await process_frame
 		valid = valid and game.dialogue_voice.speaking and game.dialogue_voice.actor == "Narrator"
 		game.dialogue_voice.stop()
