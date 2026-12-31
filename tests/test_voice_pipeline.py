@@ -36,6 +36,27 @@ class VoicePipelineTests(unittest.TestCase):
         self.assertEqual(take['actor'], 'nikos')
         self.assertEqual(take['text'], line)
         self.assertTrue(take['reading'].startswith('Eye-oh-nee '))
+        self.assertTrue(voice.matches(take, line))
+        self.assertTrue(voice.matches(take, take['reading']))
+        self.assertFalse(voice.matches(take, take['reading'] + ' Extra.'))
+        self.assertFalse(voice.matches({'text':line}, take['reading']))
+
+    def test_chapter_directions_do_not_cross_between_scenes(self):
+        def direct(context, text):
+            key = voice.digest(text)
+            plan = voice.make_plan({'scenes':[dict(key=key, context=context, body=text)]})
+            return list(plan['takes'].values())
+        [guest] = direct('chapter/bell/receipt/her', "That's your receipt.")
+        [bound] = direct('chapter/chain/stone_1/Thessa', 'My name is Thessa.')
+        self.assertEqual(guest['voice'], bound['voice'])
+        self.assertTrue(guest['unbound'])
+        self.assertNotIn('unbound', bound)
+        self.assertIn('thunder', guest['direction'])
+        [hero] = direct('choice', '“I was there.”')
+        self.assertEqual((hero['actor'],hero['text']), ('hero','I was there.'))
+        [call] = direct('ridge/kyra', 'PULL, Leandros! With your LEGS!')
+        self.assertEqual(call['voice'], voice.STREET_CAST['kyra'][0])
+        self.assertEqual(call['mix'], 'ridge')
 
     def test_streamed_wav_duration_uses_actual_pcm(self):
         buffer = io.BytesIO()

@@ -1,10 +1,10 @@
 extends RefCounted
-## What the sea remembers, in words. Captions only: these lines have no
-## recordings, so they can still be rewritten freely. Every joke is ours; the
-## story and its rules are in docs/STORY.md and docs/LORE.md.
+## What the sea remembers, in words. Exact text keys the recorded performances.
+## The story and its rules are in docs/STORY.md and docs/LORE.md.
 ##
 ## A line is [speaker, text] or [speaker, [Tide, Ember, Veil]] where the hero's
 ## gift changes what gets said. "her" has no name until the memorial gives it back.
+const NAME_CALL := "Thessa!"
 const OF := {"clue_net":"net", "clue_bell":"bell", "clue_memorial":"chain"}
 const NIGHTS := {
 	"net": {

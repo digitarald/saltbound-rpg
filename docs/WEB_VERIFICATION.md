@@ -2,6 +2,14 @@
 
 Checked December 30, 2026 with Godot 4.7.2 stable, its official single-threaded web template (checksum matched `.github/godot-release.json`) and embedded Chromium 156 on an Apple M4 Pro. The [1.5 review](history/WEB_VERIFICATION_V1_5.md) is kept for comparison.
 
+## Chapter and Council voices · December 31, 2026
+
+The export checks 478 recordings against 367 authored entries. All 207 earlier recordings retained their original file hashes. The new lines add 19 minutes and 59 seconds across alternate paths. A single playthrough hears only the choices it reaches.
+
+Three private Chromium rehearsals passed 410 checks across 98 playbacks of 90 distinct clips. We matched the game’s Web Audio output against the shipped MP3s, including their starts and tails. The first run covered the four chapters, the Bell oath, pausing, subtitle changes, the elders and Petra. The second put six calls and the hero’s reply into the flooded fight, checked Lia’s silent gesture, then read two different epilogues. The third replayed the boat after reducing how much the rising water masked Psamathe’s last words by 8.4 dB.
+
+No samples clipped. The second capture had two short interruptions of 37 and 48 ms during the boat ride and the battle transition. Both lines finished with every word intact. These were staged routes with real playback, not a timing guarantee for other browsers or output devices.
+
 ## Sound pass
 
 Captured the game’s Web Audio output at 48 kHz from an isolated copy of the release export in Chromium. A scripted rehearsal walked from the pier to the market, played the fight through the flooded second phase, then played the decision and both complete endings. The second choice used a staged return to the decision. The script also sampled all three memories and the Low Road. It skipped travel and some dialogue between cues. The test harness and its separate save files stay out of the shipped pack.
@@ -84,7 +92,7 @@ The first-visit figure comes from a test page that altered every shader on each 
 
 ## Gameplay checks
 
-The full local run of `python3 tools/web.py test --full` passed **2,552 checks** across 29 Godot runs and 13 offline voice tests. Save fixtures for the memories, Council and Low Road live in separate folders under `.build/test-results` so they work with a read-only user data directory.
+The full suite (`python3 tools/web.py test --full`) and final mixer rerun passed **2,916 checks** across 31 Godot suites and 20 offline voice tests. Save fixtures for the memories, Council and Low Road live in separate folders under `.build/test-results` so they work with a read-only user data directory.
 
 | Suite | Passed |
 | --- | ---: |
@@ -98,9 +106,11 @@ The full local run of `python3 tools/web.py test --full` passed **2,552 checks**
 | Controls and camera | 57 |
 | Animation regression | 226 |
 | Tide, Ember and Veil routes | 126 |
-| Mixer and acoustics | 274 |
+| Mixer and acoustics | 277 |
 | Night, shore, village and combat audio | 188 |
-| Offline voice pipeline | 13 |
+| Offline voice pipeline and casting | 20 |
+| Recorded chapter timing and choices | 178 |
+| Council, ridge and epilogue playback | 176 |
 | Voice, dialogue camera and performance | 82 |
 | Focused control fixes | 32 |
 | Focused combat fixes | 81 |
@@ -115,7 +125,7 @@ The world suite has 31 checks, down from 44. It was rewritten because it inspect
 
 ## Download
 
-With voices and sound the game pack is about 138 MB. The engine `.wasm` is a separate 40 MB (about 10 MB gzipped). The pack is mostly compressed already, so HTTP compression will not shrink it much. The pack passes `tools/check_export.gd` from an isolated folder.
+With voices and sound the game pack is about 153 MB. The engine `.wasm` is a separate 40 MB (about 10 MB gzipped). The pack is mostly compressed already, so HTTP compression will not shrink it much. The pack passes `tools/check_export.gd` from an isolated folder.
 
 ## Native frame time
 

@@ -1,12 +1,13 @@
 extends RefCounted
 ## What the hero does about Nacre once the truth is out: the two elders, and the
 ## neighbors who could speak for Thessa. All of it can be skipped, none of it can
-## be failed for good, and the morning after remembers. Captions only.
+## be failed for good, and the morning after remembers.
 ##
 ## Flags are booleans because saves only keep those: elders_confess, elders_help
 ## or elders_exile, and voice_<name> for everyone who agreed to speak up.
 const Nights = preload("res://content/nights.gd")
 const ELDERS := ["elders_confess", "elders_help", "elders_exile"]
+const HAUL := "PULL, Leandros! With your LEGS!"
 const WITNESSED := ["night_net", "night_bell", "night_chain"]
 
 ## Each neighbor, what they are stuck on, and the argument that unsticks them.

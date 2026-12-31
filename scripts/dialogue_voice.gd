@@ -4,9 +4,9 @@ signal state_changed
 signal speaking_changed(speaking: bool)
 
 const MANIFEST := "res://assets/voice/manifest.json"
-const CAST := {"ione":"Ione", "thessa":"Thessa", "mara":"Mara", "chiron":"Chiron", "oracle":"Oracle", "narrator":"Narrator"}
 var actor := ""
 var segment := ""
+var occurrence := 0
 var segment_duration := 0.0
 var segment_time := 0.0
 var intensity := 0.0
@@ -26,6 +26,7 @@ var completed := false
 var available := false
 var _catalogue: Dictionary = {}
 var _clips: Array = []
+var _keys: Array[String] = []
 var _index := 0
 var _player: AudioStreamPlayer
 
@@ -58,6 +59,12 @@ func sample() -> void:
 func has_recordings() -> bool:
 	return not _catalogue.is_empty()
 
+func audible(key: String) -> bool:
+	return enabled and not muted and volume > 0 and _catalogue.has(key)
+
+func duration() -> float:
+	return _duration
+
 func configure(settings: Dictionary) -> void:
 	enabled = bool(settings.get("voice_enabled", true))
 	muted = bool(settings.get("muted", false))
@@ -68,21 +75,30 @@ func configure(settings: Dictionary) -> void:
 	_sync_pause()
 
 func present(key: String, resume_existing: bool = false) -> void:
-	if resume_existing and key == current_key:
+	present_parts([key], resume_existing)
+
+## Selected replies and ending paragraphs share a single replay / skip transport.
+func present_parts(keys: Array, resume_existing := false) -> void:
+	if resume_existing and not _keys.is_empty() and not keys.is_empty() and _keys.front() == keys.front():
 		set_paused(false)
 		return
 	stop()
-	current_key = key
-	var sequence: Variant = _catalogue.get(key, [])
-	if not sequence is Array: return
-	_clips = sequence.duplicate()
+	# Validate the whole sequence before starting. A missing paragraph must
+	# never hide unrecorded text behind a successful first paragraph.
+	var clips := []
+	for key: String in keys:
+		var sequence: Variant = _catalogue.get(key, [])
+		if not sequence is Array or sequence.is_empty(): return
+		for path: Variant in sequence:
+			if not path is String or path.get_base_dir() != "res://assets/voice" or not ResourceLoader.exists(path):
+				return
+			clips.append(path)
+	for key: String in keys:
+		for path: String in _catalogue[key]:
+			_keys.append(key)
+			_duration += float(_cues.get(path, {}).get("seconds", 0.0))
+	_clips = clips
 	available = not _clips.is_empty()
-	# A partial recording must never play as if it were a complete performance.
-	for path: Variant in _clips:
-		if not path is String or path.get_base_dir() != "res://assets/voice" or not ResourceLoader.exists(path):
-			available = false
-			break
-		_duration += float(_cues.get(path, {}).get("seconds", 0.0))
 	if available:
 		_next()
 	state_changed.emit()
@@ -103,6 +119,7 @@ func stop() -> void:
 		_player.stop()
 		_player.stream = null
 	_clips.clear()
+	_keys.clear()
 	_duration = 0.0
 	_offset = 0.0
 	progress = 0.0
@@ -142,14 +159,20 @@ func _next() -> void:
 		return
 	if _index > 0: _offset += segment_duration
 	var path: String = _clips[_index]
+	current_key = _keys[_index]
 	var stream: AudioStream = load(path) as AudioStream
 	_index += 1
 	if stream == null:
 		skip()
 		return
 	var cue: Dictionary = _cues.get(path, {})
-	actor = CAST.get(cue.get("actor", ""), "")
+	actor = str(cue.get("actor", "")).capitalize()
 	segment = cue.get("text", "")
+	# The elders repeat one another. Remember which reading this is even
+	# when the journal or a subtitle toggle rebuilds the conversation pane.
+	occurrence = 0
+	for i in _index - 1:
+		if _cues.get(_clips[i], {}).get("text", "") == segment: occurrence += 1
 	segment_duration = float(cue.get("seconds", stream.get_length()))
 	segment_time = 0.0
 	intensity = 0.0
@@ -161,6 +184,7 @@ func _next() -> void:
 func _clear_segment() -> void:
 	actor = ""
 	segment = ""
+	occurrence = 0
 	segment_duration = 0.0
 	segment_time = 0.0
 	intensity = 0.0

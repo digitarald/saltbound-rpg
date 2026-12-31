@@ -188,7 +188,7 @@ func compose(which: String, scene: RefCounted) -> void:
 			scene._cue(.6, func() -> void:
 				game.sound.emit_at("drain", Vector3(0, 0, 32))
 				Haptics.play("awaken"))
-			scene._cue(3.4, func() -> void: say("open"))
+			cue_line(scene, 3.4, "open")
 			scene._ramp(.6, 4.6, func(t: float) -> void:
 				world.aftermath.hold(EBB * smoothstep(0.0, 1.0, t))
 				wall.scale.y = lerpf(.05, .72, smoothstep(.15, 1.0, t)))
@@ -199,20 +199,17 @@ func compose(which: String, scene: RefCounted) -> void:
 			scene.length = 13.5
 			patience = -1.0
 			riding = true
-			hush()
 			var home := ground(BOAT.x, BOAT.y)
 			scene._shot(0.0, home + Vector3(3.4, 1.5, -4.2), home + Vector3(3.0, 2.0, -3.8), home + Vector3(0, 1.1, 0), home + Vector3(0, 1.6, 0), 52)
 			scene._shot(3.6, Vector3(-11.5, .4, 27.5), Vector3(-10.5, 2.6, 26.5), home + Vector3(0, .8, 1), home + Vector3(0, 3.4, 0), 54)
 			scene._shot(9.0, home + Vector3(-1.4, 5.0, 4.6), home + Vector3(-1.0, 4.9, 4.2), home + Vector3(.6, 3.7, -4), home + Vector3(.6, 3.9, -6), 50)
-			scene._cue(.2, func() -> void: say("late" if met.has("late") else "ride"))
+			cue_line(scene, .2, "late" if met.has("late") else "ride", 3.6)
 			scene._cue(2.6, func() -> void: game.sound.emit_at("refill", home))
-			scene._cue(3.8, func() -> void:
-				Haptics.play("awaken")
-				say("ride_1"))
-			scene._cue(7.6, func() -> void: say("ride_2"))
+			scene._cue(3.8, func() -> void: Haptics.play("awaken"))
+			cue_line(scene, 3.8, "ride_1", 7.6)
+			cue_line(scene, 7.6, "ride_2")
 			for i in 5: scene._cue(3.2 + i * .7, func() -> void: Effects.gift(world, ground(-10.0 + i * 5.0, 43.0 - i % 2), 0, 3.4))
 			scene._ramp(0.0, 13.4, func(t: float) -> void: _fill(clampf((t * 13.4 - 2.6) / 6.2, 0.0, 1.0)))
-			scene._settle = func() -> void: hush()
 
 ## The harbor comes home, and the boat with it.
 func _fill(t: float) -> void:
@@ -245,12 +242,6 @@ func _place_of(which: String) -> Vector3:
 	var at: Vector2 = {"wreck":WRECK, "crew":CREW, "cross":POSTS[1]}[which]
 	return ground(at.x, at.y)
 
-## News does not wait for small talk.
-func _cut() -> void:
-	_lines.clear()
-	_then = Callable()
-	_quiet = minf(_quiet, .15)
-
 func _next_mooring() -> Vector3:
 	var best := ground(SHRINE.x, SHRINE.y)
 	var span := INF
@@ -269,8 +260,9 @@ func _on_impact(kind: String, _strength: float, _at: Vector3) -> void:
 	for which: String in ["wreck", "crew", "cross"]:
 		if which in loosed or _place_of(which).distance_to(hero.position) > 7.0: continue
 		if met.get(which + "_done", false) and gift != 2: continue
+		met[which] = true
 		met[which + "_done"] = true
-		_cut()
+		change_subject()
 		say(which + "_do")
 		say(which + "_done")
 		match which:
@@ -379,7 +371,8 @@ func _loose(which: String) -> void:
 	(_chains[which] as Node3D).visible = false
 	Effects.burst(world, _place_of(which) + Vector3.UP * .4, Color("7ff0ea"), 26)
 	Effects.gift(world, ground(SHRINE.x, SHRINE.y), 0, 2.0 + loosed.size())
-	_cut()
+	# A quick pull can beat Psamathe to the punchline of her gift reply.
+	if not met.has(which + "_done"): change_subject()
 	say("loose_%d" % loosed.size())
 	if loosed.size() < 3: return
 	stone.visible = true
@@ -391,6 +384,9 @@ func _loose(which: String) -> void:
 
 func _read() -> void:
 	drop("stone")
+	after_line(_receipt)
+
+func _receipt() -> void:
 	hush()
 	goal("receipt", ground(SHRINE.x, SHRINE.y))
 	hero.position = ground(SHRINE.x - 1.5, SHRINE.y - 1.5)
@@ -403,11 +399,20 @@ func answer(_choice: String) -> void:
 	say("parent")
 	say("hurry")
 	say("hurry_1")
+	_speak(0.0)
 	patience = PATIENCE
 	goal("boat", ground(BOAT.x, BOAT.y))
-	spot("boat", ground(BOAT.x, BOAT.y), "Get in the boat", func() -> void: game.close_night(), 2.8)
+	spot("boat", ground(BOAT.x, BOAT.y), "Get in the boat", _board, 2.8)
+
+## A sprint from the stone can beat the last words from home. Count boarding
+## immediately, let the current line finish and drop any remaining prompts.
+func _board() -> void:
+	drop("boat")
+	patience = -1.0
+	after_line(game.close_night)
 
 func _tick(delta: float) -> void:
+	if game.mode != "play": return
 	for which: String in ["wreck", "crew", "cross"]:
 		if not met.has(which) and not which in loosed and not speaking() and _place_of(which).distance_to(hero.position) < 8.0:
 			met[which] = true

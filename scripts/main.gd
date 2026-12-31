@@ -40,6 +40,8 @@ var _dialogue_camera := DialogueCamera.new()
 var ui: CanvasLayer
 var sound: Node
 var dialogue_voice: Node
+var _caption_reply := {}
+var _caption_playback := false
 var keeper: Node3D
 var preview: Node3D
 var boss: CharacterBody3D
@@ -83,6 +85,7 @@ var _hearing := {}
 var _talk_view: Array = []
 var _voices: Array = []
 var _voice_count := 0
+var _ridge_lines: Array[String] = []
 var _talk_light: OmniLight3D
 var _cast_stamp := ""
 var _present: Dictionary = {}
@@ -193,7 +196,7 @@ func _ready() -> void:
 	ui.voice_replay_requested.connect(dialogue_voice.replay)
 	ui.voice_skip_requested.connect(dialogue_voice.skip)
 	world.villagers.spoke.connect(func(who: String, line: String) -> void:
-		ui.hush()
+		hush_caption()
 		ui.overheard(who, line, world.villagers.last_duration))
 	_load_settings()
 	return_title()
@@ -339,6 +342,7 @@ func _process(delta: float) -> void:
 		hero.gift_cost = 25.0 if flags.get("night_low",false) else 35.0
 		if is_instance_valid(boss): boss.set_meta("water",world.court_tide.level)
 		_hear_the_ridge()
+		_play_ridge_line()
 		if night == null and not flags.get("council_hint",false) and hero.position.z < -19.0 and Council.open_to("kyra",flags):
 			flags.council_hint = true
 			ui.toast("Everyone's up by the fire, west of the Moonwell\nThe elders too. You could have a word. Thessa could use some friends.")
@@ -404,7 +408,7 @@ func _direct_villagers(delta: float) -> void:
 		_recast(act)
 	world.villagers.foreground = .6 if (night != null or not _talk_view.is_empty()) and mode == "dialogue" else {"creator":5.2,"dialogue":2.6}.get(mode,.95)
 	world.villagers.update(delta,hero,camera,enemies,mode == "play" and night == null,
-		mode in ["scene","ending"] or (mode == "play" and night != null and not night.waking),ui.has_caption())
+		mode in ["scene","ending"] or (mode == "play" and night != null and not night.waking),ui.caption_pending() or dialogue_voice.speaking)
 
 ## The score follows a scene as if it were the conversation or fight around it.
 func _score_mode() -> String:
@@ -420,7 +424,7 @@ func play_scene(id: String, then: Callable) -> void:
 	_after_scene = then
 	_still_the_field()
 	for number: Node in get_tree().get_nodes_in_group("damage_numbers"): number.queue_free()
-	_set_mode("scene")
+	_set_mode("scene", id == "unbound")
 	ui.show_scene()
 	scene.play(id,self,settings.get("reduced_motion",false))
 	_direct_sound()
@@ -519,7 +523,8 @@ func _road_banter(stage: String) -> void:
 	var line := Story.road_banter(stage,profile,flags)
 	if not line.is_empty(): ui.toast(line)
 
-func _set_mode(value: String) -> void:
+func _set_mode(value: String, keep_ridge := false) -> void:
+	var returning := mode in ["pause","journal"] and value == "play"
 	Engine.time_scale = 1.0
 	hitstop_until = 0
 	mode=value
@@ -528,8 +533,14 @@ func _set_mode(value: String) -> void:
 	if is_instance_valid(dialogue_voice):
 		if mode in ["pause", "journal"]:
 			dialogue_voice.set_paused(true)
-		elif mode != "dialogue":
-			dialogue_voice.stop()
+			ui.sync_caption(true)
+		elif returning:
+			dialogue_voice.set_paused(false)
+			ui.sync_caption(false)
+		elif not keep_ridge:
+			_ridge_lines.clear()
+			if mode != "dialogue" or _caption_playback: dialogue_voice.stop()
+			_clear_caption()
 	if mode in ["dialogue","title","creator","scene","ending"]:
 		for marker in world.markers.values(): marker.visible = false
 	var active := mode=="play"
@@ -667,8 +678,13 @@ func _present_dialogue(id: String, data: Dictionary, resume_voice: bool = false)
 	if not resume_voice and night == null and _talk_view.is_empty():
 		var shot: String = "companion" if id == "keeper" and flags.get("truth", false) else data.get("shot", id)
 		_dialogue_camera.begin(shot, camera, hero, keeper, boss, settings.get("reduced_motion", false))
-	ui.show_dialogue(data.speaker,data.body,data.choices)
-	dialogue_voice.present(str(data.get("voice_key", "")), resume_voice)
+	var body: String = data.body
+	var keys := [str(data.get("voice_key", body.sha256_text() if id == "council" else ""))]
+	if data.has("preface"):
+		body = data.preface + "\n\n" + body
+		keys.push_front(data.preface.sha256_text())
+	ui.show_dialogue(data.speaker,body,data.choices)
+	dialogue_voice.present_parts(keys, resume_voice)
 	if not resume_voice and id in ["keeper", "companion"]: sound.cue("interact")
 
 func _read_lore(id: String) -> void:
@@ -764,8 +780,11 @@ func _on_choice(id: String) -> void:
 		"spare","sever":
 			complete_story(id=="spare")
 		"epilogue":
-			dialogue_voice.stop()
-			ui.show_ending("What became of everyone",Council.epilogue(flags.get("spared",false),flags),"")
+			var body := Council.epilogue(flags.get("spared",false),flags)
+			var keys := []
+			for paragraph: String in body.split("\n\n", false): keys.append(paragraph.sha256_text())
+			ui.show_ending("What became of everyone",body,"")
+			dialogue_voice.present_parts(keys)
 			return
 		"finish":
 			# The dawn scene follows the credits. Don't restart the entire
@@ -832,7 +851,9 @@ func interact() -> void:
 			var neighbour: RefCounted = world.villagers.near(hero.position,2.6)
 			if neighbour == null: return
 			if Council.open_to(neighbour.id,flags): _hear(neighbour.id)
-			else: world.villagers.talk(neighbour)
+			else:
+				hush_caption()
+				world.villagers.talk(neighbour)
 		"camp_letter","iris_message","prophecy":
 			_read_lore(nearest_id)
 		"keeper":
@@ -883,8 +904,13 @@ func _hear(who: String) -> void:
 
 func _answer_council(id: String) -> void:
 	var who: String = _hearing.get("who","")
+	var chosen := ""
+	for option: Dictionary in _dialogue_data.choices:
+		if option.id == id and option.text.begins_with("“"): chosen = option.text
 	if who in ["kyra","leandros"] and Council.OPENED.has(id):
-		_present_dialogue("council",Council.demand(id,flags))
+		var answer := Council.demand(id,flags)
+		if not chosen.is_empty(): answer.preface = chosen
+		_present_dialogue("council",answer)
 		return
 	resume_game()
 	_talk_view = []
@@ -893,7 +919,7 @@ func _answer_council(id: String) -> void:
 		flags[id] = true
 		if id == "elders_exile": hero.potions = maxi(hero.potions,_rations())
 		var said: Array = Council.ANSWERED[id]
-		ui.caption(said[0],said[1],7.0)
+		speak_caption(said[0],said[1],7.0,chosen)
 		ui.toast(said[2])
 		sound.cue("clue_bell" if id == "elders_confess" else "journal")
 		save_game()
@@ -901,11 +927,13 @@ func _answer_council(id: String) -> void:
 		var voice: Dictionary = Council.VOICES[who]
 		if id == "win":
 			flags["voice_"+who] = true
-			ui.caption(who.capitalize(),voice.won,3.0+voice.won.length()*.045)
+			speak_caption(who.capitalize(),voice.won,3.0+voice.won.length()*.045,chosen)
 			ui.toast("Lia's left mitten\nDry-clean only. Do not lose." if who == "lia" else who.capitalize()+" will speak up\nWhen Thessa needs to hear it, she will.")
 			sound.cue("journal")
 			save_game()
-		elif id == "other": ui.caption(who.capitalize(),voice.lost,3.0+voice.lost.length()*.045)
+		elif id == "other": speak_caption(who.capitalize(),voice.lost,3.0+voice.lost.length()*.045,chosen)
+	elif id == "later" and not chosen.is_empty():
+		speak_caption(profile.name,chosen,2.5)
 	_refresh_hud()
 
 ## The elders packed for a long night, and then didn't need it.
@@ -917,12 +945,24 @@ func _hear_the_ridge() -> void:
 	var said: int = _voice_count - _voices.size()
 	if boss.health/boss.max_health > 1.0-.88*(said+1)/(_voice_count+1.0): return
 	var who: String = _voices.pop_front()
-	ui.caption("" if who == "lia" else who.capitalize()+", from the ridge",Council.VOICES[who].shout,4.6)
 	boss.hear_name(hero.position,1.7)
 	Effects.gift(self,boss.position,0,3.4)
-	# Lia's silent gesture gets a soft answer from the court.
-	if who == "lia": sound.cue("name_answer")
-	else: sound.emit_at("ridge", world.villagers.person(who).node.global_position + Vector3.UP)
+	_ridge_lines.append(who)
+
+## Damage can cross several thresholds during one sentence. Give the player
+## every opening on time, but let one neighbor finish before the next calls.
+func _play_ridge_line() -> void:
+	if _ridge_lines.is_empty() or dialogue_voice.speaking or ui.caption_pending(): return
+	var who: String = _ridge_lines.pop_front()
+	if who == "lia":
+		ui.caption("", Council.VOICES.lia.shout, 4.6)
+		sound.cue("name_answer")
+	elif who == "hero":
+		speak_caption(str(profile.get("name","Rowan")), Nights.NAME_CALL, 2.5)
+	else:
+		var line: String = Council.HAUL if who == "kyra" else Council.VOICES[who].shout
+		speak_caption(who.capitalize()+", from the ridge", line, 4.6)
+		sound.emit_at("ridge", world.villagers.person(who).node.global_position + Vector3.UP)
 
 ## The sea will move for somebody it knows, and only before the court wakes.
 func tide_ready() -> bool:
@@ -1035,12 +1075,15 @@ func leave_night(finished: bool) -> void:
 	_direct_sound()
 	save_game()
 	if not finished: return
-	ui.caption("",str(told.lines.after[1]),5.5)
+	var duration := speak_caption("",str(told.lines.after[1]),5.5)
 	ui.toast(str(told.boon))
 	if clue_count() == 3 and not flags.get("truth",false) and not flags.get("clues_told",false):
 		flags.clues_told = true
 		var generation := _adventure_generation
-		await get_tree().create_timer(5.6).timeout
+		var wait := maxf(5.6, duration + .1)
+		while generation == _adventure_generation and mode in ["pause","journal","play"] and (wait > 0.0 or dialogue_voice.speaking):
+			await get_tree().process_frame
+			if mode == "play": wait -= get_process_delta_time()
 		if generation == _adventure_generation and mode == "play" and night == null: _show_dialogue("clues_complete")
 
 func clue_count() -> int:
@@ -1086,11 +1129,11 @@ func _face_guardian() -> void:
 	_enter_fight()
 	ui.toast("THESSA, THE TIDEBOUND\nX turns aside coral marks. Dodge the gold ones. T locks on.")
 
-func _enter_fight() -> void:
+func _enter_fight(keep_ridge := false) -> void:
 	current_dialogue = ""
 	_dialogue_data.clear()
 	ui.show_hud(profile)
-	_set_mode("play")
+	_set_mode("play", keep_ridge)
 	_update_camera(.01,true)
 	_refresh_hud()
 
@@ -1116,12 +1159,12 @@ func _on_unbound(_guardian: Node) -> void:
 	var held: Node3D = hero.lock_target
 	boss.staged = true
 	play_scene("unbound",func() -> void:
-		_enter_fight()
+		_enter_fight(true)
 		hero.lock_target = held if is_instance_valid(held) else null
 		if flags.get("elders_help",false):
 			boss.hear_name(hero.position,4.5)
-			sound.emit_at("ridge", world.villagers.person("kyra").node.global_position + Vector3.UP)
-			ui.caption("Kyra, from the ridge","PULL, Leandros! With your LEGS!",4.0)
+			_ridge_lines.push_front("kyra")
+			_play_ridge_line()
 			ui.toast("The elders have the anchor\nShe's held, for a moment. By people, this time."))
 
 func _spawn_enemy(kind: String, at: Vector3, twist: String = "") -> CharacterBody3D:
@@ -1222,11 +1265,13 @@ func _say_her_name() -> void:
 	boss.hear_name(hero.position)
 	sound.cue("name_answer")
 	Effects.gift(self,boss.position,0,4.5)
-	ui.overheard(str(profile.get("name","Rowan")),"Thessa!")
+	_ridge_lines.push_front("hero")
+	_play_ridge_line()
 	ui.toast(Wit.SAVED.name)
 
 ## What the three nights are worth once the court is awake. Fresh each attempt.
 func _collect_favors() -> void:
+	_ridge_lines.clear()
 	_name_said = false
 	hero.safety_net = flags.get("night_net",false)
 	hero.knows_the_link = flags.get("night_chain",false)
@@ -1307,7 +1352,40 @@ func show_ending() -> void:
 	ui.show_ending(ending.title,ending.body,"What became of everyone")
 	dialogue_voice.present(ending.voice_key)
 
+## Timed lines play while the player can move. A silent line must always be
+## readable, and must never start unexpectedly if voices are enabled later.
+func speak_caption(speaker: String, line: String, fallback_seconds: float, chosen := "") -> float:
+	hush_caption()
+	var key := line.sha256_text()
+	if dialogue_voice.audible(key):
+		var keys := [key]
+		if not chosen.is_empty(): keys.push_front(chosen.sha256_text())
+		dialogue_voice.present_parts(keys)
+		if dialogue_voice.speaking:
+			_caption_playback = true
+			var seconds: float = dialogue_voice.duration()
+			if not chosen.is_empty():
+				_caption_reply = {"key":key, "speaker":speaker, "line":line, "duration":seconds - dialogue_voice.segment_duration}
+				ui.caption(profile.name, chosen, dialogue_voice.segment_duration + .25, true)
+			else:
+				ui.caption(speaker, line, seconds + .25, true)
+			return seconds
+	ui.caption(speaker, line, fallback_seconds + .25)
+	return fallback_seconds
+
+func hush_caption() -> void:
+	if _caption_playback: dialogue_voice.stop()
+	_clear_caption()
+
+func _clear_caption() -> void:
+	_caption_playback = false
+	_caption_reply.clear()
+	ui.hush()
+
 func _update_voice_controls() -> void:
+	if not _caption_reply.is_empty() and dialogue_voice.current_key == _caption_reply.key:
+		ui.caption(_caption_reply.speaker, _caption_reply.line, _caption_reply.duration + .25, true)
+		_caption_reply.clear()
 	if current_dialogue == "arrival" and (dialogue_voice.segment.is_empty() or dialogue_voice.progress == 0):
 		sound.stop_signal()
 	ui.set_voice_state(dialogue_voice.available, dialogue_voice.speaking,
@@ -1320,9 +1398,10 @@ func _update_voice_progress() -> void:
 		return
 	var speaker: String = dialogue_voice.actor
 	# The second trace can precede the memorial that reveals her name.
-	if current_dialogue == "echo" and speaker == "Thessa" and not flags.get("clue_memorial", false):
-		speaker = "Echo"
-	ui.set_voice_progress(speaker, dialogue_voice.progress, dialogue_voice.segment)
+	if speaker == "Hero": speaker = str(profile.get("name","Rowan"))
+	if current_dialogue in ["echo","night"] and speaker == "Thessa" and not flags.get("clue_memorial", false):
+		speaker = "Echo" if current_dialogue == "echo" else "Guest of honor"
+	ui.set_voice_progress(speaker, dialogue_voice.progress, dialogue_voice.segment, dialogue_voice.occurrence)
 
 func _on_feedback(message: String) -> void:
 	if mode=="play":
@@ -1336,6 +1415,15 @@ func _on_settings(value: Dictionary) -> void:
 	hero.damage_received_multiplier = .45 if settings.get("story_mode",false) else 1.0
 	sound.configure(settings)
 	dialogue_voice.configure(settings)
+	if mode in ["play","pause","journal","scene"]:
+		if _caption_playback and not dialogue_voice.audible(dialogue_voice.current_key):
+			_caption_playback = false
+			dialogue_voice.stop()
+			if not _caption_reply.is_empty():
+				ui.caption(_caption_reply.speaker, _caption_reply.line, _caption_reply.duration + .25)
+				_caption_reply.clear()
+			else: ui.caption_text_only()
+		ui.sync_caption(mode in ["pause","journal"])
 	_apply_camera_settings()
 	var f:=FileAccess.open(settings_path,FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(settings))

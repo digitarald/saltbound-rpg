@@ -97,7 +97,7 @@ func test_street() -> void:
 	hero.position = thessa.node.position
 	var before := probe.remarks.size()
 	ui.caption("Petra", Council.VOICES.petra.shout, 4.6)
-	check(ui.has_caption() and ui._caption_line.text == Council.VOICES.petra.shout, "unvoiced ridge calls remain legible with subtitles off")
+	check(ui.has_caption() and ui._caption_line.text == Council.VOICES.petra.shout, "a missing ridge take stays legible with subtitles off")
 	for tick in 30: crowd.update(.05, hero, camera, [], true, false, ui.has_caption())
 	check(probe.remarks.size() == before and not thessa.greeted, "a story caption delays automatic street speech")
 	check(probe.cues.has("mallet"), "a story caption leaves the boat builders at work")

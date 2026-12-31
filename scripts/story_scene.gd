@@ -54,12 +54,15 @@ func play(which: String, director: Node3D, quiet: bool) -> void:
 		"unbound": _unbound()
 		"spared": _spared()
 		"severed": _severed()
-		"night": game.night.compose(game.night_part, self)
+		"night":
+			game.night.hush()
+			game.night.compose(game.night_part, self)
 	_cues.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	update(0.0)
 
 func update(delta: float) -> void:
 	if finished: return
+	if id == "night": delta = game.night.scene_step(elapsed, delta)
 	elapsed += delta
 	while _next_cue < _cues.size() and _cues[_next_cue][0] <= elapsed:
 		(_cues[_next_cue][1] as Callable).call()
@@ -75,6 +78,7 @@ func skip() -> void:
 
 func _end() -> void:
 	finished = true
+	if id == "night": game.night.hush()
 	if is_instance_valid(_fill): _fill.queue_free()
 	var settle := _settle
 	release()

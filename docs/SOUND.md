@@ -28,9 +28,11 @@ Each waterspout gives a full second of warning at its own position. Damage belon
 
 Lock, release, raising the guard, catching a strike, perfect dodge and riposte have separate sounds. The parry layers a bright bronze contact with a ringing tail. The perfect dodge has its own brief reverse swell because slow motion leaves audio playback at normal speed.
 
-## Street voices and captions
+## Chapter voices, street voices and captions
 
-The street cast has 115 recordings, including 37 new responses and remarks. A resident’s next reply changes when you change their mind. The new memory and Low Road scenes, Council exchanges and calls from the ridge use written dialogue. The street waits for these captions before starting another automatic greeting. A deliberate interaction gives the next line the space.
+Listen to how Thessa’s voice changes across the three memories. On the Low Road, Psamathe reads the register herself. At the Council fire, the hero speaks the quoted reply you choose, then the neighbor answers. The narrator carries the action between speakers. Both endings assemble the spoken epilogue paragraph by paragraph from your decisions.
+
+The street cast has 115 recordings. A resident’s next reply changes when you change their mind. Automatic greetings wait for the current exchange to finish. During the hunt, listen for six possible calls from the ridge over the wordless crowd. Five neighbors can call to Thessa, and Kyra can shout to Leandros as they haul on the chain. Lia’s silent gesture gets a soft answer from the court.
 
 Voice acting, voice volume and subtitles apply to street speech as well as conversations. Muting, skipping or missing a recording restores its words. The web player runs the Godot mixer with an 80 ms output buffer to give brief rendering stalls more headroom.
 

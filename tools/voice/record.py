@@ -25,6 +25,8 @@ import urllib.request
 import wave
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.voice import chapters
 WORK = ROOT / '.build' / 'voice'
 ASSETS = ROOT / 'assets' / 'voice'
 MODEL = 'gpt-audio-1.5'
@@ -61,6 +63,7 @@ STREET_CAST = {
     'lia': ('coral', 'The youngest in the village. A small, high, clear voice, guileless and curious. Natural, no baby talk.'),
 }
 CAST.update(STREET_CAST)
+CAST.update(chapters.CAST)
 # The caption and its lookup key always use the authored spelling.
 STREET_READINGS = {
     "Ione won't let me put the lighthouse out. Not today.": "Eye-oh-nee won't let me put the lighthouse out. Not today.",
@@ -114,6 +117,13 @@ def spoken(text):
             .replace('And {hero}?', 'And listen.')
             .replace("{hero}'s story", 'Your story')
             .strip(' \n“”'))
+
+
+def matches(take, transcript):
+    # Allow an explicit pronunciation spelling only when directed for this
+    # particular line. Keep the API's original transcript in the credits.
+    actual = words(transcript)
+    return actual == words(take['text']) or ('reading' in take and actual == words(take['reading']))
 
 
 def mood(context, actor):
@@ -180,6 +190,9 @@ BEATS = {
 
 def pieces(context, body):
     """Explicit casting rules distinguish dialogue from quotes inside narration."""
+    if chapters.applies(context):
+        yield from chapters.pieces(context, body)
+        return
     if context.startswith('street/'):
         yield context.split('/')[1], body
         return
@@ -238,6 +251,8 @@ def make_plan(script):
                 if note:
                     direction += ' ' + note
             take = dict(actor=actor, voice=voice, text=text, direction=direction, model=MODEL)
+            if chapters.applies(scene['context']):
+                chapters.direct(take, scene['context'], character)
             if street and actor == 'thessa':
                 take['unbound'] = True
             if street and text in STREET_READINGS:
@@ -302,7 +317,7 @@ def request_take(take, key):
     if choice.get('finish_reason') != 'stop' or not audio:
         raise RuntimeError('Incomplete or missing audio response; no take was published.')
     transcript = audio.get('transcript', '')
-    if words(transcript) != words(take['text']):
+    if not matches(take, transcript):
         rejected = WORK / 'rejected'
         rejected.mkdir(exist_ok=True)
         stem = digest(take['text'])[:12] + '-' + digest(transcript)[:12]
@@ -354,7 +369,7 @@ def valid_take(key, take):
         return False
     data = take_metadata(key)
     return (data.get('take') == take and data.get('file_sha256') == hashlib.sha256(path.read_bytes()).hexdigest()
-            and words(data.get('transcript', '')) == words(take['text']))
+            and matches(take, data.get('transcript', '')))
 
 
 def master(take, raw, path):
@@ -362,6 +377,17 @@ def master(take, raw, path):
     # The last unbound line is as dry and close as a friend speaking beside you.
     filters = ['highpass=f=65', 'afade=t=in:d=0.008']
     actor, text = take['actor'], take['text']
+    if take.get('mix'):
+        # Leave the breaths inside each take. Keep handoffs between speakers tight.
+        trim = 'silenceremove=start_periods=1:start_duration=0.012:start_threshold=-57dB:start_silence=0.055'
+        filters.extend([trim, 'areverse', trim, 'areverse'])
+    if take.get('mix') == 'ridge':
+        # A long dramatic rest can hide the next rescue behind a phase
+        # change. Tighten only quiet gaps and leave consonants and breaths.
+        filters.extend(['silenceremove=stop_periods=-1:stop_duration=0.32:stop_silence=0.18:stop_threshold=-54dB',
+                        'atempo=1.08', 'aecho=0.91:0.97:49|103:0.06|0.03'])
+    elif actor in ('psamathe', 'watchman', 'chorister'):
+        filters.append('aecho=0.92:0.96:35|71:0.07|0.03')
     if actor == 'thessa' and not take.get('unbound') and not text.startswith('Tell them'):
         if text.startswith(('I can hear', 'I cannot carry')):
             filters.append('aecho=0.88:0.95:48|105:0.055|0.025')
@@ -371,7 +397,8 @@ def master(take, raw, path):
         filters.append('aecho=0.76:0.94:88|172|253:0.12|0.07|0.035')
     elif actor == 'mara':
         filters.extend(['highpass=f=135', 'lowpass=f=8200', 'aecho=0.9:0.95:32:0.06'])
-    filters.extend(['loudnorm=I=-18:TP=-2:LRA=11', 'apad=pad_dur=0.12'])
+    pad = 0.06 if take.get('mix') else 0.12
+    filters.extend(['loudnorm=I=-18:TP=-2:LRA=11', f'apad=pad_dur={pad}'])
     with tempfile.TemporaryDirectory(dir=WORK) as folder:
         output = Path(folder) / 'voice.mp3'
         subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(raw),
@@ -454,6 +481,7 @@ def main():
     parser.add_argument('--actor', choices=CAST, help='Record only this actor for auditions.')
     parser.add_argument('--auditions', action='store_true', help='Limit the batch to one first take for each actor.')
     parser.add_argument('--village', action='store_true', help='Record only village remarks and startled calls.')
+    parser.add_argument('--chapters', action='store_true', help='Record only chapters, Council and epilogues.')
     parser.add_argument('--jobs', type=int, default=1, choices=range(1, 7), help='Concurrent recording requests, default 1.')
     args = parser.parse_args()
     if args.limit < 1:
@@ -470,9 +498,12 @@ def main():
         if manifest.get('scenes') != expected:
             raise RuntimeError('Recordings are incomplete or stale for the current cast. Review the plan before publishing.')
         credits = json.loads((ASSETS / 'credits.json').read_text())['recordings']
+        if (set(credits) != set(plan['takes']) or {p.stem for p in ASSETS.glob('*.mp3')} != set(credits)
+                or set(manifest['cues']) != {path for seq in expected.values() for path in seq}):
+            raise RuntimeError('The voice directory, credits and cues must match the recording plan exactly.')
         for key, take in plan['takes'].items():
             meta = credits[key]
-            if meta['take'] != take or words(meta['transcript']) != words(take['text']):
+            if meta['take'] != take or not matches(take, meta['transcript']):
                 raise RuntimeError('Recording provenance does not match current script: ' + key)
             if hashlib.sha256((ASSETS / (key + '.mp3')).read_bytes()).hexdigest() != meta['file_sha256']:
                 raise RuntimeError('Recording file changed: ' + key)
@@ -493,6 +524,8 @@ def main():
     seen = set()
     for take_id, take in plan['takes'].items():
         actor = take['actor']
+        if args.chapters and not take.get('mix'):
+            continue
         if args.village and take_id not in plan['street_takes']:
             continue
         if (args.actor and actor != args.actor) or (args.auditions and actor in seen):

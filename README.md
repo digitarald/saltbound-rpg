@@ -4,7 +4,9 @@ A complete short action RPG for desktop browsers, built with **Godot 4.7.2 Stand
 
 This is an unofficial Percy Jackson fan adventure. Chiron's letter, an Iris Message, camp beads and celestial bronze connect an original coastal mystery to Camp Half-Blood. All named relationship characters are adults. See [credits and licenses](docs/CREDITS.md).
 
-Come back to the village after the hunt. The people you spoke to by the fire remember what you told them. [AI-generated OpenAI voices](docs/VOICE_ACTING.md) perform 41 story variants and 115 street lines. Toggle subtitles during voiced conversations with **T**, controller **Y** or **CC**. The playable memories, harbor floor and Council keep their text visible.
+Hear Thessa bargain with the village, meet the keeper of the sea’s records on the Low Road, and speak for yourself at the Council fire. The [AI-generated OpenAI cast](docs/VOICE_ACTING.md) performs all four chapters, the Council exchanges and 115 street lines. Come back after the hunt to hear what your neighbors remember. Both endings include a narrated account of what became of everyone.
+
+During the battle, listen for familiar voices calling over the crowd on the ridge. Lia’s red mitten speaks for her. Toggle subtitles during voiced conversations with **T**, controller **Y** or **CC**. Choices stay visible.
 
 Listen for the lighthouse answering the sea, a cantor humming up the road and the scrape of a chain sliding through your hands. Each of the three playable memories has its own [original score](docs/SOUND.md) made with OpenAI Sound. Balance voices, music, ambience and effects independently in Settings.
 
@@ -42,6 +44,7 @@ Import `project.godot` in Godot for the quickest edit/run loop. The editor uses 
 | Banter, chapter titles and death screens | `content/wit.gd` |
 | Dialogue staging and facial animation | `scripts/dialogue_camera.gd`, `scripts/dialogue_performance.gd` |
 | Casting, recording and playback | `tools/voice/export_script.gd`, `tools/voice/record.py`, `scripts/dialogue_voice.gd` |
+| Chapter and Council performances | `tools/voice/chapters.py`, `tools/voice/conversations.py`, [recording guide](docs/VOICE_ACTING.md) |
 | Music, ambience and effects | `content/sound_bank.gd`, `scripts/soundscape.gd`, `scripts/spatial_audio.gd`, `scripts/nacre/acoustics.gd`, `scripts/nacre/village_audio.gd` |
 | Encounters, checkpoints or interaction locations | `content/island.gd` |
 | Initial character or settings | `content/defaults.gd` |

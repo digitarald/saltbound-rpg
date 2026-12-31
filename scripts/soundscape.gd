@@ -359,6 +359,8 @@ func emit_at(kind: String, at: Vector3, strength: float = 1.0) -> void:
 	var spec: Array = Bank.CUES[kind]
 	var group: String = spec[0]
 	var db: float = spec[1]
+	# Preserve the visible waterline cue without burying the boat warning.
+	if kind == "refill" and _dialogue_active: db -= 9.0
 	if kind in ["step", "enemy_step", "village_step"]:
 		group = "water" if is_instance_valid(court_tide) and court_tide.depth(at) > .015 else Map.surface(at, _water)
 	if kind == "step":
@@ -374,6 +376,7 @@ func emit_at(kind: String, at: Vector3, strength: float = 1.0) -> void:
 		bus = &"Ambience"
 	elif kind in ["hull","thunder","ridge"]:
 		bus = &"Ambience"
+		if kind == "ridge" and _dialogue_active: db -= 5.5
 	if kind == "surge_warn": _warning_left = 1.7
 	var pitch := 1.0 + _random.randf_range(-spec[3], spec[3])
 	if kind in Bank.WARNINGS:
@@ -401,6 +404,9 @@ func _point(key: String, at: Vector3, db: float, priority: int, pitch: float, bu
 	pick.set_meta("scene_cue", kind in Bank.SET_PIECES or not _scene_id.is_empty())
 	pick.set_meta("combat_warning", kind in Bank.WARNINGS or kind == "surge_warn")
 	pick.unit_size = Bank.RANGE.get(kind, 6.0)
+	# On the boat the listener is inside the source's reference distance.
+	# Cap the near gain too, and restore it when this emitter is reused.
+	pick.max_db = -9.0 if kind == "refill" and _dialogue_active else 0.0
 	pick.bus = bus
 	pick.global_position = at
 	pick.stream = _clips[key]

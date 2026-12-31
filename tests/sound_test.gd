@@ -51,6 +51,18 @@ func run() -> void:
 	mix._process(2)
 	check(mix._score.oath.playing and not mix._score.beacon.playing and mix._beds.temple.playing, "guardian score and court acoustics")
 	for player in mix._points: player.stop()
+	mix.set_dialogue_active(true)
+	mix.emit_at("refill", Island.GUARDIAN)
+	var boat := mix._points[0]
+	check(boat.max_db == -9.0 and boat.volume_db == -13.0, "the close boat camera preserves the last words")
+	boat.stop()
+	mix.emit_at("ridge", Island.GUARDIAN)
+	check(boat.max_db == 0.0 and boat.volume_db == -15.0, "crowd supports a solo voice and resets the boat cap")
+	boat.stop()
+	mix.set_dialogue_active(false)
+	mix.emit_at("refill", Island.GUARDIAN)
+	check(boat.max_db == 0.0 and boat.volume_db == -4.0, "the water rises at full level with speech disabled")
+	boat.stop()
 	var lengths := {"guardian_windup":.84, "guardian_strain":1.188, "guardian_wave":1.276, "guardian_backhand":.546,
 		"wraith_windup":.82, "wraith_backhand":.56, "lancer_windup":.92, "cantor_windup":1.1,
 		"lancer_backhand":.56, "guardian_geyser":.95 * .88, "spout_warn":1.0}

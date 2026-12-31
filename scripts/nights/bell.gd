@@ -15,6 +15,8 @@ var wall: MeshInstance3D
 var tongue: Node3D
 var _swing := 0.0
 var _beat := 0.0
+var _answering := false
+var _witness_ready := false
 
 func _stage() -> void:
 	world.mood.set_mood("night", 0.0)
@@ -39,7 +41,7 @@ func compose(which: String, scene: RefCounted) -> void:
 			scene.length = 6.4
 			scene._shot(0.0, ground(4.2, -1.6) + Vector3.UP * 2.6, ground(5.0, -2.2) + Vector3.UP * 2.3, bell + Vector3(-.5, 2.2, 0), bell + Vector3(-.8, 2.5, 0), 48)
 			scene._cue(.5, func() -> void: game.ui.chapter_card(text.kicker, text.title))
-			scene._cue(3.0, func() -> void: say("open"))
+			cue_line(scene, 3.0, "open")
 		"oath":
 			scene.length = 20.5
 			_gather()
@@ -48,7 +50,10 @@ func compose(which: String, scene: RefCounted) -> void:
 			scene._shot(8.4, bell + Vector3(.3, 1.5, 3.6), bell + Vector3(.1, 1.55, 3.3), bell + Vector3(-1.9, 1.5, 1.9), bell + Vector3(-1.9, 1.55, 1.9), 34)
 			scene._shot(11.3, bell + Vector3(-2.6, .75, 4.6), bell + Vector3(-2.2, .85, 4.1), bell + Vector3(-.4, 2.3, .4), bell + Vector3(-.4, 2.5, .4), 50)
 			scene._shot(15.0, bell + Vector3(-2.2, 1.9, -1.6), bell + Vector3(-2.7, 2.0, -2.0), bell + Vector3(0, 1.4, 4.0), bell + Vector3(0, 1.5, 4.0), 50)
-			for i in 4: scene._cue([.3, 4.4, 8.6, 11.5][i], func() -> void: say("oath_%d" % i))
+			cue_line(scene, .3, "oath_0", 4.3)
+			cue_line(scene, 4.4, "oath_1", 8.4)
+			cue_line(scene, 8.6, "oath_2", 11.3)
+			cue_line(scene, 11.5, "oath_3", 14.4)
 			scene._cue(11.3, func() -> void:
 				node("leandros").play("swear", .4)
 				node("kyra").play("swear", .5))
@@ -56,9 +61,8 @@ func compose(which: String, scene: RefCounted) -> void:
 				world.mood.flash(.3 if scene.still else 1.0)
 				Haptics.play("awaken")
 				for who in ["yanni", "irini", "petra", "dimos"]: node(who).play("cower", .12))
-			scene._cue(15.6, func() -> void: say("thunder"))
-			scene._cue(17.6, func() -> void: say("receipt"))
-			scene._settle = func() -> void: hush()
+			cue_line(scene, 15.6, "thunder", 17.6)
+			cue_line(scene, 17.6, "receipt")
 		"close":
 			scene.length = 25.0
 			scene._cue(0.0, _hold_the_sea)
@@ -69,16 +73,18 @@ func compose(which: String, scene: RefCounted) -> void:
 				if scene.still: return
 				var arc := fposmod(t * 9.0, 1.0) * PI
 				world.mood.aim(Vector3(-cos(arc) * .85, .22 + .5 * sin(arc), .74)))
-			for i in 3: scene._cue(.6 + i * 4.0, func() -> void: say("night_%d" % (3 + i * 2)))
+			for i in 3: cue_line(scene, .6 + i * 4.0, "night_%d" % (3 + i * 2), 4.5 + i * 4.0)
 			scene._cue(8.4, func() -> void: node("thessa").play("falter", .6))
 			scene._cue(12.5, _after_dark)
 			scene._shot(12.5, bell + Vector3(2.7, 1.25, 4.0), bell + Vector3(2.2, 1.3, 3.4), bell + Vector3(-.2, 1.7, .4), bell + Vector3(-.2, 1.75, .4), 40)
 			scene._shot(20.6, bell + Vector3(-.5, 1.1, 2.5), bell + Vector3(-.4, 1.0, 2.2), bell + Vector3(0, 3.1, -1.2), bell + Vector3(0, 3.2, -1.2), 42)
-			for i in 3: scene._cue(12.9 + i * 3.9, func() -> void: say("tongue_%d" % i))
+			cue_line(scene, 12.9, "tongue_0", 16.8)
+			cue_line(scene, 16.8, "tongue_1", 20.6)
+			# Let the last word land before the clapper falls silent.
+			cue_line(scene, 20.7, "tongue_2", 21.6)
 			scene._cue(21.6, func() -> void:
 				tongue.visible = false
 				game.sound.emit_at("clapper", tongue.global_position))
-			scene._settle = func() -> void: hush()
 
 func start() -> void:
 	goal("ring", Vector3(14, ground(14, -8).y, -7.6))
@@ -119,13 +125,12 @@ func _tick(delta: float) -> void:
 
 func _talk() -> void:
 	drop("talk")
-	hush()
+	change_subject()
 	town.person("lia").plan = {"at":Vector2(10.6,-8.3), "face":BELL, "near":"field", "do":"idle"}
 	var face := stand("thessa") + Vector3(0, .80, 0)
 	hero.position = ground(8.9, -6.7)
 	hero.visual.rotation.y = atan2(-(SEAT.x - 8.9), -(SEAT.y + 6.7))
-	say("cake")
-	after(4.6, func() -> void:
+	say("cake", func() -> void:
 		hush()
 		ask(text.question, face + Vector3(1.55, .08, .72), face + Vector3(.16, -.22, -.34), 38))
 
@@ -134,21 +139,28 @@ func answer(choice: String) -> void:
 	for old in ["trust", "paper", "stay"]: game.flags.erase("said_" + old)
 	game.flags["said_" + word] = true
 	portrait = []
+	var reaction := func() -> void: node("thessa").play("laugh" if word == "paper" else "dangle", .4)
+	_answering = say_choice(choice, reaction)
+	if not _answering: reaction.call()
 	if word == "stay":
 		say("stay")
 		say("stay_1")
 		say("stay_2")
 	else: say(word)
-	node("thessa").play("laugh" if word == "paper" else "dangle", .4)
 	say("start", func() -> void:
 		town.send("thessa", {"at":Vector2(12.1,-5.5), "face":BELL, "near":"field", "do":"idle"}, 1.6)
-		town.send("daphne", {"at":Vector2(8.5,-4.6), "face":BELL, "near":"field", "do":"listen"}, 1.4))
+		town.send("daphne", {"at":Vector2(8.5,-4.6), "face":BELL, "near":"field", "do":"listen"}, 1.4)
+		_answering = false
+		if _witness_ready: _witness())
 	goal("witness", ground(11.4, -4.7))
 	spot("witness", ground(11.4, -4.7), "Stand witness", _witness, 2.0)
 
 func _witness() -> void:
 	drop("witness")
-	hush()
+	if _answering:
+		game.sound.cue("interact")
+		_witness_ready = true
+		return
 	game.play_night("oath", func() -> void: game.close_night())
 
 func _gather() -> void:

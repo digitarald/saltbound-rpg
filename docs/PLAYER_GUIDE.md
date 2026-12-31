@@ -108,9 +108,11 @@ When Thessa growls, you can parry. A chain pulling tight warns you to dodge the 
 
 Listen for humming on the north road. A cantor is close. If you parry its bolt, you can hear the pitch climb as it flies back.
 
-The cast uses AI-generated OpenAI voices. Switch **Subtitles** off in Settings, or use **CC**, **T** or controller **Y** during a voiced conversation. This also hides subtitles for passing remarks. Muting or skipping a performance brings its text back.
+The cast uses AI-generated OpenAI voices throughout the three memories, the Low Road and the Council. When you choose a reply in quotation marks, you’ll hear your hero say it. Talk to a neighbor again after the Council to hear what they remember. At either ending, select **What became of everyone** to hear how your choices shaped the village.
 
-Choices always stay visible. The playable memories, harbor floor, Council conversations and calls from the ridge use captions even with subtitles off. Talk to a neighbor again after the Council to hear what they remember. The next morning, some have something new to say.
+During the battle, listen for the people you persuaded at the fire. Their voices carry over the crowd on the ridge. Lia’s answer is a silent gesture with a red mitten.
+
+Switch **Subtitles** off in Settings, or use **CC**, **T** or controller **Y** during a voiced conversation. This setting also applies to dialogue you hear while moving and to passing remarks. Choices and the description of Lia’s gesture always stay visible. Muting or skipping a performance brings its text back.
 
 Press **R** or **LB** to replay a conversation. Press **X** or **RB** to stop the voice without choosing a response. The journal pauses speech. With subtitles on, scrolling by hand stops the text following the speaker until you replay the scene.
 

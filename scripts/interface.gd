@@ -990,6 +990,7 @@ var _caption_panel: PanelContainer
 var _caption_name: Label
 var _caption_line: Label
 var _caption_tween: Tween
+var _caption_voiced := false
 var _overheard_name: Label
 var _overheard_line: Label
 var _overheard_tween: Tween
@@ -1478,7 +1479,7 @@ func _sync_subtitles() -> void:
 # An immediate scene change can free the previous Label before deferred
 # dispatch. Resolve the active line only after the new layout has settled.
 func _follow_active_line() -> void:
-	if _active_paragraph >= 0 and _active_paragraph < _paragraphs.size():
+	if _active_paragraph >= 0 and _active_paragraph < _paragraphs.size() and is_instance_valid(_paragraphs[_active_paragraph]):
 		_follow_line(_paragraphs[_active_paragraph])
 
 # Mouse clicks on voice controls shouldn't leave Enter/A repeating the audio.
@@ -1541,7 +1542,7 @@ func set_voice_state(available: bool, speaking: bool, audible: bool, complete: b
 		_voice_segment = ""
 		_highlight_paragraph(-1)
 
-func set_voice_progress(actor: String, progress: float, segment: String) -> void:
+func set_voice_progress(actor: String, progress: float, segment: String, occurrence := 0) -> void:
 	if not _voice_reading or not is_instance_valid(_voice_track) or current_screen not in ["dialogue", "ending"]:
 		return
 	_voice_track.progress = clampf(progress, 0.0, 1.0)
@@ -1552,10 +1553,15 @@ func set_voice_progress(actor: String, progress: float, segment: String) -> void
 	_voice_segment = segment
 	# Spoken addresses omit the player's chosen name. The rest of that line
 	# remains identical, including when narration hands off mid-paragraph.
-	var text := segment.strip_edges()
+	# A repeated sentence can be an exchange, e.g. each elder admitting
+	# they could have moved the houses. Count earlier readings of the same line.
+	var text := segment.strip_edges().trim_suffix(".").trim_suffix(":").trim_suffix(",")
 	for i in _paragraphs.size():
 		var line := _paragraphs[i]
 		if not text.is_empty() and (line.text.contains(text) or (text.length() > 24 and line.text.contains(text.right(24)))):
+			if occurrence > 0:
+				occurrence -= 1
+				continue
 			_highlight_paragraph(i)
 			_follow_active_line.call_deferred()
 			return
@@ -2015,7 +2021,23 @@ func impact_feedback(kind: String, strength: float) -> void:
 func has_caption() -> bool:
 	return is_instance_valid(_caption_panel) and _caption_panel.visible
 
-func caption(speaker: String, line: String, seconds: float) -> void:
+func caption_pending() -> bool:
+	return _caption_tween != null and _caption_tween.is_valid()
+
+func caption_text_only() -> void:
+	_caption_voiced = false
+
+func sync_caption(paused: bool) -> void:
+	if not caption_pending(): return
+	if paused:
+		_caption_tween.pause()
+		_caption_panel.hide()
+		return
+	_caption_tween.play()
+	var audible: bool = _caption_voiced and bool(settings.get("voice_enabled", true)) and not bool(settings.get("muted", false)) and settings.get("voice_volume", .85) != 0.0
+	_caption_panel.visible = not audible or bool(settings.get("subtitles", true))
+
+func caption(speaker: String, line: String, seconds: float, voiced := false) -> void:
 	if not is_instance_valid(_caption_panel): _build_caption()
 	if _caption_tween != null and _caption_tween.is_valid(): _caption_tween.kill()
 	_caption_name.text = speaker
@@ -2024,12 +2046,13 @@ func caption(speaker: String, line: String, seconds: float) -> void:
 	_caption_line.add_theme_color_override("font_color", PAPER if not speaker.is_empty() else Color("bfeee6"))
 	root.move_child(_caption_layer, root.get_child_count() - 1)
 	_apply_text_scale(_caption_layer)
-	_caption_panel.visible = true
+	_caption_voiced = voiced
 	_caption_panel.modulate.a = 1.0
 	_caption_tween = create_tween()
 	_caption_tween.tween_interval(maxf(seconds, .1))
 	_caption_tween.tween_property(_caption_panel, "modulate:a", 0.0, .0 if bool(settings.get("reduced_motion", false)) else .3)
 	_caption_tween.tween_callback(func() -> void: _caption_panel.visible = false)
+	sync_caption(false)
 
 func hush() -> void:
 	if _caption_tween != null and _caption_tween.is_valid(): _caption_tween.kill()

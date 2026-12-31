@@ -28,7 +28,9 @@ Each scene in `scripts/story_scene.gd` is a list of shots, cues and ramps with t
 
 `content/nights.gd` holds each night's title, goals, lines and reward text. `scripts/nights/` holds one script per night, built on `night.gd`: `_stage` sets the island, `compose` directs its short scenes, `start` and `_tick` run the playable part. Put anything you add to the world through `keep()` so it leaves with the memory. Villagers are borrowed with `town.remember()` and go home by themselves.
 
-`main.gd` owns the way in and out (`enter_night`, `leave_night`, `_wake`). Nothing is saved while a night is open. Run `tests/nights_test.gd`: it enters, finishes and abandons each one and compares the present before and after. Lines have captions only; do not add voices without asking, because recording costs money.
+`main.gd` owns the way in and out (`enter_night`, `leave_night`, `_wake`). Nothing is saved while a night is open. Run `tests/nights_test.gd` to enter, finish and abandon each one and compare the present before and after.
+
+The three memories, the Low Road, Council exchanges, ridge calls and epilogues use prerecorded dialogue with optional subtitles. After editing a line, run `python3 tools/voice/record.py plan` to review the cast locally. Follow the [recording guide](VOICE_ACTING.md) to record missing takes with `--chapters`. Recording uses API credits. Until the recording is ready, the game shows the written line.
 
 A place in the present, like the harbor floor, uses the same base with `waking = true`: the hero stays armed and can be hurt, `bounds()` says where they may walk, and defeat returns them to where they came in.
 

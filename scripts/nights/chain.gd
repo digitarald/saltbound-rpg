@@ -41,7 +41,7 @@ func compose(which: String, scene: RefCounted) -> void:
 		scene.length = 7.0
 		scene._shot(0.0, ground(-3.6, -15.0) + Vector3.UP * 1.2, ground(-3.4, -15.9) + Vector3.UP * 1.45, ground(-2, -19.6) + Vector3.UP * 1.3, ground(-2, -20.6) + Vector3.UP * 1.6, 46)
 		scene._cue(.5, func() -> void: game.ui.chapter_card(text.kicker, text.title))
-		scene._cue(2.6, func() -> void: say("open"))
+		cue_line(scene, 2.6, "open")
 		scene._settle = func() -> void: _march()
 	else:
 		scene.length = 15.0
@@ -50,20 +50,17 @@ func compose(which: String, scene: RefCounted) -> void:
 			_bind())
 		scene._shot(0.0, at + Vector3(4.4, 1.5, 7.4), at + Vector3(3.7, 1.5, 6.6), at + Vector3(-.6, 1.3, 1.8), at + Vector3(-.5, 1.2, 1.4), 44)
 		scene._shot(5.6, at + Vector3(.75, 1.05, 2.5), at + Vector3(.45, 1.12, 1.65), at + Vector3(0, 1.14, .1), at + Vector3(0, 1.18, .1), 36, 30)
-		scene._cue(.5, func() -> void: say("stone_0"))
+		cue_line(scene, .5, "stone_0", 7.0)
 		scene._cue(3.4, func() -> void: game.sound.emit_at("marble", at + Vector3.UP * .8))
 		scene._ramp(3.4, 12.6, func(t: float) -> void: node("thessa").set_stone(at.y - .1 + 1.62 * smoothstep(0.0, 1.0, t)))
-		scene._cue(7.0, func() -> void:
-			town.person("thessa").node.play("strain", .9)
-			say("stone_1"))
+		scene._cue(7.0, func() -> void: town.person("thessa").node.play("strain", .9))
+		cue_line(scene, 7.0, "stone_1", 12.0)
 		scene._ramp(6.0, 9.0, func(t: float) -> void: node("thessa").look = Vector2(-.18, -.10) * t)
 		scene._ramp(12.0, 12.9, func(t: float) -> void: node("thessa").set_tide(.8 * (1.0 - t)))
 		scene._cue(12.7, func() -> void: Haptics.play("finisher"))
-		scene._settle = func() -> void: hush()
 
 ## Up the steps in single file, the way people carry something shameful.
 func _march() -> void:
-	hush()
 	var places := {"nikos":[Vector2(2.6,-39.8),"lantern_idle","lantern_walk"], "leandros":[Vector2(.7,-40.6),"idle","walk"], "kyra":[Vector2(-1.0,-40.2),"staff_idle","staff_walk"], "orestis":[Vector2(-2.6,-40.9),"idle","walk"]}
 	for who: String in places: town.send(who, {"at":places[who][0], "face":HER, "near":"court", "do":places[who][1], "walk":places[who][2], "light":who == "nikos"}, 1.55)
 
@@ -74,7 +71,7 @@ func start() -> void:
 
 func _party() -> void:
 	drop("party")
-	hush()
+	change_subject()
 	goal("party", ground(HER.x, HER.y))
 	node("thessa").play("beckon", .3)
 	_march()

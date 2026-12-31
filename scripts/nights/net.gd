@@ -21,6 +21,7 @@ var _tipped := false
 var _praised := false
 var _net: MeshInstance3D
 var _running := false
+var _run_warned := false
 
 func _stage() -> void:
 	world.mood.set_mood("flood", 0.0)
@@ -61,10 +62,8 @@ func compose(which: String, scene: RefCounted) -> void:
 		scene._shot(4.2, Vector3(1.6, 1.15, 23.6), Vector3(1.1, 1.25, 24.3), Vector3(-.3, 1.9, 30), Vector3(-.3, 2.5, 30), 54)
 		scene._cue(.7, func() -> void: game.ui.chapter_card(text.kicker, text.title))
 		scene._cue(1.6, func() -> void: _thunder(.8))
-		scene._cue(4.5, func() -> void: say("legs"))
-		scene._cue(6.2, func() -> void: say("task"))
-		scene._settle = func() -> void:
-			if speaking() and clock < 8.0: hush()
+		cue_line(scene, 4.5, "legs", 6.2)
+		cue_line(scene, 6.2, "task")
 	else:
 		scene.length = 10.8
 		var arch := ground(-1.5, 2.6)
@@ -75,14 +74,13 @@ func compose(which: String, scene: RefCounted) -> void:
 			town.place("thessa", {"at":Vector2(PIER.x,PIER.z), "face":Vector2(PIER.x,60), "near":"pier_end", "do":"hold"})
 			hero.position = ground(-2.75, 3.3)
 			hero.visual.rotation.y = PI)
-		scene._cue(.6, func() -> void: say("coming"))
-		scene._cue(.7, func() -> void: say("finished"))
-		scene._cue(.8, func() -> void: say("lot"))
+		cue_line(scene, .6, "coming", 5.6)
+		cue_line(scene, .7, "finished", 5.6)
+		cue_line(scene, .8, "lot", 5.6)
 		scene._cue(5.6, func() -> void: node("lia").play("wave", .3))
 		scene._cue(6.6, func() -> void:
-			town.place("thessa", {"at":Vector2(PIER.x,PIER.z), "face":Vector2(-1.15,2.8), "near":"pier_end", "do":"wave"})
-			say("wave"))
-		scene._settle = func() -> void: hush()
+			town.place("thessa", {"at":Vector2(PIER.x,PIER.z), "face":Vector2(-1.15,2.8), "near":"pier_end", "do":"wave"}))
+		cue_line(scene, 6.6, "wave")
 
 func start() -> void:
 	goal("help", _next_neighbor)
@@ -104,7 +102,7 @@ func _next_neighbor() -> Vector3:
 
 func _send(who: String) -> void:
 	drop(who)
-	hush()
+	change_subject()
 	saved += 1
 	game.sound.cue("interact")
 	town.send(who, {"at":HOMES[who], "face":Vector2(0, 22), "near":"north", "do":"listen"}, 3.5)
@@ -167,7 +165,10 @@ func _tick(delta: float) -> void:
 	# A busy caption track must never swallow a dodge warning. The last
 	# surge is timed to the end of Thessa's "Now run" line instead.
 	var warn := next_surge < WARNING and next_surge + delta >= WARNING
-	if game.mode == "play" and (warn or (_then == _run and _quiet < WARNING and _quiet + delta >= WARNING)):
+	# Audio samples arrive in blocks and can cross the threshold between frames.
+	var last_warn := _then == _run and not _run_warned and _quiet < WARNING
+	if game.mode == "play" and (warn or last_warn):
+		if last_warn: _run_warned = true
 		game.sound.emit_at("surge_warn", PIER)
 		if warn and not speaking(): say("surge_%d" % (surges % 4))
 	if next_surge <= 0.0:

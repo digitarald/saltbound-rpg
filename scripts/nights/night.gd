@@ -8,6 +8,7 @@ const Kit = preload("res://scripts/nacre/kit.gd")
 const Effects = preload("res://scripts/fx.gd")
 const Haptics = preload("res://scripts/haptics.gd")
 const Script_ = preload("res://content/nights.gd")
+const BREATH := .18
 
 var game: Node3D
 var world: Node3D
@@ -27,6 +28,8 @@ var portrait: Array = []
 var _nodes: Array[Node] = []
 var _lines: Array[Array] = []
 var _quiet := 0.0
+var _voiced := false
+var _cut_at := INF
 var _beats: Array[Array] = []
 var _then := Callable()
 
@@ -64,7 +67,7 @@ func close() -> void:
 		person.node.set_tide(0.0)
 		person.node.set_stone(-99.0)
 	RenderingServer.global_shader_parameter_set("star_turn", 0.0)
-	game.ui.hush()
+	game.hush_caption()
 
 # ------------------------------------------------------- what a night provides
 func _stage() -> void: pass                             # the island as it was
@@ -85,16 +88,43 @@ func update(delta: float) -> void:
 	_speak(delta)
 	if not over: _tick(delta)
 
-## Lines wait their turn, on screen and in scenes alike.
-func say(line: String, then := Callable()) -> void:
-	_lines.append([Script_.line(text, line, game.profile, named()), then])
+## A line owns its response as well as the next gesture. They wait for the
+## recording to finish, or for reading time when the line can't be heard.
+func say(line: String, then := Callable(), cut_at := INF) -> void:
+	_lines.append([Script_.line(text, line, game.profile, named()), then, cut_at])
+
+## A quoted choice is a line of dialogue. Action labels stay on the button.
+func say_choice(choice: String, then: Callable) -> bool:
+	for option: Dictionary in text.question.choices:
+		if option.id != choice: continue
+		var line: String = option.text
+		if not line.begins_with("“") or not game.dialogue_voice.audible(line.sha256_text()): return false
+		_lines.append([[str(game.profile.get("name", "Rowan")), line], then, INF])
+		return true
+	return false
+
+## Reserve time before a cut or a visual punchline. Ease the camera and its
+## cues together when a take runs long. The island and its sound keep moving.
+func cue_line(scene: RefCounted, at: float, line: String, before := INF) -> void:
+	scene._cue(at, say.bind(line, Callable(), minf(before, scene.length)))
+
+func scene_step(elapsed: float, delta: float) -> float:
+	if _cut_at == INF or delta <= 0.0: return delta
+	return delta * clampf((_cut_at - elapsed) / (_quiet + delta), 0.0, 1.0)
 
 ## The memorial is what gives her name back.
 func named() -> bool: return game.flags.get("clue_memorial", false)
 
 func _speak(delta: float) -> void:
-	_quiet -= delta
+	if _voiced:
+		if game.dialogue_voice.speaking:
+			_quiet = game.dialogue_voice.duration() * (1.0 - game.dialogue_voice.progress) + BREATH
+			return
+		_voiced = false
+		if game.dialogue_voice.completed: _quiet = BREATH
+	_quiet = maxf(0.0, _quiet - delta)
 	if _quiet > 0.0: return
+	_cut_at = INF
 	if _then.is_valid():
 		var due := _then
 		_then = Callable()
@@ -104,17 +134,32 @@ func _speak(delta: float) -> void:
 	var next: Array = _lines.pop_front()
 	var spoken: Array = next[0]
 	_then = next[1]
-	_quiet = 1.15 + str(spoken[1]).length() * .052
-	game.ui.caption(spoken[0], spoken[1], _quiet + .25)
+	_quiet = game.speak_caption(spoken[0], spoken[1], 1.15 + str(spoken[1]).length() * .052)
+	_cut_at = next[2]
+	_voiced = game.dialogue_voice.speaking
+	if _voiced: _quiet += BREATH
 
 func speaking() -> bool: return _quiet > 0.0 or not _lines.is_empty()
-func hush() -> void:
+
+## A new interaction can supersede a conversation without cutting a word in half.
+func change_subject() -> void:
 	_lines.clear()
 	_then = Callable()
-	# The marker may be a callable of ours, which would keep us alive forever.
-	aim = {"title":"", "detail":"", "target":Vector3.ZERO}
+	if not _voiced: _quiet = 0.0
+
+func after_line(action: Callable) -> void:
+	change_subject()
+	if _voiced:
+		game.sound.cue("interact")
+		_then = action
+	else: action.call()
+
+func hush() -> void:
+	change_subject()
+	_voiced = false
+	_cut_at = INF
 	_quiet = 0.0
-	game.ui.hush()
+	game.hush_caption()
 
 func after(seconds: float, what: Callable) -> void: _beats.append([seconds, what])
 
@@ -156,7 +201,9 @@ func target() -> Vector3: return (aim.target as Callable).call() if aim.target i
 ## Puts a question to the player in the usual dialogue box.
 func ask(question: Dictionary, eye: Vector3, look: Vector3, lens: float) -> void:
 	portrait = [eye, look, lens]
-	game._present_dialogue("night", question)
+	var data := question.duplicate()
+	data.voice_key = str(question.body).sha256_text()
+	game._present_dialogue("night", data)
 
 func ground(x: float, z: float) -> Vector3: return world.at(x, z)
 func stand(who: String) -> Vector3: return town.person(who).node.position

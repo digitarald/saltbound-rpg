@@ -45,7 +45,7 @@ func run() -> void:
 					if stream:
 						var cue: Dictionary = manifest.cues[path]
 						valid = valid and absf(stream.get_length() - float(cue.seconds)) < .2
-			valid = valid and checked.size() == 207 and manifest.scenes.size() == 156
+			valid = valid and not checked.is_empty() and checked.size() == manifest.cues.size()
 		game.dialogue_voice.configure({})
 		game.start_new(game._default_profile())
 		valid = valid and game.mode == "scene"

@@ -1,6 +1,6 @@
 extends RefCounted
 ## The harbor floor, in words. Same shape as a night in content/nights.gd:
-## [speaker, text] or [speaker, [Tide, Ember, Veil]]. Captions only.
+## [speaker, text] or [speaker, [Tide, Ember, Veil]].
 ## Psamathe is a real Nereid, the one who is mostly sand. The job is ours.
 const PSAMATHE := "Psamathe, Records"
 const TEXT := {
