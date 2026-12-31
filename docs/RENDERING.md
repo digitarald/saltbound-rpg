@@ -14,6 +14,8 @@ Nacre is built from forged assets. Offline scripts in `tools/forge/` sculpt the 
 | Cliffs and boulders | `tools/forge/rocks.py`; placed by `scripts/nacre/geology.gd` |
 | Sky, sun, haze, shadows, glow | `tools/forge/sky.py`, `scripts/nacre/atmosphere.gd` |
 | Sea and shoreline | `scripts/nacre/ocean.gd`, `assets/shaders/ocean.gdshader` |
+| Villagers: bodies, faces, clothes, props | `tools/forge/cast.py`, `villagers.py`; `assets/shaders/villager.gdshader` |
+| Villagers' movements | `tools/forge/villagers.gd`, baked into `assets/nacre/villagers/moves_N.res` |
 | Gulls, motes, bunting | `scripts/nacre/life.gd` |
 | Swords, mantles, armor, Thessa's crown and gown | `tools/forge/regalia.py`, `scripts/nacre/regalia.gd` |
 | Faces, hands, skin, eyes, brows | `tools/forge/people.py`, `skin.py`; `assets/shaders/skin.gdshader`, `eye.gdshader` |
@@ -31,7 +33,7 @@ Nacre is built from forged assets. Offline scripts in `tools/forge/` sculpt the 
 
 ## Rebuilding assets
 
-`tools/forge/build_all.sh` rebuilds everything; name stages to rebuild part of it, for example `tools/forge/build_all.sh surfaces water`. `build_kit.sh ship column_b` and `build_regalia.sh tide_skirt` rebuild single pieces; `build_people.sh` rebuilds both characters. Hair is grown on the finished head, so heads are always built first. The forge needs Python 3 with numpy, scipy and Pillow, plus Blender 5.3 for sky, rocks, kit, people and regalia. Playing, testing and exporting need none of that: forged results are committed.
+`tools/forge/build_all.sh` rebuilds everything; name stages to rebuild part of it, for example `tools/forge/build_all.sh surfaces water`. `build_kit.sh ship column_b` and `build_regalia.sh tide_skirt` rebuild single pieces; `build_people.sh` rebuilds both characters; `build_villagers.sh lia dimos` rebuilds single villagers. Hair is grown on the finished head, so heads are always built first. The forge needs Python 3 with numpy, scipy and Pillow, plus Blender 5.3 for sky, rocks, kit, people, regalia and villagers. Playing, testing and exporting need none of that: forged results are committed.
 
 Combat moves are baked by Godot itself: `godot --headless --path . --script res://tools/forge/moves.gd`.
 
@@ -56,6 +58,7 @@ Seeds are fixed. Open the project once afterwards so Godot reimports changed ima
 - Compatibility only: no SSR, SSIL, volumetric fog or `GeometryInstance3D.transparency`.
 - Godot already flips back-face normals on two-sided materials. Do not flip them again; foliage turns black.
 - Do not feed the packs' roughness maps to a metallic channel. Their blue channel is full, which turned skin into metal in the first 2.0 build.
+- Villagers have no skeletons at runtime. Each is one mesh whose vertex shader reads its pose from a baked texture, with three levels of detail. Compatibility delivers only part of the packed custom vertex formats, so bone numbers and weights are packed two to a float. Pose values must be read inside `vertex()` and passed to helper functions.
 - Final gift radius equals the ability's real reach. Effects never deal damage.
 - The settings switch for environment detail also shortens shadows, from four splits over 78 m to two over 46 m.
 

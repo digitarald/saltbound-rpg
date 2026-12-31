@@ -14,6 +14,7 @@ const Life = preload("res://scripts/nacre/life.gd")
 const Mood = preload("res://scripts/nacre/mood.gd")
 const Tethers = preload("res://scripts/nacre/tethers.gd")
 const Aftermath = preload("res://scripts/nacre/aftermath.gd")
+const Villagers = preload("res://scripts/nacre/villagers.gd")
 const POINTS = Island.POINTS
 const NAMES := {"keeper":"Ione","clue_net":"Salt-stiff net","clue_bell":"The drowned bell","clue_memorial":"A name erased","altar":"Moonwell","gate":"Tidal sanctuary","camp_letter":"Camp Half-Blood letter","iris_message":"Iris fountain","prophecy":"The ninth prophecy","herb_a":"Moonwort","herb_b":"Moonwort","herb_c":"Moonwort"}
 const PIER_Y := -0.035
@@ -32,6 +33,7 @@ var sun: DirectionalLight3D
 var life: Node3D
 var mood: Node
 var aftermath: Node3D
+var villagers: Node3D
 var tethers: Node3D
 var _ocean: MeshInstance3D
 var _flora: Dictionary = {}
@@ -70,6 +72,9 @@ func _ready() -> void:
 	_points()
 	life = Life.new()
 	add_child(life)
+	villagers = Villagers.new()
+	add_child(villagers)
+	villagers.setup(self)
 	set_environment_detail(Defaults.SETTINGS.showcase_environment)
 
 # ---------------------------------------------------------------- placement
@@ -327,7 +332,12 @@ func _lantern(x: float, z: float, yaw: float) -> void:
 	var head := _offset(x, z, yaw, .40, 0)
 	_flicker(Vector3(head.x, Topography.surface(x, z) + 2.25, head.y), Color("ffb867"), 1.3, 6.0)
 
-func _flicker(where: Vector3, color: Color, energy: float, reach: float) -> void:
+## The fire everyone gathers round once the harbor is no longer safe.
+func campfire(parent: Node3D, where: Vector3) -> void:
+	_flame(where + Vector3(0, .05, 0), 1.0, Color("ffd48a"), Color("ff7a24"), 1.5, parent)
+	_flicker(where + Vector3(0, 1.0, 0), Color("ffa95c"), 1.7, 7.5, parent)
+
+func _flicker(where: Vector3, color: Color, energy: float, reach: float, parent: Node3D = self) -> void:
 	var light := OmniLight3D.new()
 	light.position = where
 	light.light_color = color
@@ -338,9 +348,9 @@ func _flicker(where: Vector3, color: Color, energy: float, reach: float) -> void
 	light.distance_fade_length = 10.0
 	light.set_meta("energy", energy)
 	_flame_lights.append(light)
-	add_child(light)
+	parent.add_child(light)
 
-func _flame(where: Vector3, size: float, core: Color, outer: Color, power: float) -> void:
+func _flame(where: Vector3, size: float, core: Color, outer: Color, power: float, parent: Node3D = self) -> void:
 	var node := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2(.8, 1.0)
@@ -356,7 +366,7 @@ func _flame(where: Vector3, size: float, core: Color, outer: Color, power: float
 	node.scale = Vector3.ONE * size
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.visibility_range_end = 60.0
-	add_child(node)
+	parent.add_child(node)
 
 func _pool(where: Vector3, radius: float, tint: Color, glow: Color, energy: float) -> void:
 	var node := MeshInstance3D.new()
@@ -634,6 +644,7 @@ func unbind_guardian() -> void:
 func reset_story() -> void:
 	unbind_guardian()
 	aftermath.clear()
+	villagers.clear()
 	mood.set_mood("evening", 0.0)
 
 func _process(delta: float) -> void:

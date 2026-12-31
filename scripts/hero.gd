@@ -93,7 +93,8 @@ var _blocked_walk_toggle: bool = false
 func _ready() -> void:
 	add_to_group("hero")
 	collision_layer = 2
-	collision_mask = 1
+	# Walls, and the people of Nacre (scripts/nacre/villagers.gd).
+	collision_mask = 1 | 8
 	var collision: CollisionShape3D = CollisionShape3D.new()
 	var capsule: CapsuleShape3D = CapsuleShape3D.new()
 	capsule.radius = 0.36

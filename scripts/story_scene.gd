@@ -14,6 +14,8 @@ var length := 0.0
 var elapsed := 0.0
 var still := false
 var finished := true
+## When an ending has cut to the morning after, and people may stand in it.
+var morning := 0.0
 ## [start, eye from, eye to, look from, look to, lens from, lens to]
 var _shots: Array = []
 ## [seconds, what happens]
@@ -214,6 +216,7 @@ func _meet() -> Vector3:
 
 func _spared() -> void:
 	length = 17.2
+	morning = 14.2
 	var boss: CharacterBody3D = game.boss
 	var at := _meet()
 	_shot(0.0, at + Vector3(5.3, 1.45, 1.7), at + Vector3(4.7, 1.55, 1.9), at + Vector3(.1, 1.65, 1.6), at + Vector3(.1, 1.75, 1.6), 44)
@@ -240,6 +243,7 @@ func _spared() -> void:
 
 func _severed() -> void:
 	length = 17.0
+	morning = 9.2
 	var boss: CharacterBody3D = game.boss
 	var at := _meet()
 	_shot(0.0, at + Vector3(-5.3, 1.40, 1.8), at + Vector3(-4.6, 1.55, 2.0), at + Vector3(0, 1.65, 1.6), at + Vector3(0, 1.75, 1.6), 44)

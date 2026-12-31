@@ -983,6 +983,10 @@ func show_scene() -> void:
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 var navigation_map: NavigationMap
+var _overheard_panel: PanelContainer
+var _overheard_name: Label
+var _overheard_line: Label
+var _overheard_tween: Tween
 
 func show_hud(profile: Dictionary) -> void:
 	current_profile = profile.duplicate(true)
@@ -1081,6 +1085,26 @@ func show_hud(profile: Dictionary) -> void:
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_panel.add_child(prompt_label)
 	prompt_panel.visible = false
+	var voices := CenterContainer.new()
+	hud.add_child(voices)
+	voices.anchor_left = .5
+	voices.anchor_right = .5
+	voices.anchor_top = 1.0
+	voices.anchor_bottom = 1.0
+	voices.offset_left = -360
+	voices.offset_right = 360
+	voices.offset_top = -218
+	voices.offset_bottom = -128
+	_overheard_panel = _panel(voices,Color(.012,.045,.062,.70),14,Color.TRANSPARENT)
+	var said := _vbox(_overheard_panel,2)
+	_overheard_name = _shadowed(_label("",13,GOLD))
+	_overheard_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	said.add_child(_overheard_name)
+	_overheard_line = _shadowed(_body("",18,PAPER))
+	_overheard_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_overheard_line.custom_minimum_size.x = 560
+	said.add_child(_overheard_line)
+	_overheard_panel.visible = false
 	var controls_center := CenterContainer.new()
 	hud.add_child(controls_center)
 	controls_center.anchor_top = 1.0
@@ -1135,6 +1159,19 @@ func update_hud(data: Dictionary) -> void:
 		boss_name_label.text = boss
 		boss_bar.max_value = float(data.get("boss_max",100.0))
 		boss_bar.value = float(data.get("boss_health",100.0))
+
+## What a passer-by says. It never pauses play and never replaces a notice.
+func overheard(speaker: String, line: String) -> void:
+	if current_screen != "hud" or not is_instance_valid(_overheard_panel): return
+	if _overheard_tween != null and _overheard_tween.is_valid(): _overheard_tween.kill()
+	_overheard_name.text = speaker
+	_overheard_line.text = line
+	_overheard_panel.visible = true
+	_overheard_panel.modulate.a = 1.0
+	_overheard_tween = _overheard_panel.create_tween()
+	_overheard_tween.tween_interval(2.2 + line.length() * .055)
+	_overheard_tween.tween_property(_overheard_panel,"modulate:a",0.0,.0 if bool(settings.get("reduced_motion",false)) else .35)
+	_overheard_tween.tween_callback(func() -> void: _overheard_panel.visible = false)
 
 func set_prompt(text: String) -> void:
 	_raw_prompt = text

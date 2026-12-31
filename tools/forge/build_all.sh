@@ -1,11 +1,11 @@
 #!/bin/bash
 # Rebuild forged assets. No arguments: everything (needs Blender for sky, rocks,
-# kit, people and regalia). Or name stages:  tools/forge/build_all.sh surfaces water
+# kit, people, regalia and villagers). Or name stages:  tools/forge/build_all.sh surfaces water
 set -e
 cd "$(dirname "$0")/../.."
 B=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}; G=${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}; P=${PYTHON:-python3}
 pack() { "$G" --headless --path . --script res://tools/forge/pack.gd -- "$@" | grep -E "packed|ERROR"; }
-stages=("$@"); [ $# -eq 0 ] && stages=(terrain surfaces water foliage flora sky rocks kit people regalia)
+stages=("$@"); [ $# -eq 0 ] && stages=(terrain surfaces water foliage flora sky rocks kit people regalia villagers)
 for stage in "${stages[@]}"; do
 	echo "== $stage"
 	case $stage in
@@ -19,6 +19,7 @@ for stage in "${stages[@]}"; do
 		kit)      tools/forge/build_kit.sh ;;
 		people)   tools/forge/build_people.sh ;;
 		regalia)  "$G" --headless --path . --script res://tools/forge/dump_rig.gd | grep dumped; tools/forge/build_regalia.sh ;;
+		villagers) tools/forge/build_villagers.sh ;;
 		*) echo "unknown stage: $stage"; exit 1 ;;
 	esac
 done

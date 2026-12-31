@@ -152,7 +152,7 @@ def test(executable, full=False):
     for suite in ('dialogue_camera_test', 'dialogue_performance_test', 'acoustics_test', 'sound_test'):
         run_engine(executable, suite, ['--script', 'res://tests/' + suite + '.gd'])
     subprocess.run([sys.executable, str(ROOT / 'tests/test_voice_pipeline.py')], check=True)
-    for suite in ('combat_test', 'scenes_test'):
+    for suite in ('combat_test', 'scenes_test', 'villagers_test'):
         run_engine(executable, suite, ['--fixed-fps', '60', '--script', 'res://tests/' + suite + '.gd'])
     run_engine(executable, 'controls', ['--script', 'res://tests/controls_test.gd'])
     run_engine(executable, 'integration', ['--', '--autotest'])

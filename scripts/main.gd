@@ -18,6 +18,7 @@ const BrowserSession = preload("res://scripts/browser_session.gd")
 const Warmup = preload("res://scripts/nacre/warmup.gd")
 const Topography = preload("res://content/topography.gd")
 const StoryScene = preload("res://scripts/story_scene.gd")
+const Townsfolk = preload("res://content/villagers.gd")
 const Haptics = preload("res://scripts/haptics.gd")
 const MOONWELL_CHECKPOINT = Island.MOONWELL_CHECKPOINT
 var save_path := "user://saltbound-save.json"
@@ -161,6 +162,7 @@ func _ready() -> void:
 	dialogue_voice.state_changed.connect(_update_voice_controls)
 	ui.voice_replay_requested.connect(dialogue_voice.replay)
 	ui.voice_skip_requested.connect(dialogue_voice.skip)
+	world.villagers.spoke.connect(ui.overheard)
 	_load_settings()
 	return_title()
 	var browser_session := BrowserSession.new()
@@ -325,10 +327,20 @@ func _process(delta: float) -> void:
 		if span < 12.0 or (span < 45.0 and _keeper_debt > .066):
 			keeper.animate(_keeper_debt,0)
 			_keeper_debt = 0.0
+	_direct_villagers(delta)
 	if hud_timer>.10 and mode not in ["title","creator","scene"]:
 		hud_timer=0
 		_refresh_hud()
 	sound.direct(_score_mode(), hero.position, "guardian" if _score_mode() == "dialogue" and mode == "scene" else current_dialogue, flags, mode == "play" and _near_enemy())
+
+## People walk to a new chapter only while the story runs on without a cut.
+func _direct_villagers(delta: float) -> void:
+	var act := "evening" if mode in ["title","creator"] else Townsfolk.act_for(flags)
+	# Nobody stands in the harbor while the sea comes back or the reef rises.
+	if mode == "scene" and scene.id in ["spared","severed"] and scene.elapsed < scene.morning: act = "hunt"
+	world.villagers.stage(act,not (act == "leaving" and mode in ["dialogue","play"] and world.villagers.act == "evening"))
+	world.villagers.foreground = {"creator":5.2,"dialogue":2.6}.get(mode,.95)
+	world.villagers.update(delta,hero,camera,enemies,mode == "play")
 
 ## The score follows a scene as if it were the conversation or fight around it.
 func _score_mode() -> String:
@@ -659,7 +671,12 @@ func _update_interactions() -> void:
 		if distance<4:
 			nearest_id="guardian"
 			nearest_distance=distance
-	if nearest_distance<3.2:
+	var neighbour: RefCounted = world.villagers.near(hero.position,2.2) if nearest_distance >= 3.2 else null
+	if neighbour != null:
+		nearest_id = "villager"
+		nearest_distance = hero.position.distance_to(neighbour.node.position)
+		ui.set_prompt("E  ·  Talk to "+str(neighbour.id).capitalize())
+	elif nearest_distance<3.2:
 		var names := {"keeper":"Talk to Ione","clue_net":"Examine the salt-stiff net","clue_bell":"Read the drowned bell","clue_memorial":"Uncover the memorial","altar":"Rest at the Moonwell","guardian":"Decide the last promise","herb_a":"Gather moonwort","herb_b":"Gather moonwort","herb_c":"Gather moonwort","camp_letter":"Read Chiron's letter","iris_message":"Offer a drachma to Iris","prophecy":"Read the oracle's prophecy"}
 		ui.set_prompt("E  ·  "+str(names.get(nearest_id,"Investigate")))
 	else:
@@ -672,6 +689,9 @@ func interact() -> void:
 		ui.toast("Create some distance before investigating.")
 		return
 	match nearest_id:
+		"villager":
+			var neighbour: RefCounted = world.villagers.near(hero.position,2.6)
+			if neighbour != null: world.villagers.talk(neighbour)
 		"camp_letter","iris_message","prophecy":
 			_read_lore(nearest_id)
 		"keeper":

@@ -22,6 +22,8 @@ Your objective points toward the next useful place. Q toggles divine sight, maki
 
 Tab or I opens the journal and pauses the action. Escape opens the pause menu and releases the mouse. Opening the journal during dialogue returns you to the same conversation when you close it. Use the fullscreen button in the lower right corner to fill the browser window. If mouse capture is unavailable, hold Alt and move the mouse, or drag with the middle button, to look around.
 
+The people of Nacre go about their evening around you. Some speak as you pass; press E beside anyone to hear more. What they say changes with the story, and none of it is required. They step out of your way, and nothing can hurt them. If you fight beside them they run, and return when it is quiet.
+
 ## A hunter's habits
 
 Use J, F, or left click to attack. A short sequence becomes a three-strike combo. Your blade turns toward a nearby enemy, so get within reach before spending stamina.

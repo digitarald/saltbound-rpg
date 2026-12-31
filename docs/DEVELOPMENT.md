@@ -46,6 +46,10 @@ Scenery placement is assembled in named sections of `world.gd`; the assets it pl
 
 Village walls are real obstacles. Update walked-route waypoints when a new garden or gateway changes the natural approach, and verify that the player can still reach every clue. Keep stable encounter IDs and interaction IDs even when changing the scenery.
 
+## Change the villagers
+
+`content/villagers.gd` holds everything about them: `NODES` and `LINKS` are the footpaths, and `ACTS` gives each person a place, a facing, an activity and lines for each chapter. Add a `round` to send someone between several places. Run `tests/villagers_test.gd` after any change to it or to the scenery; it reports anyone who stands in a wall, overlaps a neighbour, blocks a checkpoint or cannot walk to their post.
+
 ## Browser boundary
 
 `web/shell.html` is plain HTML/CSS/JavaScript using Godot export placeholders. Edit it instead of generated `.build/web/index.html`. It launches on a click, handles loading/errors and exposes fullscreen. No framework, bundler or server API is involved.
@@ -56,7 +60,7 @@ Saves are origin-local. Changing the host, browser profile or preview port does 
 
 ## Verification and generated files
 
-`python3 tools/web.py test` runs web behavior, terrain/save restoration, controller physics and integration. `--full` adds animation, combat, story scenes, dialogue, voice, sound, five revision suites, smoke isolation and all three routes. Logs/reports go to `.build/`; subprocess and script errors fail the command. Checks have time limits so aborted coroutines cannot hang the workflow indefinitely.
+`python3 tools/web.py test` runs web behavior, terrain/save restoration, controller physics, villagers and integration. `--full` adds animation, combat, story scenes, dialogue, voice, sound, five revision suites, smoke isolation and all three routes. Logs/reports go to `.build/`; subprocess and script errors fail the command. Checks have time limits so aborted coroutines cannot hang the workflow indefinitely.
 
 The web suite covers immutable defaults, content-driven encounter restoration, per-character fade isolation and independent effect alpha. Existing suites cover quests, saves, action transitions and routes. Rendered browser checks remain necessary for capture, shaders, persistence and audio; headless success is not a performance measurement.
 

@@ -11,6 +11,7 @@ Godot 4.7.2 Standard, GDScript, desktop browsers. One Compatibility renderer in 
 | `content/defaults.gd` | Initial profile/preferences; callers duplicate before mutation |
 | `content/controls.gd` | Input bindings, installed idempotently |
 | `content/attacks.gd` | Every enemy strike and fighter: reach, timing, damage, and whether it can be parried |
+| `content/villagers.gd` | Who lives in Nacre, the footpaths, and where each person is, what they do and what they say in every chapter |
 | `scripts/main.gd` | State, mode transitions, interactions and save/load orchestration |
 | `scripts/save_data.gd` | Validate saves before changing the adventure |
 | `scripts/browser_session.gd` | Pointer-lock loss, storage availability and loading progress |
@@ -25,6 +26,7 @@ Godot 4.7.2 Standard, GDScript, desktop browsers. One Compatibility renderer in 
 | `scripts/salt_bolt.gd`, `scripts/undertow.gd` | Attacks that travel: the cantor's bolt and Thessa's wave |
 | `scripts/story_scene.gd` | The five directed scenes: shots, cues and the state each one leaves behind |
 | `scripts/haptics.gd` | Controller vibration, through the Gamepad API on the web |
+| `scripts/nacre/villagers.gd`, `villager.gd` | Routines, walking, fear, remarks and drawing of the villagers |
 | `scripts/world.gd` | Scene composition, colliders and markers |
 | `scripts/nacre/` | Terrain, sky, sea, weather, planting, rocks, asset kit, regalia, chains and the harbor after each ending |
 | `tools/forge/` | Offline generation of everything in `assets/nacre/` |
@@ -41,6 +43,8 @@ Gameplay owns displacement, contact timing, costs and invulnerability. Animation
 Telegraphs are drawn from the same `content/attacks.gd` numbers that decide the hit. Coral means the strike can be parried, gold means it must be dodged; do not mark one as the other. Lock-on uses a sight line, not melee reach, so targets on higher ground stay selectable. Bolts and waves end with the fight that launched them.
 
 A story scene must leave the same world behind whether it is watched or skipped. Save before starting one, because it moves the hero.
+
+Villagers are never saved: story flags decide where everyone is, so loading, skipping and walking there all end the same. They cannot be hurt and never gate progress. Only people who sit are solid, and only to the hero; everyone else steps aside. Keep them out of the foreground of portraits.
 
 The camera's `configure`, `set_active`, `update`, `handle_input`, `movement_basis` and `reset_behind_character` methods are its director interface. The visual adapter exposes `configure`, `animate`, `play_action`, `cancel_action`, `set_movement`, `set_weapon_visible` and `set_camera_visibility`. Prepared Broad and Slender rigs are required assets. There is no legacy fallback.
 

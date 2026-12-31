@@ -46,6 +46,7 @@ func _shoot(id: String) -> void:
 		ui.show_creator()
 	else:
 		start_new(_default_profile())
+		skip_scene()
 		_on_choice("leave")
 		hero.invulnerable = true
 		if id == "dialogue":

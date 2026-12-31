@@ -2,6 +2,17 @@
 
 Checked December 30, 2026 with Godot 4.7.2 stable, its official single-threaded web template (checksum matched `.github/godot-release.json`) and embedded Chromium 156 on an Apple M4 Pro. The [1.5 review](history/WEB_VERIFICATION_V1_5.md) is kept for comparison.
 
+## Villagers
+
+Checked in the same browser with the villagers added: title, creator, arrival scene, opening dialogue and standing in the harbor while people work, walk past and speak. No engine, script or shader errors were logged. The refuge, both mornings after, and people fleeing a fight were checked in native captures and by the suite, not in the browser.
+
+| Scene, 2560 × 1440 canvas | Median | 95th percentile |
+| --- | ---: | ---: |
+| Title | 9.7 ms | 17.7 ms |
+| Harbor in play | 15.9 ms | 25.1 ms |
+
+Six-second samples. Hiding the villagers in a native run at the same size changed the dock median by less than 1 ms, which is within the noise of that run. Their script takes 0.08 ms a frame. First-visit loading was not measured again.
+
 ## Combat and story scenes
 
 Checked in the same browser after the combat, scene and sound work was combined. Played: the arrival, Thessa's awakening, both endings, a lancer fight, and Thessa's fight with lock-on. No engine, script or shader errors were logged. Her second phase, the cantor, a landed parry and a perfect dodge were checked in the native build and by the suites, not in the browser.
@@ -44,13 +55,14 @@ The first-visit figure comes from a test page that altered every shader on each 
 
 ## Gameplay checks
 
-All 21 suites that `tools/web.py test --full` runs passed, run side by side with that tool's own failure rules: **1,187 passed, 0 failed**. In one earlier run, two input-timing checks in the controls suite failed while a web export was running at the same time. The suite then passed on its own three times and in the final full run.
+All 22 suites that `tools/web.py test --full` runs passed, run side by side with that tool's own failure rules: **1,322 passed, 0 failed**. In one earlier run, two input-timing checks in the controls suite failed while a web export was running at the same time. The suite then passed on its own three times and in the final full run.
 
 | Suite | Passed |
 | --- | ---: |
 | Adventure integration | 123 |
 | Combat | 50 |
 | Story scenes | 42 |
+| Villagers | 135 |
 | Controls and camera | 57 |
 | Animation regression | 226 |
 | Tide, Ember and Veil routes | 126 |
@@ -69,7 +81,7 @@ The world suite has 31 checks, down from 44. It was rewritten because it inspect
 
 ## Download
 
-The pack is 114 MB, up from 96 MB, mostly from recorded voices and sound, and the engine `.wasm` 40 MB (about 10 MB gzipped). The pack is mostly compressed already, so HTTP compression will not shrink it much. The pack passes `tools/check_export.gd` from an isolated folder.
+The pack is 123 MB: 114 MB before the villagers, and 96 MB before recorded voices and sound, and the engine `.wasm` 40 MB (about 10 MB gzipped). The pack is mostly compressed already, so HTTP compression will not shrink it much. The pack passes `tools/check_export.gd` from an isolated folder.
 
 ## Native frame time
 

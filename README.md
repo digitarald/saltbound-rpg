@@ -46,6 +46,7 @@ Import `project.godot` in Godot for the quickest edit/run loop. The editor uses 
 | Enemy strikes: reach, timing, damage, parry or dodge | `content/attacks.gd` |
 | Enemy behavior and telegraphs | `scripts/enemy.gd` |
 | Story scenes and what the endings do to the harbor | `scripts/story_scene.gd`, `scripts/nacre/aftermath.gd` |
+| Villagers: places, routines and lines | `content/villagers.gd`, `scripts/nacre/villagers.gd` |
 | Camera orbit and collision | `scripts/camera_rig.gd` |
 | Character appearance and animation blending | `scripts/character_visual.gd`, `scripts/character_motion.gd` |
 | Scenery, architecture, vegetation and lighting | `scripts/world.gd`, `scripts/nacre/`, `assets/shaders/`, `tools/forge/`, [rendering guide](docs/RENDERING.md) |

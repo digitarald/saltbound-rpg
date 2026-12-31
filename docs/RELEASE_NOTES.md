@@ -15,6 +15,12 @@ The story and your saves are the ones you know. Everything you see has been repl
 
 Five short directed scenes cover the arrival, Thessa waking, her chains breaking and both endings. All can be skipped. Free her and the sea takes the low streets of the harbor; cut the last chain and a reef rises offshore. The harbor stays that way in that save.
 
+## A living village
+
+Fourteen people now live in Nacre. They mend nets, sweep, haul, carry water and sell fruit, and walk between their work. They look up when you pass, say something, and step aside. Fight near them and they run for cover, then come back.
+
+They live through the story too. Once Ione tells you the truth, they pack up and walk to a refuge on the hill, where a fire is lit. After the final choice they return to the harbor you left them: rebuilding a boat in the shallows, or standing on the pier, looking at the reef. Their remarks are written, not voiced.
+
 ## World and characters
 
 - **Landscape.** An eroded mountain, sea cliffs, coves and a real seabed replace the flat island. The road climbs from the harbor to a sanctuary more than seven metres above it.
