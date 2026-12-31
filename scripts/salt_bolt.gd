@@ -22,6 +22,8 @@ static func launch(from: Node3D, at: Vector3, to: Node3D, amount: float, color: 
 	bolt.global_position = at
 	bolt.heading = (to.global_position + Vector3.UP * 1.05 - at).normalized()
 	bolt._build(color)
+	bolt.get_tree().call_group("soundscape", "emit_at", "cantor_strike", at)
+	bolt._sound()
 	return bolt
 
 func _build(color: Color) -> void:
@@ -60,12 +62,13 @@ func _physics_process(delta: float) -> void:
 	query.hit_from_inside = true
 	if not get_world_3d().direct_space_state.intersect_ray(query).is_empty(): _break(); return
 	global_position += step
+	_sound()
 	var gap := target.global_position + Vector3.UP * 1.05 - global_position
 	if Vector2(gap.x, gap.z).length() < RADIUS and absf(gap.y) < 1.25:
 		if returned:
 			target.receive_hit(60.0, global_position - heading, .6)
 			_break()
-		elif target.take_damage(damage, global_position - heading, self, true) != "evaded": 
+		elif target.take_damage(damage, global_position - heading, self, true) != "evaded":
 			if not returned: _break()
 		else: set_physics_process(false); _break()
 
@@ -82,8 +85,18 @@ func parried(by: Vector3) -> void:
 	if not is_instance_valid(singer) or bool(singer.get("dead")): _break(); return
 	target = singer
 	heading = (singer.global_position + Vector3.UP - by).normalized()
+	get_tree().call_group("soundscape", "emit_at", "bolt_reflect", global_position)
+	_sound()
+
+func _sound() -> void:
+	get_tree().call_group("soundscape", "follow", self, "bolt_return" if returned else "bolt", global_position)
+
+func _exit_tree() -> void:
+	# Clearing a fight also removes bolts, without playing a false impact.
+	get_tree().call_group("soundscape", "unfollow", self)
 
 func _break() -> void:
 	if is_queued_for_deletion(): return
+	get_tree().call_group("soundscape", "emit_at", "bolt_break", global_position)
 	Effects.burst(get_parent(), global_position, Color("d8f7c4"), 10)
 	queue_free()

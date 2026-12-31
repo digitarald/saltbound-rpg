@@ -54,6 +54,10 @@ func rise(seconds: float) -> void: _go(DEEP, seconds)
 func drain(seconds: float) -> void: _go(0.0, seconds)
 
 func _go(to: float, seconds: float) -> void:
+	# Scene skips and resets settle the water instantly, without a second surge.
+	if seconds > 0.0 and to != _goal and to != level:
+		var at := Vector3(CENTER.x, _floor + level, CENTER.y)
+		get_tree().call_group("soundscape", "emit_at", "court_fill" if to > level else "court_drain", at)
 	_goal = to
 	_pace = DEEP / maxf(seconds, .001)
 	if seconds <= 0.0: level = to

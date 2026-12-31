@@ -14,6 +14,29 @@ SPEC.loader.exec_module(voice)
 
 
 class VoicePipelineTests(unittest.TestCase):
+    def test_thessa_street_direction_never_changes_guardian_takes(self):
+        def scene(context, line):
+            return dict(key=voice.digest(line), context=context, body=line)
+        court = scene('guardian', 'I kept them safe.')
+        street = scene('street/thessa/spared', "I've been given a mitten. On loan. There are terms.")
+        plan = voice.make_plan({'scenes':[court, street]})
+        [bound] = plan['scenes'][court['key']]
+        [free] = plan['scenes'][street['key']]
+        self.assertEqual(plan['street_takes'], [free])
+        self.assertEqual(plan['takes'][free]['voice'], plan['takes'][bound]['voice'])
+        self.assertEqual(plan['takes'][free]['actor'], 'thessa')
+        self.assertTrue(plan['takes'][free]['unbound'])
+        self.assertNotIn('unbound', plan['takes'][bound])
+
+    def test_street_pronunciation_preserves_script_and_key(self):
+        line = "Ione won't let me put the lighthouse out. Not today."
+        key = voice.digest(line)
+        plan = voice.make_plan({'scenes':[dict(key=key, context='street/nikos/leaving', body=line)]})
+        take = plan['takes'][plan['scenes'][key][0]]
+        self.assertEqual(take['actor'], 'nikos')
+        self.assertEqual(take['text'], line)
+        self.assertTrue(take['reading'].startswith('Eye-oh-nee '))
+
     def test_streamed_wav_duration_uses_actual_pcm(self):
         buffer = io.BytesIO()
         with wave.open(buffer, 'wb') as wav:

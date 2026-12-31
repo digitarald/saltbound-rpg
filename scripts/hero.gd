@@ -254,8 +254,11 @@ func _advance_trail(delta: float) -> void:
 	_trail.advance(delta,visual.current_action in ["attack","riposte"] and through > .13 and through < .46)
 
 func _on_footstep(side: float) -> void:
-	if enabled and is_on_floor() and dodge_timer<=0.0 and _visual_speed>0.7:
-		var foot := global_position + visual.global_basis.x * side * .14
+	var foot := global_position + visual.global_basis.x * side * .14
+	# The arrival moves the hero along the pier without a physics floor test.
+	if not enabled and stage_speed > 0.0:
+		_cue("step", foot, stage_speed)
+	elif enabled and is_on_floor() and dodge_timer <= 0.0 and _visual_speed > .7:
 		Effects.footstep(get_parent(),foot,move_direction)
 		_cue("step", foot, _visual_speed)
 
@@ -303,7 +306,9 @@ func _resolve_attack() -> void:
 			enemy.call("receive_hit", amount, global_position, 0.6 if riposting else 0.4 if attack_combo == 3 else 0.17)
 			focus = minf(100.0, focus + 5.0)
 			if not hit_registered:
-				impact.emit("finisher" if heavy else "hit", 1.0 if riposting else 0.75 if heavy else 0.42, enemy.global_position + Vector3.UP * 1.1)
+				var contact := enemy.global_position + Vector3.UP * 1.1
+				if riposting: _cue("riposte", contact)
+				impact.emit("finisher" if heavy else "hit", 1.0 if riposting else 0.75 if heavy else 0.42, contact)
 				hit_registered = true
 
 ## The answer to an opening: no stamina, a longer step, and most of a health bar.
@@ -337,6 +342,7 @@ func perform_parry() -> void:
 	var threat: Node3D = lock_target if is_instance_valid(lock_target) else _nearest_enemy(7.0)
 	if threat != null: visual.rotation.y = _bearing(threat)
 	_visual_action("parry")
+	_cue("parry_attempt", global_position + Vector3.UP * 1.25 - visual.global_basis.z * .65)
 	stats_changed.emit()
 
 func _parrying() -> bool:
@@ -356,15 +362,19 @@ func _bearing(at: Node3D) -> float:
 func toggle_lock() -> void:
 	if is_instance_valid(lock_target):
 		lock_target = null
+		get_tree().call_group("soundscape", "cue", "lock_off")
 		return
 	lock_target = _lock_candidate(0.0)
 	if lock_target == null: feedback.emit("No enemy in sight.")
+	else: get_tree().call_group("soundscape", "cue", "lock_on")
 
 ## side: -1 looks left of the current target, 1 right, 0 straight ahead.
 func shift_lock(side: float) -> void:
 	if not is_instance_valid(lock_target): return
 	var next: Node3D = _lock_candidate(side)
-	if next != null: lock_target = next
+	if next != null:
+		lock_target = next
+		get_tree().call_group("soundscape", "cue", "lock_on")
 
 func _lock_candidate(side: float) -> Node3D:
 	var forward: Vector3 = -movement_basis().z
@@ -479,6 +489,7 @@ func take_damage(amount: float, from_position: Vector3, attacker: Node3D = null,
 			focus = minf(100.0, focus + 10.0)
 			_open(attacker)
 			impact.emit("perfect", 0.6, global_position)
+			_cue("perfect", global_position + Vector3.UP)
 			stats_changed.emit()
 		return "evaded"
 	if can_parry and _parrying():
@@ -492,7 +503,7 @@ func take_damage(amount: float, from_position: Vector3, attacker: Node3D = null,
 			_open(attacker)
 			if attacker != null and attacker.has_method("parried"): attacker.call("parried", global_position)
 			impact.emit("parry", 0.9, contact)
-			_cue("guardian_hit", contact)
+			_cue("parry", contact)
 			stats_changed.emit()
 			return "parried"
 	if invulnerable or hurt_timer > 0.0: return "ignored"

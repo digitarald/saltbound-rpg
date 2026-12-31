@@ -146,10 +146,11 @@ def test(executable, full=False):
         (BUILD / 'test-results' / folder).mkdir(parents=True, exist_ok=True)
     run_engine(executable, 'import', ['--editor', '--quit'], editor=True)
     # Use simulated frame time so scene startup/load cannot skip the fade midpoint.
-    run_engine(executable, 'web-contract', ['--fixed-fps', '60', '--script', 'res://tests/web_contract.gd'])
+    run_engine(executable, 'web-contract', ['--fixed-fps', '60', '--script', 'res://tests/web_contract.gd', '--', '--warmup'])
     run_engine(executable, 'topography-restore', ['--script', 'res://tests/topography_restore.gd'])
     run_engine(executable, 'voice', ['--script', 'res://tests/voice_test.gd'])
-    for suite in ('dialogue_camera_test', 'dialogue_performance_test', 'acoustics_test', 'sound_test'):
+    for suite in ('dialogue_camera_test', 'dialogue_performance_test', 'acoustics_test', 'sound_test',
+                  'night_sound_test', 'shore_sound_test', 'village_sound_test', 'combat_sound_test'):
         run_engine(executable, suite, ['--script', 'res://tests/' + suite + '.gd'])
     subprocess.run([sys.executable, str(ROOT / 'tests/test_voice_pipeline.py')], check=True)
     for suite in ('combat_test', 'scenes_test', 'villagers_test', 'nights_test', 'low_road_test', 'council_test'):

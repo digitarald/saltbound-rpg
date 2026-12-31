@@ -44,6 +44,50 @@ CAST = {
     'oracle': ('ballad', 'A quiet oracle delivering four consequential lines. Lucid, unhurried, '
                'almost musical cadence without singing. Leave the listener freedom to choose.'),
 }
+STREET_CAST = {
+    'dimos': ('echo', 'A fisherman in his late sixties. A deep salt-roughened murmur, patient, wry, unshowy.'),
+    'petra': ('marin', 'A sea captain. Low, sun-worn alto, practical and forthright, calling over one shoulder.'),
+    'markos': ('verse', 'Broad, easy midrange warmth, a quick joke from a porter busy hauling crates.'),
+    'yanni': ('ash', 'A youthful deckhand. Bright, light and impulsive, words tumbling out before you think.'),
+    'irini': ('coral', 'A seasoned market trader. Rich, quick and generous with a laugh just behind the words.'),
+    'eleni': ('alloy', 'A worried parent speaking in a low confidential register. Intimate and very clear.'),
+    'thea': ('sage', 'A brisk young sailor, open vowels and a soft rasp. You find it hard to admit a feeling.'),
+    'stavros': ('ballad', 'An older baker. Weathered, gruff and faintly incredulous. Dry comic timing.'),
+    'daphne': ('shimmer', 'An energetic water carrier, bright airy upper register, just a little out of breath.'),
+    'nikos': ('cedar', 'A watchful lamplighter. Quiet tenor, earnest and wary. Light clipped phrases.'),
+    'kyra': ('sage', 'An elderly council leader. Measured, low and severe. A slight tremor through the dignity.'),
+    'leandros': ('ash', 'An old councillor. Formal resonant bass, precise consonants. Fear under the certainty.'),
+    'orestis': ('cedar', 'A tired old smith, very low gravel and breath. Long years of guilt, few words.'),
+    'lia': ('coral', 'The youngest in the village. A small, high, clear voice, guileless and curious. Natural, no baby talk.'),
+}
+CAST.update(STREET_CAST)
+# The caption and its lookup key always use the authored spelling.
+STREET_READINGS = {
+    "Ione won't let me put the lighthouse out. Not today.": "Eye-oh-nee won't let me put the lighthouse out. Not today.",
+}
+STREET_NOTES = {
+    'One short. Gods': 'A stunned first breath. Resolve grows in your voice. Say shout clearly, rhyming with out, and land the final T.',
+    'Somebody called Thea': 'Trying to keep a straight face as you remember it. Stress me in thanked me. Make the M clear.',
+    'Rainbow in the fountain': 'Dry, light and conversational in one register. Pronounce drachmas as DRAHK-muhz, beginning with a clear DR as in drama.',
+    'Third link. It went': 'Warm, brisk, almost relieved. Start Third with a clear soft TH as in thin. No long pauses.',
+    'Eleni asked me if I sleep': 'A quiet, rueful admission. Keep the voice close and level. Give the last word bit a clear voiced B as in boat.',
+    'Forty years of nets': 'Give cut clean its sharp K sounds. Link and I have naturally, with clear consonants.',
+    'Her name is Thessa': 'Start with a clear Her. Both times, say Thessa with a soft TH like in thin. You can finally speak her name.',
+    'Good chain never': 'Let the word kindness land clearly, both syllables. One clear connected reading.',
+    'The step will be': 'Quick dry British understatement. Say step and sweep clearly and finish in the same register.',
+    'Hold that plank': 'A clear aspirated H on Hold. Pronounce the name THESS-uh with the TH from thin. She matters to you.',
+    'Ione won': 'Speak the opening name as three syllables eye-OH-nee, connected as a single name. Light, low and steady. Pause before the last two words.',
+    'She waved first': 'A delighted little smile. Repeat the word first exactly the same both times. Read with a light American accent.',
+    'We used to come': 'Speak more quietly on the last sentence, with a wry smile. Keep the original spelling of the names.',
+}
+STREET_MOOD = {
+    'evening': 'An aside to someone passing on the waterfront. Everyday life with unease beneath it.',
+    'leaving': 'You have just left home with what you can carry. Hushed but urgent.',
+    'hunt': 'You watch the storm from a hillside. Determination through fear.',
+    'spared': 'The town is flooded but everyone lives. Tired wonder, a little smile.',
+    'severed': 'The pier is dry. Quiet grief in a near murmur, no crying.',
+    'alarm': 'A blade flashes near you. One short instinctive shout of alarm.',
+}
 BASE_DIRECTION = (
     'Record ONLY the supplied script verbatim as an expressive English game voice performance. '
     'No introduction, commentary, extra words, sound effects, music, or spoken stage directions. '
@@ -136,6 +180,9 @@ BEATS = {
 
 def pieces(context, body):
     """Explicit casting rules distinguish dialogue from quotes inside narration."""
+    if context.startswith('street/'):
+        yield context.split('/')[1], body
+        return
     for index, paragraph in enumerate(body.split('\n\n')):
         actor = 'narrator'
         quoted_actor = None
@@ -167,10 +214,11 @@ def pieces(context, body):
 
 
 def make_plan(script):
-    takes, scenes = {}, {}
+    takes, scenes, street_takes = {}, {}, []
     for scene in script['scenes']:
         if digest(scene['body']) != scene['key']:
             raise ValueError('Story fingerprint mismatch: ' + scene['context'])
+        street = scene['context'].startswith('street/')
         sequence = []
         for actor, text in pieces(scene['context'], scene['body']):
             if not text or '{hero}' in text:
@@ -178,12 +226,29 @@ def make_plan(script):
             voice, character = CAST[actor]
             beat = next((cue for start, cue in BEATS.items() if text.startswith(start)), None)
             direction = BASE_DIRECTION + character + ' Scene direction: ' + (beat or mood(scene['context'], actor))
+            if street:
+                if actor == 'thessa':
+                    character = ('Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, '
+                                 'surprised laughter and dry wit, breathing easily, unguarded and human.')
+                direction = ('Perform just the supplied line verbatim for a fantasy game, in natural conversational English. '
+                             'No introduction, additions, stage directions, music or background noise. Dry close microphone. '
+                             'Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. '
+                             + character + ' ' + STREET_MOOD[scene['context'].split('/')[2]])
+                note = next((v for k,v in STREET_NOTES.items() if text.startswith(k)), None)
+                if note:
+                    direction += ' ' + note
             take = dict(actor=actor, voice=voice, text=text, direction=direction, model=MODEL)
+            if street and actor == 'thessa':
+                take['unbound'] = True
+            if street and text in STREET_READINGS:
+                take['reading'] = STREET_READINGS[text]
             key = digest(json.dumps(take, sort_keys=True, ensure_ascii=False))[:24]
             takes[key] = take
+            if street:
+                street_takes.append(key)
             sequence.append(key)
         scenes[scene['key']] = sequence
-    return dict(schema=1, model=MODEL, scenes=scenes, takes=takes)
+    return dict(schema=1, model=MODEL, scenes=scenes, takes=takes, street_takes=street_takes)
 
 
 def export_script(godot):
@@ -221,7 +286,7 @@ def request_take(take, key):
     payload = dict(model=take['model'], modalities=['text', 'audio'], store=False,
                    audio=dict(voice=take['voice'], format='wav'),
                    messages=[dict(role='system', content=take['direction']),
-                             dict(role='user', content='Perform this script exactly:\n' + take['text'])],
+                             dict(role='user', content='Perform this script exactly:\n' + take.get('reading', take['text']))],
                    max_completion_tokens=4096)
     req = urllib.request.Request('https://api.openai.com/v1/chat/completions',
                                  data=json.dumps(payload).encode(),
@@ -297,7 +362,7 @@ def master(take, raw, path):
     # The last unbound line is as dry and close as a friend speaking beside you.
     filters = ['highpass=f=65', 'afade=t=in:d=0.008']
     actor, text = take['actor'], take['text']
-    if actor == 'thessa' and not text.startswith('Tell them'):
+    if actor == 'thessa' and not take.get('unbound') and not text.startswith('Tell them'):
         if text.startswith(('I can hear', 'I cannot carry')):
             filters.append('aecho=0.88:0.95:48|105:0.055|0.025')
         else:
@@ -388,6 +453,7 @@ def main():
     parser.add_argument('--limit', type=int, default=1, help='Maximum new takes; default is one audition. No automatic retries.')
     parser.add_argument('--actor', choices=CAST, help='Record only this actor for auditions.')
     parser.add_argument('--auditions', action='store_true', help='Limit the batch to one first take for each actor.')
+    parser.add_argument('--village', action='store_true', help='Record only village remarks and startled calls.')
     parser.add_argument('--jobs', type=int, default=1, choices=range(1, 7), help='Concurrent recording requests, default 1.')
     args = parser.parse_args()
     if args.limit < 1:
@@ -402,7 +468,7 @@ def main():
         manifest = json.loads((ASSETS / 'manifest.json').read_text()) if (ASSETS / 'manifest.json').exists() else {'scenes': {}}
         expected = {key: ['res://assets/voice/' + take + '.mp3' for take in value] for key, value in plan['scenes'].items()}
         if manifest.get('scenes') != expected:
-            raise RuntimeError('Recordings are incomplete or stale; regenerate before claiming a fully voiced release.')
+            raise RuntimeError('Recordings are incomplete or stale for the current cast. Review the plan before publishing.')
         credits = json.loads((ASSETS / 'credits.json').read_text())['recordings']
         for key, take in plan['takes'].items():
             meta = credits[key]
@@ -416,7 +482,7 @@ def main():
                 raise RuntimeError('Stale performance cues: ' + key)
             if take['actor'] == 'ione' and abs(len(base64.b64decode(cue['jaw'])) - 50 * cue['seconds']) > 1:
                 raise RuntimeError('Jaw animation duration differs from speech: ' + key)
-        print('Every authored scene has verified recordings and matching provenance.')
+        print('Every planned performance has a verified recording and matching provenance.')
         return
     ffmpeg = shutil.which('ffmpeg')
     if not ffmpeg:
@@ -427,6 +493,8 @@ def main():
     seen = set()
     for take_id, take in plan['takes'].items():
         actor = take['actor']
+        if args.village and take_id not in plan['street_takes']:
+            continue
         if (args.actor and actor != args.actor) or (args.auditions and actor in seen):
             continue
         seen.add(actor)

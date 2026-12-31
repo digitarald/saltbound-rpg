@@ -182,6 +182,8 @@ func _ready() -> void:
 	add_child(sound)
 	sound.add_to_group("soundscape")
 	_dialogue_camera.homecoming.connect(func(): sound.cue("signal"))
+	world.mood.lightning.connect(sound.flash)
+	sound.court_tide = world.court_tide
 	sound.start()
 	dialogue_voice = DialogueVoice.new()
 	add_child(dialogue_voice)
@@ -190,7 +192,9 @@ func _ready() -> void:
 	dialogue_voice.state_changed.connect(_update_voice_controls)
 	ui.voice_replay_requested.connect(dialogue_voice.replay)
 	ui.voice_skip_requested.connect(dialogue_voice.skip)
-	world.villagers.spoke.connect(ui.overheard)
+	world.villagers.spoke.connect(func(who: String, line: String) -> void:
+		ui.hush()
+		ui.overheard(who, line, world.villagers.last_duration))
 	_load_settings()
 	return_title()
 	var browser_session := BrowserSession.new()
@@ -202,6 +206,10 @@ func _ready() -> void:
 	if OS.has_feature("web") or "--warmup" in OS.get_cmdline_user_args():
 		var warmup := Warmup.new()
 		add_child(warmup)
+		# Compiling the first WebGL frames stalls the single-threaded mixer.
+		# Bring up the title mix only once the player can see the island.
+		sound.set_process(false)
+		warmup.tree_exited.connect(sound.set_process.bind(true), CONNECT_ONE_SHOT)
 		warmup.progressed.connect(browser_session.report_loading)
 		browser_session.report_loading(0.0)
 		warmup.run(self,camera,world.sun)
@@ -365,22 +373,38 @@ func _process(delta: float) -> void:
 		if span < 12.0 or (span < 45.0 and _keeper_debt > .066):
 			keeper.animate(_keeper_debt,0)
 			_keeper_debt = 0.0
+	_direct_sound()
 	_direct_villagers(delta)
 	if hud_timer>.10 and mode not in ["title","creator","scene"]:
 		hud_timer=0
 		_refresh_hud()
-	sound.direct(_score_mode(), hero.position, "guardian" if _score_mode() == "dialogue" and mode == "scene" else current_dialogue, flags, mode == "play" and _near_enemy())
+
+func _direct_sound() -> void:
+	# The camera goes back to the harbor while the hero stays in the court.
+	var ear := camera.global_position if mode in ["scene","ending"] else hero.global_position
+	var score := _score_mode()
+	var exchange := "guardian" if mode == "scene" and score == "dialogue" else current_dialogue
+	sound.set_environment(world.aftermath.level, world.mood.wind, _village_act(),
+		scene.id if mode == "scene" else "", scene.elapsed if mode == "scene" else 0.0,
+		night.id if night != null else "", night_part if night != null and mode == "scene" else "")
+	sound.direct(score, ear, exchange, flags, mode == "play" and _near_enemy(10, true))
+
+func _village_act() -> String:
+	# Nobody stands in the harbor while the sea comes back or the reef rises.
+	if mode == "scene" and scene.id in ["spared","severed"] and scene.elapsed < scene.morning: return "hunt"
+	return "evening" if mode in ["title","creator"] else Townsfolk.act_for(flags)
 
 ## People walk to a new chapter only while the story runs on without a cut.
 func _direct_villagers(delta: float) -> void:
-	var act := "evening" if mode in ["title","creator"] else Townsfolk.act_for(flags)
-	# Nobody stands in the harbor while the sea comes back or the reef rises.
-	if mode == "scene" and scene.id in ["spared","severed"] and scene.elapsed < scene.morning: act = "hunt"
+	# Preserve the speaker, their position and the pause before the next line.
+	if mode in ["pause", "journal"]: return
+	var act := _village_act()
 	if night == null:
 		world.villagers.stage(act,not (act == "leaving" and mode in ["dialogue","play"] and world.villagers.act == "evening"))
 		_recast(act)
 	world.villagers.foreground = .6 if (night != null or not _talk_view.is_empty()) and mode == "dialogue" else {"creator":5.2,"dialogue":2.6}.get(mode,.95)
-	world.villagers.update(delta,hero,camera,enemies,mode == "play" and night == null)
+	world.villagers.update(delta,hero,camera,enemies,mode == "play" and night == null,
+		mode in ["scene","ending"] or (mode == "play" and night != null and not night.waking),ui.has_caption())
 
 ## The score follows a scene as if it were the conversation or fight around it.
 func _score_mode() -> String:
@@ -399,11 +423,13 @@ func play_scene(id: String, then: Callable) -> void:
 	_set_mode("scene")
 	ui.show_scene()
 	scene.play(id,self,settings.get("reduced_motion",false))
+	_direct_sound()
 
 func skip_scene() -> void:
 	if mode != "scene": return
 	scene.skip()
 	_close_scene()
+	_direct_sound()
 
 func _close_scene() -> void:
 	var then := _after_scene
@@ -603,7 +629,7 @@ func resume_game() -> void:
 	current_dialogue = ""
 	_dialogue_data.clear()
 	ui.close_dialogue()
-	ui.show_hud(profile)
+	ui.show_hud(profile, mode in ["pause", "journal"])
 	_set_mode("play")
 	_refresh_hud()
 
@@ -894,7 +920,9 @@ func _hear_the_ridge() -> void:
 	ui.caption("" if who == "lia" else who.capitalize()+", from the ridge",Council.VOICES[who].shout,4.6)
 	boss.hear_name(hero.position,1.7)
 	Effects.gift(self,boss.position,0,3.4)
-	sound.cue("signal")
+	# Lia's silent gesture gets a soft answer from the court.
+	if who == "lia": sound.cue("name_answer")
+	else: sound.emit_at("ridge", world.villagers.person(who).node.global_position + Vector3.UP)
 
 ## The sea will move for somebody it knows, and only before the court wakes.
 func tide_ready() -> bool:
@@ -1004,6 +1032,7 @@ func leave_night(finished: bool) -> void:
 		flags["night_"+id] = true
 		world.mark_collected("tide_ring" if id == "low" else Nights.OF.find_key(id))
 	_enter_fight()
+	_direct_sound()
 	save_game()
 	if not finished: return
 	ui.caption("",str(told.lines.after[1]),5.5)
@@ -1091,13 +1120,16 @@ func _on_unbound(_guardian: Node) -> void:
 		hero.lock_target = held if is_instance_valid(held) else null
 		if flags.get("elders_help",false):
 			boss.hear_name(hero.position,4.5)
+			sound.emit_at("ridge", world.villagers.person("kyra").node.global_position + Vector3.UP)
 			ui.caption("Kyra, from the ridge","PULL, Leandros! With your LEGS!",4.0)
 			ui.toast("The elders have the anchor\nShe's held, for a moment. By people, this time."))
 
 func _spawn_enemy(kind: String, at: Vector3, twist: String = "") -> CharacterBody3D:
 	var e := Enemy.new()
-	add_child(e)
+	# Set the actual role before _ready builds the rig. Constructing a wraith
+	# and immediately rebuilding it as Thessa can starve browser audio.
 	e.configure(kind,_surface_position(at),twist)
+	add_child(e)
 	e.target=hero
 	e.enabled=mode=="play"
 	e.defeated.connect(_on_enemy_defeated)
@@ -1139,9 +1171,11 @@ func _on_enemy_defeated(enemy: Node) -> void:
 		_road_banter("first_combat")
 		save_game()
 
-func _near_enemy(distance: float = 10) -> bool:
+func _near_enemy(distance: float = 10, audible_only := false) -> bool:
 	for e in enemies:
-		if is_instance_valid(e) and not e.dead and e.position.distance_to(hero.position)<distance: return true
+		if not is_instance_valid(e) or e.dead: continue
+		if audible_only and (e.dormant or e.lurking or not e.visible or not e.enabled): continue
+		if e.position.distance_to(hero.position)<distance: return true
 	return false
 
 ## Waves and notes belong to the fight that made them.
@@ -1176,7 +1210,7 @@ func _on_death() -> void:
 func _on_caught() -> void:
 	Effects.gift(self,hero.position,0,6.0)
 	Haptics.play("awaken")
-	sound.cue("signal")
+	sound.cue("rescued")
 	if is_instance_valid(boss) and not boss.dead: boss.hear_name(hero.position)
 	ui.toast(Wit.SAVED.wave)
 
@@ -1186,7 +1220,7 @@ func _can_say_her_name() -> bool:
 func _say_her_name() -> void:
 	_name_said = true
 	boss.hear_name(hero.position)
-	sound.cue("clue_bell")
+	sound.cue("name_answer")
 	Effects.gift(self,boss.position,0,4.5)
 	ui.overheard(str(profile.get("name","Rowan")),"Thessa!")
 	ui.toast(Wit.SAVED.name)
@@ -1267,6 +1301,8 @@ func show_ending() -> void:
 	StoryScene.settle_ending(self,flags.get("spared",false))
 	_ending_clock = 0.0
 	_set_mode("ending")
+	StoryScene.hold_ending(camera,flags.get("spared",false),_ending_clock,settings.get("reduced_motion",false))
+	_direct_sound()
 	var ending: Dictionary=Story.ending(flags.get("spared",false),profile,flags)
 	ui.show_ending(ending.title,ending.body,"What became of everyone")
 	dialogue_voice.present(ending.voice_key)
@@ -1455,4 +1491,6 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(ui) and mode == "play":
 		pause_game()
 
-func _exit_tree() -> void: scene.release()
+func _exit_tree() -> void:
+	scene.release()
+	if night != null: night.release()

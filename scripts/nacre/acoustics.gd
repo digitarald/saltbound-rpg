@@ -7,13 +7,14 @@ const Flora = preload("res://scripts/nacre/flora.gd")
 static func _xz(at: Vector3) -> Vector2:
 	return Vector2(at.x, at.z)
 
-static func surface(at: Vector3) -> String:
+static func surface(at: Vector3, level := 0.0) -> String:
 	# LandingDeck spans 4.5 × 13 m. Its planks take precedence over the
 	# beach and the submerged part of the heightfield beneath them.
-	if absf(at.x) <= 2.25 and at.z >= 21.8 and at.z <= 34.8:
+	if at.y > Topography.SEA_LEVEL and absf(at.x) <= 2.25 and at.z >= 21.8 and at.z <= 34.8:
 		return "wood"
-	if Topography.surface(at.x, at.z) <= Topography.SEA_LEVEL:
-		return "water"
+	var ground := Topography.surface(at.x, at.z)
+	if ground <= Topography.SEA_LEVEL + level: return "water"
+	if ground <= Topography.SEA_LEVEL: return "sand"
 	# Raised paving over the terrain around the bell, fountain and well.
 	var point := _xz(at)
 	if point.distance_to(_xz(Island.POINTS.clue_bell)) <= 3.0 \
@@ -27,12 +28,22 @@ static func surface(at: Vector3) -> String:
 	if field.a > .45: return "sand"
 	return "grass"
 
-static func ambience(at: Vector3) -> Dictionary:
+static func campfire() -> Vector3:
+	return Vector3(-11.2, Topography.surface(-11.2, -30.9), -30.9)
+
+# The stone court stops at the gate. The refuge to the west is open hillside.
+static func _court(point: Vector2) -> float:
+	return 1.0 - smoothstep(8.0, 17.5, point.distance_to(_xz(Island.GUARDIAN)))
+
+static func in_sanctuary(at: Vector3) -> bool:
+	return _court(_xz(at)) > .4
+
+static func ambience(at: Vector3, level := 0.0) -> Dictionary:
 	# Equal-power fades overlap at the village arch and the Moonwell ascent.
 	# Using horizontal distances keeps the mix stable as the hero climbs steps.
 	var point := _xz(at)
 	var port := smoothstep(-7.0, 15.0, at.z)
-	var court := 1.0 - smoothstep(9.0, 27.0, point.distance_to(_xz(Island.GUARDIAN)))
+	var court := _court(point)
 	var inland := sin((1.0 - port) * PI * .5) * sin((1.0 - court) * PI * .5)
 	# Wind in the olives gathers at the tree lines on either side of the road.
 	var opening := 1.0
@@ -44,11 +55,19 @@ static func ambience(at: Vector3) -> Dictionary:
 	var beach := smoothstep(0.0, 25.0, at.z)
 	var cove := .72 * smoothstep(8.0, 31.0, at.x)
 	var waves := 1.0 - (1.0 - beach) * (1.0 - cove)
+	if level > 0.0:
+		# The same water that reaches the hero's feet washes into the square.
+		# Fade up the bank so a single stair never switches the surf off.
+		var depth := Topography.SEA_LEVEL + level - Topography.surface(at.x, at.z)
+		var wash := smoothstep(0.0, 1.2, level) * smoothstep(-1.5, .2, depth)
+		waves = lerpf(waves, 1.0, .68 * wash)
+	# A drained harbor has a distant wall of water instead of waves on the quay.
+	var ebb := smoothstep(0.0, 2.8, -level)
 	return {
-		"harbor": sin(port * PI * .5),
+		"harbor": sin(port * PI * .5) * (1.0 - .97 * ebb),
 		"grove": inland * lerpf(1.0, .63, opening),
 		"temple": sin(court * PI * .5),
-		"surf": lerpf(.065, 1.0, waves),
+		"surf": lerpf(.065, 1.0, waves) * (1.0 - .99 * ebb),
 	}
 
 static func sources() -> Dictionary:

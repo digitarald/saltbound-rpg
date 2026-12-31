@@ -3,6 +3,7 @@ extends SceneTree
 const Acoustics = preload("res://scripts/nacre/acoustics.gd")
 const Island = preload("res://content/island.gd")
 const Topography = preload("res://content/topography.gd")
+const Aftermath = preload("res://scripts/nacre/aftermath.gd")
 var passed := 0
 var failed := 0
 
@@ -19,6 +20,21 @@ func _initialize() -> void:
 	check(Acoustics.surface(Vector3(5, 0, 24)) == "sand", "exposed sand beside the pier")
 	check(Acoustics.surface(Vector3(5, 0, 26)) == "water", "wading below the tide line")
 	check(Topography.surface(0, 26) < Topography.SEA_LEVEL and Acoustics.surface(Vector3(0, 0, 26)) == "wood", "deck overrides submerged terrain")
+	check(Acoustics.surface(Vector3(0, 0, 26), Aftermath.CREST) == "wood", "rising water never replaces pier steps")
+	var below := Vector3(0, -3.1, 26)
+	check(Acoustics.surface(below, -3.0) == "sand", "a drained bed under the pier is not the deck")
+	var ebb := Acoustics.ambience(below, -3.0)
+	check(ebb.surf < .02 and ebb.harbor < .04, "only distant water remains on the Low Road")
+	var square := Vector3(.9, 0, 12)
+	check(Acoustics.surface(square) != "water" and Acoustics.surface(square, Aftermath.STANDING) == "water", "the square floods only after release")
+	check(Acoustics.ambience(square, Aftermath.STANDING).surf > Acoustics.ambience(square).surf + .25, "water in the square brings the sea closer")
+	var flooded := 0
+	for x in range(-12,13):
+		for j in range(26):
+			var spot := Vector3(x, 0, 8.0 + j * .5)
+			if Acoustics.surface(spot, Aftermath.STANDING) == "water": flooded += 1
+	check(flooded == 650, "every low street from the quay to the square splashes")
+	check(Acoustics.surface(Island.GUARDIAN, Aftermath.CREST) == "stone", "the high court stays dry even at the crest")
 
 	var landing := Acoustics.ambience(Island.ARRIVAL)
 	var olives := Acoustics.ambience(Island.POINTS.herb_b)
@@ -28,6 +44,9 @@ func _initialize() -> void:
 	check(olives.grove > .9 and olives.surf < .15 and olives.harbor < .1, "west grove is sheltered from waves")
 	check(east.surf > .55 and east.grove > .8, "eastern cove hears trees and open water")
 	check(court.temple > .95 and court.harbor < .05 and court.grove < .05, "sanctuary has a distinct interior")
+	var camp := Acoustics.campfire()
+	check(Acoustics.ambience(camp).temple < .05 and Acoustics.ambience(camp).grove > .5, "the refuge sits outside the sanctuary")
+	check(not Acoustics.in_sanctuary(camp) and Acoustics.in_sanctuary(Island.GUARDIAN), "the fire is outside the court reverb")
 	var continuous := true
 	for x in range(-26, 27, 3):
 		for z in range(-52, 29, 2):

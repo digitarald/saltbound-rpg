@@ -1,0 +1,158 @@
+{
+  "breakwater": {
+    "seconds": 42,
+    "caption": {
+      "description": "Original instrumental game score for a race against a frozen tidal wave at night. Breathless, desperate, humane. 108 bpm, D minor, 6/8 rolling low cello ostinato, muted skin drum strokes and short strokes of a small Greek lyre. A fragile high wooden flute rises out of the rhythm then disappears behind a dark string swell. Organic, spacious, acoustic, intimate film recording. Seamless cycle of the same pulse, opening and closing in motion at the same energy, no ending cadence, no voice or sound effects."
+    }
+  },
+  "promise": {
+    "seconds": 44,
+    "caption": {
+      "description": "Original atmospheric acoustic score for the night a fishing village promised a stranger her freedom. Bittersweet and luminous. Slow tide at 66 bpm, D Dorian. A plucked lyre asks a delicate question, a low wood flute answers in broken phrases, breathy violas sustain an uneasy unresolved fifth. Intimate Mediterranean chamber ensemble in a wide quiet space. No percussion, no bells, no voices, no sound effects. A seamless repeating passage with the same sustained open strings under first and last measures."
+    }
+  },
+  "bonds": {
+    "seconds": 42,
+    "caption": {
+      "description": "Original instrumental dramatic game underscore. The third and darkest night, a betrayal in a marble court, massive chains closing one by one. Low bowed cellos breathe a tense 72 bpm pulse on D beneath thin suspended high strings. Muted low drum beat every other measure, dry sul ponticello tremors, sudden spaces for foley, a short grieving viola phrase. Austere acoustic recording. Seamless returning cycle of restrained tension, matching dark drones across beginning and end. No voices, no effects."
+    }
+  },
+  "pressure": {
+    "seconds": 19,
+    "caption": {
+      "description": "Immersive field recording of standing in front of a towering vertical wall of water, the ocean suspended like a glacier. A continuous deep muffled underwater roar with dense rushing liquid churning under pressure, occasional tiny cracking bubbles. Massive and textured with a steady body, seamless loop, no distinct waves crashing, no voices, birds, rain, music or machinery."
+    }
+  },
+  "undertide": {
+    "seconds": 20,
+    "caption": {
+      "description": "Three isolated cinematic water effects with a hard gap of quiet between them. Hyperreal, tactile bass and detailed spray. No music, speech, birds or wind."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 6.5,
+        "description": "A vast body of seawater sucking backwards fast across sand and pebbles, foamy water and bubbling suction thinning away to nothing."
+      },
+      {
+        "start": 7,
+        "end": 14.6,
+        "description": "A tremendous wall of seawater crashes into an empty harbor. Explosive bass impact at the start, thunderous cascading white water then fading hiss and small falling droplets."
+      },
+      {
+        "start": 15,
+        "end": 17.2,
+        "description": "Underfoot rapid rising gurgling bubbles, hollow and ominous like an imminent geyser."
+      },
+      {
+        "start": 17.5,
+        "end": 20,
+        "description": "Violent close geyser of water explodes upwards with a whip crack, short splash."
+      }
+    ]
+  },
+  "bronzenight": {
+    "seconds": 19,
+    "caption": {
+      "description": "Detailed foley one shots in a quiet stone courtyard overlooking the sea. Each item separated by silence. No music or speech."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 5.9,
+        "description": "One single large bronze warning bell struck hard at the start. Full bright clear resounding sonorous attack with long coppery ringing decay."
+      },
+      {
+        "start": 6,
+        "end": 8,
+        "description": "Heavy iron bell clapper removed from a bronze socket with one high metallic chink followed by a muted thunk."
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "description": "Wet heavy anchor chain dragged continuously over rough stone, dense rolling iron rattles."
+      },
+      {
+        "start": 12,
+        "end": 15.5,
+        "description": "Heavy iron links straining miserably under increasing tension, continuous metallic groaning and creaks."
+      },
+      {
+        "start": 15.7,
+        "end": 17.1,
+        "description": "Huge steel shackle locks shut with a loud mechanical metallic clack."
+      },
+      {
+        "start": 17.4,
+        "end": 19,
+        "description": "A tight bundle of wet ropes sliced apart with a swift blade. Snapping fibers, wet slap."
+      }
+    ]
+  },
+  "wreckage": {
+    "seconds": 18,
+    "caption": {
+      "description": "Cinematic grounded foley collection of isolated physical sounds, silence between events. No speech or music."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3.5,
+        "description": "Massive old wooden fishing hull being dragged over rough gravel with a deep wood groan."
+      },
+      {
+        "start": 3.7,
+        "end": 6.1,
+        "description": "Quick fierce burst of flames igniting dry driftwood in a whoosh with crackling embers."
+      },
+      {
+        "start": 6.3,
+        "end": 9.9,
+        "description": "White marble slowly cracking from the inside, small stone fragments settling, fine stone grit falling."
+      },
+      {
+        "start": 10,
+        "end": 12.1,
+        "description": "A sudden violent burst of dirt and gravel as a stone creature jumps up through the soil."
+      },
+      {
+        "start": 12.4,
+        "end": 15,
+        "description": "Underwater muffled anchor chain unhooking, rattling away with bubbles."
+      },
+      {
+        "start": 15.2,
+        "end": 18,
+        "description": "Heavy sword clang against a big hollow bronze shield, blunt attack, short decay."
+      }
+    ]
+  },
+  "ridge": {
+    "seconds": 13,
+    "caption": {
+      "description": "Isolated fantasy game cues, in sequence, silence between. No intelligible speech, lyrics, words or background music."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3.5,
+        "description": "Small group of distant people on a hill giving one short emotional wordless rising cheer, human echo across an open valley."
+      },
+      {
+        "start": 3.8,
+        "end": 6.7,
+        "description": "A short single pure wordless ethereal female vowel ah gliding upwards to one healing note then vanishing like a breath."
+      },
+      {
+        "start": 7,
+        "end": 9.7,
+        "description": "Warm two note harp and bowed glass shimmer rising out of a splash of water, rescue and safety."
+      },
+      {
+        "start": 10,
+        "end": 13,
+        "description": "A single warm, clear swelling french horn note in harmony with soft high plucked strings. Short resolving resonant answer."
+      }
+    ]
+  }
+}

@@ -6,9 +6,12 @@ const ROWS := 26
 const CENTRE := Vector2(0, 5)
 var strength := 1.0
 var rise := 0.0
+var sound_gain := 1.0
 var _surface: ShaderMaterial
 var _glows: Array[OmniLight3D] = []
 var _clock := 0.0
+var _foot := Curve3D.new()
+var _sounding := false
 
 func _ready() -> void:
 	name = "SeaWall"
@@ -26,6 +29,7 @@ func _ready() -> void:
 			var radius := 34.0 - 5.5 * smoothstep(.30, .06, u)
 			var out := Vector3(sin(a), 0, cos(a))
 			points.append(Vector3(CENTRE.x, 0, CENTRE.y) + out * radius)
+			if r == 0: _foot.add_point(points[-1])
 			normals.append(out)
 			uvs.append(Vector2(u, float(r) / ROWS))
 			if r < ROWS and c < COLUMNS:
@@ -61,3 +65,23 @@ func _process(delta: float) -> void:
 	for i in _glows.size(): _glows[i].light_energy = (2.1 + .35 * sin(_clock * 1.3 + i * 2.0) + .2 * sin(_clock * 3.1 + i)) * lerpf(1.35, 1.0, strength)
 	position.y = Topography.SEA_LEVEL + rise
 	_surface.set_shader_parameter("strength", strength)
+	var ear := get_viewport().get_camera_3d()
+	var gain := sound_gain * smoothstep(.05, .72, scale.y) * lerpf(1.0, .56, strength)
+	if not is_visible_in_tree() or is_queued_for_deletion() or not ear or is_zero_approx(gain):
+		_stop_sound()
+		return
+	# Follow the nearest stretch of the curved wall, including when the
+	# column moves out past the wreck. The closer she is to losing her
+	# grip, the louder it bears down. The last few feet drain to silence.
+	var near := _foot.get_closest_point(to_local(ear.global_position))
+	near.y = lerpf(2.0, 3.2, strength)
+	get_tree().call_group("soundscape", "follow", self, "wall", to_global(near), gain)
+	_sounding = true
+
+func _stop_sound() -> void:
+	if not _sounding: return
+	_sounding = false
+	get_tree().call_group("soundscape", "unfollow", self)
+
+func _exit_tree() -> void:
+	_stop_sound()

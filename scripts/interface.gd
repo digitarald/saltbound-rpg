@@ -993,8 +993,16 @@ var _caption_tween: Tween
 var _overheard_name: Label
 var _overheard_line: Label
 var _overheard_tween: Tween
+var _overheard_duration := 0.0
 
-func show_hud(profile: Dictionary) -> void:
+func show_hud(profile: Dictionary, resume_street := false) -> void:
+	# Rebuilding the HUD applies any text-size changes made during pause.
+	# Carry the previous reading position along with the voice playhead.
+	var previous: Array = []
+	if resume_street and is_instance_valid(_overheard_panel) and _overheard_tween != null and _overheard_tween.is_valid():
+		previous = [_overheard_name.text, _overheard_line.text, _overheard_tween.get_total_elapsed_time()]
+	if _overheard_tween != null and _overheard_tween.is_valid(): _overheard_tween.kill()
+	_overheard_tween = null
 	current_profile = profile.duplicate(true)
 	_reset_screen("hud")
 	hud = _full(root)
@@ -1111,6 +1119,9 @@ func show_hud(profile: Dictionary) -> void:
 	_overheard_line.custom_minimum_size.x = 560
 	said.add_child(_overheard_line)
 	_overheard_panel.visible = false
+	if not previous.is_empty():
+		overheard(previous[0], previous[1], _overheard_duration)
+		_overheard_tween.custom_step(previous[2])
 	var controls_center := CenterContainer.new()
 	hud.add_child(controls_center)
 	controls_center.anchor_top = 1.0
@@ -1167,15 +1178,19 @@ func update_hud(data: Dictionary) -> void:
 		boss_bar.value = float(data.get("boss_health",100.0))
 
 ## What a passer-by says. It never pauses play and never replaces a notice.
-func overheard(speaker: String, line: String) -> void:
+func overheard(speaker: String, line: String, duration := 0.0) -> void:
 	if current_screen != "hud" or not is_instance_valid(_overheard_panel): return
 	if _overheard_tween != null and _overheard_tween.is_valid(): _overheard_tween.kill()
+	# Keep timing even when hidden. A paused player may turn captions on
+	# or disable voices, and must still be able to read the current line.
+	_overheard_duration = duration
+	var audible: bool = duration > 0.0 and not bool(settings.get("muted", false)) and bool(settings.get("voice_enabled", true)) and settings.get("voice_volume", .85) != 0.0
 	_overheard_name.text = speaker
 	_overheard_line.text = line
-	_overheard_panel.visible = true
+	_overheard_panel.visible = not audible or bool(settings.get("subtitles", true))
 	_overheard_panel.modulate.a = 1.0
 	_overheard_tween = _overheard_panel.create_tween()
-	_overheard_tween.tween_interval(2.2 + line.length() * .055)
+	_overheard_tween.tween_interval(maxf(duration + .15, 2.2 + line.length() * .055))
 	_overheard_tween.tween_property(_overheard_panel,"modulate:a",0.0,.0 if bool(settings.get("reduced_motion",false)) else .35)
 	_overheard_tween.tween_callback(func() -> void: _overheard_panel.visible = false)
 
@@ -1186,6 +1201,9 @@ func set_prompt(text: String) -> void:
 		prompt_panel.visible = not text.is_empty() and current_screen == "hud"
 
 func _overlay(darken: float = .38) -> Control:
+	if current_screen in ["pause", "journal"] and _overheard_tween != null and _overheard_tween.is_valid():
+		_overheard_tween.pause()
+		_overheard_panel.visible = false
 	if is_instance_valid(screen):
 		_background_focus(screen, true)
 	_scroll_panes.clear()
@@ -1455,8 +1473,13 @@ func _sync_subtitles() -> void:
 		_manual_scroll = false
 		# A scene opened with captions off has not measured its wrapped lines yet.
 		await get_tree().process_frame
-		if _active_paragraph >= 0:
-			_follow_line(_paragraphs[_active_paragraph])
+		_follow_active_line()
+
+# An immediate scene change can free the previous Label before deferred
+# dispatch. Resolve the active line only after the new layout has settled.
+func _follow_active_line() -> void:
+	if _active_paragraph >= 0 and _active_paragraph < _paragraphs.size():
+		_follow_line(_paragraphs[_active_paragraph])
 
 # Mouse clicks on voice controls shouldn't leave Enter/A repeating the audio.
 func _restore_response_focus() -> void:
@@ -1534,7 +1557,7 @@ func set_voice_progress(actor: String, progress: float, segment: String) -> void
 		var line := _paragraphs[i]
 		if not text.is_empty() and (line.text.contains(text) or (text.length() > 24 and line.text.contains(text.right(24)))):
 			_highlight_paragraph(i)
-			_follow_line.call_deferred(line)
+			_follow_active_line.call_deferred()
 			return
 	_highlight_paragraph(-1)
 
@@ -1639,7 +1662,7 @@ func _add_settings(parent: Node) -> void:
 	_line(parent)
 	_toggle(parent,"Mute audio","Silence all sound and keep your mix.","muted")
 	if has_recordings:
-		_toggle(parent,"Voice acting","Hear AI-generated performances in conversations and endings.","voice_enabled")
+		_toggle(parent,"Voice acting","Hear AI-generated voices in the streets, conversations and endings.","voice_enabled")
 	var mix := _vbox(parent, 5)
 	if has_recordings:
 		_setting_slider(mix, "Voices", "voice_volume")
@@ -1989,6 +2012,9 @@ func impact_feedback(kind: String, strength: float) -> void:
 		_impact_cooldown = 0.18
 
 ## Words spoken in a memory, on the same strip of screen in play and in scenes.
+func has_caption() -> bool:
+	return is_instance_valid(_caption_panel) and _caption_panel.visible
+
 func caption(speaker: String, line: String, seconds: float) -> void:
 	if not is_instance_valid(_caption_panel): _build_caption()
 	if _caption_tween != null and _caption_tween.is_valid(): _caption_tween.kill()

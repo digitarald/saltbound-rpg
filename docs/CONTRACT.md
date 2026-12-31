@@ -36,6 +36,8 @@ Godot 4.7.2 Standard, GDScript, desktop browsers. One Compatibility renderer in 
 | `tools/forge/` | Offline generation of everything in `assets/nacre/` |
 | `scripts/interface.gd` | Creator, HUD, dialogue, journal and menus |
 | `scripts/soundscape.gd` | Adaptive score, regional ambience, spatial cues, pause and dialogue mix using Stream playback |
+| `scripts/spatial_audio.gd` | Moving projectiles, singing cantors, refuge fire and positional speech |
+| `scripts/nacre/village_audio.gd` | Nearby chores, reactions and footsteps timed to villager animation |
 | `web/shell.html` | Launch/progress/failure UI, canvas and fullscreen |
 
 ## Gameplay invariants

@@ -132,6 +132,8 @@ func _arrival() -> void:
 	_shot(0.0, Vector3(25, .9, 50), Vector3(21, 1.5, 47), Vector3(-1, 5.2, 0), Vector3(-1, 5.6, 0), 46)
 	_shot(3.3, near.call(Vector3(-1.35, .92, -3.1)), near.call(Vector3(-1.15, 1.16, -2.7)), near.call(Vector3(.25, 1.30, 0)), near.call(Vector3(.20, 1.42, 0)), 40)
 	_shot(6.3, near.call(Vector3(1.25, 1.85, 2.9)), near.call(Vector3(1.0, 3.7, 5.2)), Vector3(-1.0, 1.9, 0), Vector3(-1.2, 3.3, -8), 54, 52)
+	# The camera has come down beside the moored ship.
+	_cue(3.4, func() -> void: game.sound.emit_at("hull", Vector3(5.6, .4, 30.0)))
 	_cue(6.8, func() -> void: game.ui.chapter_card("Saltbound", "The Ninth Tide"))
 	_settle = func() -> void:
 		hero.stage_speed = 0.0
@@ -183,15 +185,16 @@ func _unbound() -> void:
 	_cue(0.0, func() -> void: boss.perform("hurt", 1.8))
 	for i in 3:
 		_cue(.35 + i * .45, func() -> void:
-			if is_instance_valid(game.world.tethers): game.world.tethers.snap(i)
-			game.sound.cue("sever")
+			if is_instance_valid(game.world.tethers):
+				game.sound.emit_at("snap", game.world.tethers.attachment(i))
+				game.world.tethers.snap(i)
 			Haptics.play("finisher"))
 	_cue(1.7, func() -> void:
+		game.sound.cue("phase")
 		boss.perform("undertow", 3.6)
 		game.world.mood.set_mood("unbound", 1.4))
-	_cue(3.28, func() -> void: game.world.court_tide.rise(1.8))
 	_cue(3.28, func() -> void:
-		game.sound.emit_at("guardian_slam", at)
+		game.world.court_tide.rise(1.8)
 		Effects.gift(game, at, 0, 5.4)
 		Effects.burst(game, at + Vector3.UP * 1.2, Color("ffb066"), 34)
 		_flash(1.0)
@@ -227,17 +230,21 @@ func _spared() -> void:
 	_shot(9.0, Vector3(17, 7.5, 38), Vector3(12.5, 9.0, 40), Vector3(-6, .4, 12), Vector3(-6.5, .6, 11), 52)
 	_shot(14.2, Vector3(2.9, .82, 24.6), Vector3(2.3, .88, 22.8), Vector3(-5, 2.0, 8), Vector3(-5.4, 2.2, 7), 50)
 	_cue(.7, func() -> void: game.hero.visual.motion.play("power", 0, 3.2))
+	_cue(.8, func() -> void:
+		if is_instance_valid(game.world.tethers): game.sound.emit_at("tighten", game.world.tethers.attachment()))
 	_ramp(.8, 2.5, func(t: float) -> void:
 		if is_instance_valid(game.world.tethers): game.world.tethers.set_strain(t))
 	_cue(2.5, func() -> void:
-		if is_instance_valid(game.world.tethers): game.world.tethers.snap_all(true)
+		if is_instance_valid(game.world.tethers):
+			game.sound.emit_at("release", game.world.tethers.attachment())
+			game.world.tethers.snap_all(true)
 		boss.set_weapon_visible(false)
-		game.sound.cue("sever")
 		Effects.burst(game, at + Vector3(-.9, 2.4, .9), Color("ffd9a0"), 26)
 		Haptics.play("parry"))
 	_cue(2.9, func() -> void: boss.perform("unbound", 5.8))
 	_cue(3.6, func() -> void: game.world.mood.set_mood("dawn", 5.0))
 	_ramp(3.4, 6.4, func(t: float) -> void: boss.regalia.set_glow(Color("ff9a4a").lerp(Color("fff0d6"), t)))
+	_cue(8.8, func() -> void: game.sound.emit_at("flood", Vector3(0, 0, 21.5)))
 	_ramp(8.8, 15.6, func(t: float) -> void: game.world.aftermath.apply("flood", t))
 	# The lighthouse answers, in time with its own three notes.
 	_cue(10.2, func() -> void: game.sound.cue("win"))
@@ -257,16 +264,19 @@ func _severed() -> void:
 	_ramp(.2, 1.2, func(t: float) -> void:
 		if is_instance_valid(game.world.tethers): game.world.tethers.set_strain(t))
 	_cue(1.22, func() -> void:
-		if is_instance_valid(game.world.tethers): game.world.tethers.snap_all(true)
-		game.sound.cue("sever")
+		if is_instance_valid(game.world.tethers):
+			game.sound.emit_at("sever", game.world.tethers.attachment())
+			game.world.tethers.snap_all(true)
 		Effects.impact_sparks(game, at + Vector3(.3, 1.4, 2.2), Color("ffd9a0"), 1.6)
 		_flash(.6)
 		Haptics.play("finisher"))
 	_cue(2.4, func() -> void: boss.perform("farewell", 6.0))
 	_cue(3.2, func() -> void: game.world.mood.set_mood("dawn", 6.0))
 	_ramp(3.0, 5.4, func(t: float) -> void: boss.regalia.set_glow(Color("ff9a4a").lerp(Color("bff6ea"), t)))
+	_cue(6.0, func() -> void: game.sound.emit_at("dissolve_thessa", at + Vector3.UP * 2.0))
 	_ramp(6.0, 9.0, func(t: float) -> void: boss.regalia.dissolve(t))
 	for i in 7: _cue(6.0 + i * .42, func() -> void: Effects.burst(game, at + Vector3(sin(i * 2.4) * .8, 1.0 + i * .5, cos(i * 2.4) * .8), Color("d6fff4"), 14))
+	_cue(9.0, func() -> void: game.sound.emit_at("reef", Vector3(-3, 0, 43)))
 	_ramp(9.0, 14.6, func(t: float) -> void: game.world.aftermath.apply("reef", t))
 	_settle = func() -> void: settle_ending(game, false)
 

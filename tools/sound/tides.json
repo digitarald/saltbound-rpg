@@ -1,0 +1,356 @@
+{
+  "guard": {
+    "seconds": 15,
+    "caption": {
+      "description": "Close cinematic fantasy combat foley collection. Isolated one shots, crisp, immediate, bright metal plus deep physical transients. Each impact is distinct with silence in between. No music, speech or environment."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 2,
+        "description": "A brief shield lifted into guard, a small metal scuff on leather."
+      },
+      {
+        "start": 2,
+        "end": 5,
+        "description": "A magnificent perfectly timed parry. Hard flinty clash of bronze blades followed by a luminous high ringing ping, shimmering away into silence."
+      },
+      {
+        "start": 5,
+        "end": 8,
+        "description": "A brilliant dodge. Time stretches with a backwards airy whoosh and cuts off with a little glass tick."
+      },
+      {
+        "start": 8,
+        "end": 11,
+        "description": "A heavy riposte. Blade slices quickly through air into a crunchy metallic impact with a deep short bass hit."
+      },
+      {
+        "start": 11,
+        "end": 13,
+        "description": "Lock on. Single mechanical bronze catch clicks into place."
+      },
+      {
+        "start": 13,
+        "end": 15,
+        "description": "Unlock. A spring-loaded clasp unfolds with a double click."
+      }
+    ]
+  },
+  "pull": {
+    "seconds": 17,
+    "caption": {
+      "description": "A dry, close, high-fidelity sound effects reel. Isolated separate events with distinct onsets and silence between clips. No music, speech or underlying room tone. An immense stone guardian whose bronze chains contain a tide."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3,
+        "description": "Before a tidal wave. A sharp chain catches twice, then a powerful breath of sea water sucked backwards suddenly stops."
+      },
+      {
+        "start": 3,
+        "end": 5,
+        "description": "One very short rough guttural animal grunt with a stony scrape at the start."
+      },
+      {
+        "start": 5,
+        "end": 8,
+        "description": "An enormous heavy stone foot stomps on a marble floor at once, dust and gravel skitter."
+      },
+      {
+        "start": 8,
+        "end": 11,
+        "description": "Another single stone footfall, shorter and lower, grit on the ground."
+      },
+      {
+        "start": 11,
+        "end": 14,
+        "description": "A long bronze spear being drawn back with a sharp steely scrape and a low aggressive breath."
+      },
+      {
+        "start": 14,
+        "end": 17,
+        "description": "A long spear thrusts suddenly, fast narrow whistling metallic swipe into a short metallic ring."
+      }
+    ]
+  },
+  "wakes": {
+    "seconds": 19,
+    "caption": {
+      "description": "A dry, close, high-fidelity sound effects reel. Isolated separate events with distinct onsets and silence between clips. No music, speech or underlying room tone. Fantasy water and energy magic, intense and detailed."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 5,
+        "description": "A continuous steady curl of rushing foaming seawater, crest of a tidal wave heard up close, relentless and turbulent."
+      },
+      {
+        "start": 5,
+        "end": 9,
+        "description": "Sustained tightly focused high airy electrical buzz and hollow resonating hiss, a small magical projectile in flight at constant speed."
+      },
+      {
+        "start": 9,
+        "end": 12,
+        "description": "Single lightning bolt suddenly cast, swift high pitched whip and air crack."
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "description": "A sharp magical crystal burst shatters, fragments of glass and salt falling away."
+      },
+      {
+        "start": 15,
+        "end": 19,
+        "description": "A bright metallic ping, then a launched sharp whistling ricochet surges back the opposite way, abruptly fades."
+      }
+    ]
+  },
+  "siren": {
+    "seconds": 13,
+    "caption": {
+      "description": "A dry, close, high-fidelity sound effects reel. Isolated separate events with distinct onsets and silence between clips. No music, speech or underlying room tone. Sound of a mythical sea creature made from resonant breath blown across the neck of a huge glass vessel. Uncanny, haunting, tonal, no words."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 7,
+        "description": "One continuous distant deep resonant humming tone with a strange wavering, almost human quality, hovering steadily, very eerie and ethereal."
+      },
+      {
+        "start": 7,
+        "end": 10,
+        "description": "A rising magical glassy intake of air that swells upward alarmingly in one second then stops."
+      },
+      {
+        "start": 10,
+        "end": 13,
+        "description": "A high chiming spectral screech erupts with a sharp edge, evaporating into mist."
+      }
+    ]
+  },
+  "forge": {
+    "seconds": 17,
+    "caption": {
+      "description": "A dry, close, high-fidelity sound effects reel. Isolated separate events with distinct onsets and silence between clips. No music, speech or underlying room tone. Close-up antique metal chain foley. Powerful transients and deep resonances, dry texture."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3,
+        "description": "Large heavy bronze chains being slowly hauled taut by a winch, multiple links making friction noises, rising strain."
+      },
+      {
+        "start": 3,
+        "end": 7,
+        "description": "Several huge metal chains explode from tension all at once, massive ringing snap with blooming harmonics, scattering links clattering away."
+      },
+      {
+        "start": 7,
+        "end": 10,
+        "description": "A single heavy chain swings, snaps with a bright spark and pulls away."
+      },
+      {
+        "start": 10,
+        "end": 13,
+        "description": "A cruel heavy blade chops through a single iron link with a sickening short dull metallic crunch. One last clunk then silence."
+      },
+      {
+        "start": 13,
+        "end": 17,
+        "description": "A marble figure slowly dissolves into sparkling salt. Grainy falling stones and a high luminous breath of air slowly disappears."
+      }
+    ]
+  },
+  "harbors": {
+    "seconds": 18,
+    "caption": {
+      "description": "Two separate cinematic sound effects heard in wide stereo outdoors, long evolving arcs moving from deep to bright. No music or voice. Distinct beginnings, clear silence separating each effect."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 9,
+        "description": "A wall of ocean water washes ashore and engulfs a street, surging steadily louder over three seconds, big crest, buoyant wooden crates bump and float as rushing water recedes into a gentle bubbling trickle."
+      },
+      {
+        "start": 9,
+        "end": 18,
+        "description": "A huge coral reef slowly erupts through still water. Deep rocky earth groan and grinding rising from below with a detailed brittle crackle of stone, water dripping and streaming from pillars and subsiding."
+      }
+    ]
+  },
+  "squall": {
+    "seconds": 25,
+    "caption": {
+      "description": "Stereo field recording of a violent dry coastal gale through the ruins of an open stone amphitheater. Broad airy wind, long shifting gusts and a subtle hollow whistling moan through cracks. Fairly even level and matching start and end for continuous loop. Absolutely no rain, water, thunder, voices, music or percussion."
+    }
+  },
+  "sky": {
+    "seconds": 19,
+    "caption": {
+      "description": "A dry, close, high-fidelity sound effects reel. Isolated separate events with distinct onsets and silence between clips. No music, speech or underlying room tone. Outdoor stereo sound effects. Three distinct isolated recordings, space between."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 7,
+        "description": "Low, far away rolling thunder after sheet lightning over the sea. Dry air, a soft crack then a rumble that gently dies down, no rain."
+      },
+      {
+        "start": 7,
+        "end": 14,
+        "description": "Another long low distant thunder roll in dry air, quieter, several soft booms, tails off into silence. No rain."
+      },
+      {
+        "start": 14,
+        "end": 19,
+        "description": "On board a wooden ship. A mooring rope pulls, groaning wooden hull and squeaking timber creak."
+      }
+    ]
+  },
+  "coals": {
+    "seconds": 15,
+    "caption": {
+      "description": "Very close small wood campfire outdoors, a continuous bed of quiet glowing embers and gently licking flames, intimate crackling and small sparks popping irregularly. Even continuous loop, dry and warm. No voices, wind, music or other sounds."
+    }
+  },
+  "work": {
+    "seconds": 18,
+    "caption": {
+      "description": "A dry, close, high-fidelity sound effects reel. Isolated separate events with distinct onsets and silence between clips. No music, speech or underlying room tone. Detailed realistic hand work in a quiet rural village."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3,
+        "description": "A single brisk long sweep of a straw broom over flagstones."
+      },
+      {
+        "start": 3,
+        "end": 6,
+        "description": "Coarse twine drawn through fishing net, two quick pulls and a knot tightens with a creak."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "description": "A heavy rope hauled across a wooden post, pulling tight with one dry creak."
+      },
+      {
+        "start": 9,
+        "end": 12,
+        "description": "Several apples softly tumble together into a wicker basket."
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "description": "Short dry wooden mallet taps on a hollow wooden boat hull."
+      },
+      {
+        "start": 15,
+        "end": 18,
+        "description": "A single firm wooden walking staff tap on stone."
+      }
+    ]
+  },
+  "goods": {
+    "seconds": 12,
+    "caption": {
+      "description": "A dry, close, high-fidelity sound effects reel. Isolated separate events with distinct onsets and silence between clips. No music, speech or underlying room tone. Close carried items shifting with each step in an old harbor market."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3,
+        "description": "Short slosh of water inside a large carried clay jug."
+      },
+      {
+        "start": 3,
+        "end": 6,
+        "description": "Short crunchy wicker basket creak as its handles take weight."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "description": "A short rattle of a heavy wooden crate full of loose planks."
+      },
+      {
+        "start": 9,
+        "end": 12,
+        "description": "Tiny metal lantern handle squeaks and clinks against brass."
+      }
+    ]
+  },
+  "depart": {
+    "seconds": 48,
+    "caption": {
+      "description": "Original instrumental score. D minor, 68 bpm lilting 6/8. A village evacuates. Plucked ancient lyre, isolated low cello and breathy wooden flute. Haunting, with long aching spaces and an unresolved sense of waiting, a hollow echo of three notes D A E. Very close acoustic ensemble, no percussion or voices, leave ample space for footsteps. Start and finish on the same soft sustained D for a seamless loop."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 14,
+        "description": "Sparse lyre and a single bowed low D emerge from stillness."
+      },
+      {
+        "start": 14,
+        "end": 34,
+        "description": "Slow questioning flute phrases against falling cello, tension building."
+      },
+      {
+        "start": 34,
+        "end": 48,
+        "description": "A few plucks, settle into the hollow opening fifth."
+      }
+    ]
+  },
+  "lament": {
+    "seconds": 54,
+    "caption": {
+      "description": "Original instrumental epilogue for a tragic ancient seaside fantasy. In D minor, pulse 60 bpm. A solitary deeply expressive cello lament over high muted strings, a soft wooden flute and distant lyre harmonics. Beautifully recorded, fragile and intimate, broad stereo, no drum, speech or vocals. Quiet grief and the dawn after a hard choice. Loop around a low sustained open fifth."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 15,
+        "description": "The cello bows a long sigh falling away over low D, lonely, soft."
+      },
+      {
+        "start": 15,
+        "end": 36,
+        "description": "A single wooden flute answers a rising cello line with three suspended notes. A thin veil of high string harmonics drifts through."
+      },
+      {
+        "start": 36,
+        "end": 54,
+        "description": "Back to solitary cello, incomplete phrase settling into soft D, no final cadence."
+      }
+    ]
+  },
+  "rupture": {
+    "seconds": 5,
+    "caption": {
+      "description": "Original short instrumental orchestral action stinger in D minor, 144 bpm. Sudden ominous unison low horn blast and pounding leather drum, then three ascending urgent strikes of bowed strings and a final vast struck bronze chord dying to silence, an ancient giant throws off its chains. Full crisp orchestral stereo, no speech or vocals. No lead-in."
+    }
+  },
+  "flinch": {
+    "seconds": 4,
+    "caption": {
+      "description": "Isolated dry sound effects. Two short completely wordless startled inhalations, someone recoiling from a sudden movement right beside them, breathy and natural with no words, speech, background noise, or music."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 2,
+        "description": "A brief, sharp frightened intake of breath."
+      },
+      {
+        "start": 2,
+        "end": 4,
+        "description": "A different deeper startled inhalation, abruptly caught."
+      }
+    ]
+  }
+}

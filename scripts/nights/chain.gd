@@ -51,15 +51,14 @@ func compose(which: String, scene: RefCounted) -> void:
 		scene._shot(0.0, at + Vector3(4.4, 1.5, 7.4), at + Vector3(3.7, 1.5, 6.6), at + Vector3(-.6, 1.3, 1.8), at + Vector3(-.5, 1.2, 1.4), 44)
 		scene._shot(5.6, at + Vector3(.75, 1.05, 2.5), at + Vector3(.45, 1.12, 1.65), at + Vector3(0, 1.14, .1), at + Vector3(0, 1.18, .1), 36, 30)
 		scene._cue(.5, func() -> void: say("stone_0"))
+		scene._cue(3.4, func() -> void: game.sound.emit_at("marble", at + Vector3.UP * .8))
 		scene._ramp(3.4, 12.6, func(t: float) -> void: node("thessa").set_stone(at.y - .1 + 1.62 * smoothstep(0.0, 1.0, t)))
 		scene._cue(7.0, func() -> void:
 			town.person("thessa").node.play("strain", .9)
 			say("stone_1"))
 		scene._ramp(6.0, 9.0, func(t: float) -> void: node("thessa").look = Vector2(-.18, -.10) * t)
 		scene._ramp(12.0, 12.9, func(t: float) -> void: node("thessa").set_tide(.8 * (1.0 - t)))
-		scene._cue(12.7, func() -> void:
-			game.sound.emit_at("guardian_slam", at)
-			Haptics.play("finisher"))
+		scene._cue(12.7, func() -> void: Haptics.play("finisher"))
 		scene._settle = func() -> void: hush()
 
 ## Up the steps in single file, the way people carry something shameful.
@@ -115,7 +114,6 @@ func _next() -> void:
 	if link > 3:
 		after(1.2, func() -> void: game.close_night())
 		return
-	game.sound.emit_at("guardian_windup", tethers.along(link, .05), 1.2)
 	spot("grip", _grip_point(), "Hold the chain", _grab, 2.5)
 
 func _grab() -> void:
@@ -135,18 +133,24 @@ func _tick(delta: float) -> void:
 		tethers.set_strain(1.0)
 		hero.velocity = Vector3.ZERO
 		if fposmod(gripped, .3) < delta: Effects.impact_sparks(world, _grip_point() + Vector3.UP * 1.1, Color("ffb066"), .5)
-		if gripped > 0.0: return
+		if gripped > 0.0:
+			game.sound.follow(tethers, "link_hold", _grip_point() + Vector3.UP * 1.1, 1.0 - .22 * gripped / GRIP)
+			return
 		way = maxf(way, .8)
 	way = minf(1.0, way + delta / CRAWL)
 	tethers.set_strain(way * .6)
-	tethers.reach(link, smoothstep(0.0, 1.0, way))
+	var share := smoothstep(0.0, 1.0, way)
+	tethers.reach(link, share)
 	if way >= 1.0: _close_link()
+	else: game.sound.follow(tethers, "link_drag", tethers.along(link, share), .62 + .38 * way)
 
 func _close_link() -> void:
 	slipped = true
 	drop("grip")
-	game.sound.emit_at("guardian_hit", _ends("pelvis"), 1.0)
-	Effects.burst(world, _ends(["lowerarm_l", "lowerarm_r", "pelvis", "spine_02"][link]), Color("ffb066"), 22)
+	game.sound.unfollow(tethers)
+	var at: Vector3 = tethers.along(link, 1.0)
+	game.sound.emit_at("link_lock", at)
+	Effects.burst(world, at, Color("ffb066"), 22)
 	Haptics.play("finisher")
 	node("thessa").play("bound" if link >= 2 else "strain", .25)
 	var closed := link

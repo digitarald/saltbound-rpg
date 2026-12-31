@@ -4,6 +4,8 @@ extends Node3D
 ## Who does what is content/villagers.gd; this file only makes them do it.
 const Cast = preload("res://content/villagers.gd")
 const Villager = preload("res://scripts/nacre/villager.gd")
+const VillageAudio = preload("res://scripts/nacre/village_audio.gd")
+const Acoustics = preload("res://scripts/nacre/acoustics.gd")
 const Topography = preload("res://content/topography.gd")
 const Kit = preload("res://scripts/nacre/kit.gd")
 ## Whoever sits is solid, and to the hero only: cameras and sightlines pass.
@@ -48,7 +50,18 @@ var _lamp: OmniLight3D
 var _camp: Node3D
 var _hull: Node3D
 var _hush := 0.0
-var _startled := 0
+var _speaker: Person
+var last_duration := 0.0
+var _foley := VillageAudio.new()
+## Things a person only says because of what the hero once told them.
+var recalls := {}:
+	set(value):
+		# A greeting before the council mustn't skip a newly earned reply.
+		for p in people:
+			if value.get(p.id) != recalls.get(p.id): p.line = 0
+		recalls = value
+## How often the whole village has been put in its places.
+var stagings := 0
 
 func setup(place: Node3D) -> void:
 	world = place
@@ -89,10 +102,17 @@ func setup(place: Node3D) -> void:
 	Kit.place(_camp, "kit/campkit", Kit.ground(-14.3, -32.0, .03, 1.9), [26.0])
 	Kit.place(_camp, "kit/crates", Kit.ground(-13.0, -34.2, .03, .3), [26.0])
 	Kit.place(_camp, "kit/jars", Kit.ground(-10.2, -34.0, .03, 1.2), [26.0])
-	world.campfire(_camp, Vector3(-11.2, Topography.surface(-11.2, -30.9), -30.9))
+	world.campfire(_camp, Acoustics.campfire())
 	# Keel and ribs on the stones of the square, for the morning she is free.
 	_hull = Kit.place(self, "kit/boat", Transform3D(Basis(Vector3.UP, 1.15) * Basis(Vector3.BACK, .05), Vector3(-3.1, Topography.surface(-3.1, 12.4) + .10, 12.4)), [30.0])
 	stage("evening", true)
+
+func _reset_street() -> void:
+	recalls = {}
+	_hush = 0.0
+	_speaker = null
+	last_duration = 0.0
+	_foley.reset()
 
 ## Moves everyone to a chapter: on foot when the story simply went on, at once
 ## when time has passed or a saved game was opened.
@@ -100,6 +120,7 @@ func stage(next: String, at_once: bool) -> void:
 	if next == act: return
 	act = next
 	stagings += 1
+	_reset_street()
 	_camp.visible = act in ["leaving", "hunt"]
 	_hull.visible = act == "spared"
 	for i in people.size():
@@ -136,6 +157,7 @@ func person(id: String) -> Person:
 ## A night that has already happened: only those who were there, where they were.
 func remember(plans: Dictionary) -> void:
 	act = "memory"
+	_reset_street()
 	_camp.visible = false
 	_hull.visible = false
 	for i in people.size():
@@ -223,22 +245,28 @@ func near(where: Vector3, reach: float) -> Person:
 			best = p
 	return best
 
-## Things a person only says because of what the hero once told them.
-var recalls := {}
-## How often the whole village has been put in its places.
-var stagings := 0
-
 func talk(p: Person) -> void:
+	if act == "memory" or p.state == "away" or not p.plan.has("lines"): return
 	var lines: Array = (recalls.get(p.id, []) as Array) + (p.plan.lines as Array)
-	spoke.emit(p.id.capitalize(), lines[p.line % lines.size()])
+	_say(p, lines[p.line % lines.size()], 6.0)
 	p.line += 1
 	p.greeted = true
-	p.chat = 5.0
-	_hush = 6.0
+	p.chat = maxf(5.0, last_duration)
 
-func update(delta: float, hero: CharacterBody3D, camera: Camera3D, enemies: Array, live: bool) -> void:
-	_hush = maxf(0.0, _hush - delta)
+func _say(p: Person, line: String, gap: float) -> void:
+	var sound := get_tree().get_first_node_in_group("soundscape")
+	var who := p.id.capitalize()
+	last_duration = sound.remark(p.node, who, line) if sound != null else 0.0
+	_speaker = p
+	_hush = maxf(gap, last_duration + .45)
+	spoke.emit(who, line)
+
+func update(delta: float, hero: CharacterBody3D, camera: Camera3D, enemies: Array, live: bool, cinematic := false, caption_active := false) -> void:
+	# Give a council reply or call from the ridge room to finish. Deliberately
+	# talking to someone still works, and feet and tools keep their timing.
+	_hush = maxf(.2 if caption_active else 0.0, _hush - delta)
 	var here := hero.position
+	_foley.begin(delta, camera.global_position if cinematic else here)
 	var threats: Array[Vector3] = []
 	if live:
 		for e: Variant in enemies:
@@ -266,8 +294,13 @@ func update(delta: float, hero: CharacterBody3D, camera: Camera3D, enemies: Arra
 		var close := camera.global_position - p.node.position
 		p.node.visibility = smoothstep(foreground * .45, foreground, Vector2(close.x, close.z).length()) if close.y < 2.1 else 1.0
 		p.node.visible = p.node.visibility > .01
+		var before := p.node.clock
 		p.node.advance(p.debt)
+		if (live or cinematic) and p.delay <= 0.0:
+			var startled := p.fear > 0.0 and (p != _speaker or _hush <= 0.0)
+			_foley.consider(p.node, before, act, startled, p.plan.get("near") == "square")
 		p.debt = 0.0
+	if live or cinematic: _foley.play(get_tree().get_first_node_in_group("soundscape"))
 
 func _mind(p: Person, delta: float, here: Vector3, away: float, threats: Array[Vector3], swinging: bool, live: bool) -> void:
 	for threat in threats:
@@ -277,10 +310,11 @@ func _mind(p: Person, delta: float, here: Vector3, away: float, threats: Array[V
 	if swinging and away < 3.0 and p.fear <= 0.0:
 		p.fear = 2.4
 		p.state = "cower"
-		if _hush <= 0.0:
-			spoke.emit(p.id.capitalize(), Cast.STARTLED[_startled % Cast.STARTLED.size()])
-			_startled += 1
-			_hush = 5.0
+		if _hush <= 0.0 and p.id not in ["lia", "thessa"]:
+			# The three alarms are Markos, Petra and the young deckhand.
+			# Lia and Thessa react with a wordless gasp.
+			var shout := 2 if p.id == "yanni" else int(Cast.PEOPLE[p.id].body)
+			_say(p, Cast.STARTLED[shout], 5.0)
 	if p.fear > 0.0:
 		p.fear -= delta
 		if p.fear <= 0.0: _walk_to_stop(p)

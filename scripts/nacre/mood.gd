@@ -1,6 +1,11 @@
 extends Node
 ## Weather as storytelling. One baked sky serves every hour; light, haze and
 ## cloud cover move around it without re-baking reflections mid-scene.
+signal lightning
+
+var wind: float:
+	get: return _state.wind
+
 const MOODS := {
 	"evening": {"sun":2.05, "sun_color":Color(1.0,.83,.63), "ambient":1.45, "sky":1.0, "far":Color(.46,.57,.68), "near":Color(1.02,.70,.43), "storm":0.0, "fog":Color(.60,.66,.70), "density":.0022, "wind":1.0},
 	# The day goes as the truth comes out: scripts/main.gd counts the hours.
@@ -61,6 +66,7 @@ func dark() -> float: return _state.night
 ## One soft sheet of distant lightning; never a strobe.
 func flash(strength := 1.0) -> void:
 	_flash = strength
+	lightning.emit()
 	set_process(true)
 
 func _process(delta: float) -> void:

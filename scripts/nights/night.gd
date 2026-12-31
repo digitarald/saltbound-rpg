@@ -44,7 +44,9 @@ func _words() -> Dictionary: return Script_.NIGHTS[id]
 ## Where the hero may walk, or the point as given to leave it to the island.
 func bounds(p: Vector3) -> Vector3: return p
 
-func close() -> void:
+# Break callbacks that retain this chapter. The tree can also go away
+# mid-chapter, after its world and audio players have already left.
+func release() -> void:
 	over = true
 	_lines.clear()
 	_beats.clear()
@@ -52,6 +54,9 @@ func close() -> void:
 	_then = Callable()
 	# The marker may be a callable of ours, which would keep us alive forever.
 	aim = {"title":"", "detail":"", "target":Vector3.ZERO}
+
+func close() -> void:
+	release()
 	for node in _nodes:
 		if is_instance_valid(node): node.queue_free()
 	_nodes.clear()

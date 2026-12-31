@@ -68,6 +68,10 @@ func _build(floor_y: float, only_last: bool) -> void:
 
 func intact() -> int: return _chains.filter(func(c: Dictionary) -> bool: return c.broken < 0.0).size()
 
+## The final hold is also the only one rebuilt when loading a pending choice.
+func attachment(index := -1) -> Vector3:
+	return _chains[index].end
+
 func snap(index: int) -> void:
 	if index >= _chains.size() or _chains[index].broken >= 0.0: return
 	_chains[index].broken = 0.0

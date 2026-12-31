@@ -4,9 +4,9 @@ A complete short action RPG for desktop browsers, built with **Godot 4.7.2 Stand
 
 This is an unofficial Percy Jackson fan adventure. Chiron's letter, an Iris Message, camp beads and celestial bronze connect an original coastal mystery to Camp Half-Blood. All named relationship characters are adults. See [credits and licenses](docs/CREDITS.md).
 
-Six AI-generated OpenAI voices perform 41 conversation, clue and ending variants. The recordings ship with the game. Toggle subtitles with **T** or **Y** on a controller, or choose **CC** during a scene. See [voice direction and workflow](docs/VOICE_ACTING.md).
+Come back to the village after the hunt. The people you spoke to by the fire remember what you told them. [AI-generated OpenAI voices](docs/VOICE_ACTING.md) perform 41 story variants and 115 street lines. Toggle subtitles during voiced conversations with **T**, controller **Y** or **CC**. The playable memories, harbor floor and Council keep their text visible.
 
-Listen for three notes when the lighthouse flashes. The [original score and sound design](docs/SOUND.md) use OpenAI Sound recordings, with spatial effects and music that follows the hunt. Settings lets you balance voices, music, ambience and effects independently.
+Listen for the lighthouse answering the sea, a cantor humming up the road and the scrape of a chain sliding through your hands. Each of the three playable memories has its own [original score](docs/SOUND.md) made with OpenAI Sound. Balance voices, music, ambience and effects independently in Settings.
 
 **[Play in your browser](https://digitarald.github.io/saltbound-rpg/)** · [Deployment status](https://github.com/digitarald/saltbound-rpg/actions/workflows/pages.yml)
 
@@ -41,8 +41,8 @@ Import `project.godot` in Godot for the quickest edit/run loop. The editor uses 
 | Elders, neighbors and consequences | `content/council.gd` |
 | Banter, chapter titles and death screens | `content/wit.gd` |
 | Dialogue staging and facial animation | `scripts/dialogue_camera.gd`, `scripts/dialogue_performance.gd` |
-| Casting, recording and playback | `tools/voice/record.py`, `scripts/dialogue_voice.gd` |
-| Music, ambience and effects | `content/sound_bank.gd`, `scripts/soundscape.gd`, `scripts/nacre/acoustics.gd` |
+| Casting, recording and playback | `tools/voice/export_script.gd`, `tools/voice/record.py`, `scripts/dialogue_voice.gd` |
+| Music, ambience and effects | `content/sound_bank.gd`, `scripts/soundscape.gd`, `scripts/spatial_audio.gd`, `scripts/nacre/acoustics.gd`, `scripts/nacre/village_audio.gd` |
 | Encounters, checkpoints or interaction locations | `content/island.gd` |
 | Initial character or settings | `content/defaults.gd` |
 | Keyboard, mouse or controller bindings | `content/controls.gd` |

@@ -4,7 +4,8 @@ extends SceneTree
 const Main = preload("res://scripts/main.gd")
 const Words = preload("res://content/low_road.gd")
 const Nights = preload("res://content/nights.gd")
-const SAVE := "user://low-road-test.json"
+const SAVE := "res://.build/test-results/low-road/save.json"
+const SETTINGS := "res://.build/test-results/low-road/settings.json"
 const GIFTS := ["tide", "ember", "veil"]
 var game: Node
 var hero: CharacterBody3D
@@ -27,9 +28,10 @@ func _frames(count: int) -> void:
 		await process_frame
 
 func _run() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SAVE.get_base_dir()))
 	game = Main.new()
-	game.save_path = SAVE
-	game.settings_path = "user://low-road-test-settings.json"
+	game.save_path = ProjectSettings.globalize_path(SAVE)
+	game.settings_path = ProjectSettings.globalize_path(SETTINGS)
 	root.add_child(game)
 	await _frames(3)
 	hero = game.hero
@@ -41,7 +43,7 @@ func _run() -> void:
 	_check(not game.tide_ready(), "the ring is quiet before the first trace")
 	for gift in 3: await _walk_it(gift)
 	await _wrong_turns()
-	for path: String in [SAVE, "user://low-road-test-settings.json"]:
+	for path: String in [SAVE, SAVE + ".tmp", SETTINGS]:
 		if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("Low road: %d passed, %d failed" % [passed, failures.size()])
 	game.sound.shutdown()

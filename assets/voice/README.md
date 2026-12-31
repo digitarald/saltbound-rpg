@@ -1,7 +1,8 @@
 # Voice recordings
 
-These 92 MP3s contain AI-generated performances of the Saltbound script using
-OpenAI gpt-audio-1.5. They cover every conversation, clue and ending variant.
+These 207 MP3s contain AI-generated performances of the Saltbound script using
+OpenAI gpt-audio-1.5. There are 92 reusable story takes and 115 street lines.
+The playable nights, Low Road, Council exchanges and ridge calls use captions.
 The full written dialogue remains available even with speech disabled.
 
 `tools/voice/record.py` generates the MP3 performances, `manifest.json` and per-take

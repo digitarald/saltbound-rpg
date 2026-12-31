@@ -7,6 +7,7 @@ const PIER := Vector3(-.15, -.035, 27.7)
 const LOW := 1.47      # the water she allows: ankle-deep on the quay
 const HIGH := 1.86
 const SAFE := 6.5      # north of here a surge has run out of breath
+const WARNING := 1.7
 const HOMES := {"irini":Vector2(-2.3,-.6), "dimos":Vector2(.5,-.9), "yanni":Vector2(-1.0,-2.0)}
 var wall: MeshInstance3D
 var saved := 0
@@ -124,7 +125,7 @@ func _cut() -> void:
 	say("lia")
 	say("knife")
 	say("inside", func() -> void:
-		game.sound.cue("sever")
+		game.sound.emit_at("net_cut", _net.global_position)
 		hero.visual.motion.play("attack", 0, .6)
 		Effects.impact_sparks(world, Vector3(1.05, .7, 25.9), Color("ffe0a0"), 1.2)
 		var gone := world.create_tween()
@@ -145,23 +146,30 @@ func _run() -> void:
 
 func _surge(pace := 7.6) -> void:
 	_judged = false
-	_wave = Undertow.release(node("thessa"), hero, {"reach":24.0, "speed":pace}, 0.0)
+	# The source belongs to the town, which survives leaving this memory.
+	# The wave and its moving crest must leave with the night.
+	_wave = keep(Undertow.release(node("thessa"), hero, {"reach":24.0, "speed":pace}, 0.0))
 	# It knocks people over; it never kills anybody she is standing in front of.
 	_wave.source = null
-	game.sound.emit_at("guardian_slam", PIER)
+	game.sound.emit_at("surge", PIER)
 	_thunder(.5)
 
 func _thunder(strength: float) -> void: world.mood.flash(strength * (.25 if game.settings.get("reduced_motion", false) else 1.0))
 
 func _tick(delta: float) -> void:
 	next_surge -= delta if game.mode == "play" else 0.0
-	var slipping: bool = _running or next_surge < 1.7 or is_instance_valid(_wave)
+	var slipping: bool = _running or next_surge < WARNING or is_instance_valid(_wave)
 	wall.strength = move_toward(wall.strength, .12 if _running else .45 if slipping else 1.0, delta * (.35 if _running else .8))
 	_swell = move_toward(_swell, 1.0 if is_instance_valid(_wave) else 0.0, delta * .55)
 	world.aftermath.hold(lerpf(LOW + minf(surges, 5) * .025, HIGH, _swell))
 	wall.rise = world.aftermath.level
 	if not _running and node("thessa").clip in ["hold", "falter"]: node("thessa").play("falter" if slipping and next_surge < 1.0 else "hold", .35)
-	if next_surge < 1.7 and next_surge + delta >= 1.7 and not speaking(): say("surge_%d" % (surges % 4))
+	# A busy caption track must never swallow a dodge warning. The last
+	# surge is timed to the end of Thessa's "Now run" line instead.
+	var warn := next_surge < WARNING and next_surge + delta >= WARNING
+	if game.mode == "play" and (warn or (_then == _run and _quiet < WARNING and _quiet + delta >= WARNING)):
+		game.sound.emit_at("surge_warn", PIER)
+		if warn and not speaking(): say("surge_%d" % (surges % 4))
 	if next_surge <= 0.0:
 		next_surge = 10.5
 		surges += 1

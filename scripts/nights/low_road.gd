@@ -35,22 +35,29 @@ func _init() -> void: waking = true
 
 func _words() -> Dictionary: return Words.TEXT
 
+static func mist_material() -> StandardMaterial3D:
+	var mist := StandardMaterial3D.new()
+	mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mist.albedo_color = Color(.55, .75, .85, .22)
+	mist.emission_enabled = true
+	mist.emission = Color("6a7cc8")
+	mist.emission_energy_multiplier = .25
+	return mist
+
 func _stage() -> void:
 	world.aftermath.hold(EBB)
 	wall = keep(Wall.new())
 	wall.position.z = 12.0
 	wall.scale.y = .72
+	# The sea retreated. Leave the exposed floor quiet enough to hear
+	# the hull and chains even with the camera against the water.
+	wall.sound_gain = .34
 	hero.position = ground(0.0, 24.6)
 	hero.position.x = -5.4
 	hero.position.y = ground(-5.4, 24.6).y
 	hero.visual.rotation.y = PI
 	hero.impact.connect(_on_impact)
-	_mist = StandardMaterial3D.new()
-	_mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mist.albedo_color = Color(.55, .75, .85, .22)
-	_mist.emission_enabled = true
-	_mist.emission = Color("6a7cc8")
-	_mist.emission_energy_multiplier = .25
+	_mist = mist_material()
 	_build_shrine()
 	_build_wreck()
 	_build_crew()
@@ -179,7 +186,7 @@ func compose(which: String, scene: RefCounted) -> void:
 			scene._shot(5.0, Vector3(-9.5, -1.4, 30.0), Vector3(-7.5, -1.7, 31.5), Vector3(1.5, -2.2, 44), Vector3(1.0, -1.2, 46), 62)
 			scene._cue(.3, func() -> void: game.ui.chapter_card(text.kicker, text.title))
 			scene._cue(.6, func() -> void:
-				game.sound.emit_at("guardian_slam", Vector3(0, 0, 32))
+				game.sound.emit_at("drain", Vector3(0, 0, 32))
 				Haptics.play("awaken"))
 			scene._cue(3.4, func() -> void: say("open"))
 			scene._ramp(.6, 4.6, func(t: float) -> void:
@@ -198,8 +205,8 @@ func compose(which: String, scene: RefCounted) -> void:
 			scene._shot(3.6, Vector3(-11.5, .4, 27.5), Vector3(-10.5, 2.6, 26.5), home + Vector3(0, .8, 1), home + Vector3(0, 3.4, 0), 54)
 			scene._shot(9.0, home + Vector3(-1.4, 5.0, 4.6), home + Vector3(-1.0, 4.9, 4.2), home + Vector3(.6, 3.7, -4), home + Vector3(.6, 3.9, -6), 50)
 			scene._cue(.2, func() -> void: say("late" if met.has("late") else "ride"))
+			scene._cue(2.6, func() -> void: game.sound.emit_at("refill", home))
 			scene._cue(3.8, func() -> void:
-				game.sound.emit_at("guardian_slam", home)
 				Haptics.play("awaken")
 				say("ride_1"))
 			scene._cue(7.6, func() -> void: say("ride_2"))
@@ -273,6 +280,7 @@ func _on_impact(kind: String, _strength: float, _at: Vector3) -> void:
 		return
 
 func _gift_wreck(gift: int) -> void:
+	game.sound.emit_at(["drag", "burn", "mist"][gift], hull.global_position)
 	match gift:
 		0:
 			hull_body.collision_layer = 0
@@ -365,7 +373,8 @@ func _loose(which: String) -> void:
 	if which in loosed: return
 	loosed.append(which)
 	drop(which)
-	game.sound.cue("sever")
+	var at := posts[true_post].global_position if which == "cross" else _place_of(which)
+	game.sound.emit_at("mooring", at + Vector3.UP * .3)
 	Haptics.play("parry")
 	(_chains[which] as Node3D).visible = false
 	Effects.burst(world, _place_of(which) + Vector3.UP * .4, Color("7ff0ea"), 26)

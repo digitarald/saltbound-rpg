@@ -2,11 +2,22 @@
 
 Checked December 30, 2026 with Godot 4.7.2 stable, its official single-threaded web template (checksum matched `.github/godot-release.json`) and embedded Chromium 156 on an Apple M4 Pro. The [1.5 review](history/WEB_VERIFICATION_V1_5.md) is kept for comparison.
 
+## Sound pass
+
+Captured the game’s Web Audio output at 48 kHz from an isolated copy of the release export in Chromium. A scripted rehearsal walked from the pier to the market, played the fight through the flooded second phase, then played the decision and both complete endings. The second choice used a staged return to the decision. The script also sampled all three memories and the Low Road. It skipped travel and some dialogue between cues. The test harness and its separate save files stay out of the shipped pack.
+
+- The first surge warning led the water by 1.71 seconds. All three geyser warnings and their three bursts played. The fight needed no extra health from the rehearsal script.
+- In the bell memory, three strikes, thunder, the wall and the final clapper were audible in order. The clapper left a deliberate silence. The chain moved from dragging to straining and back before the lock.
+- The Low Road wall was lowered by 9.4 dB at the same distance to leave room for the three different wreck effects and the mooring release.
+- The rehearsal captured the browser output digitally. It does not measure hardware latency, headphone balance or speaker translation. The embedded browser still refused pointer lock.
+
+A second pair of local runs gave twenty shaders fresh cache keys. Waiting for warmup stopped the loading screen from playing short bursts of music. Drawing the actual guardian on the warmup layer reduced the longest near-silent interval at her first close-up from 235 ms to 25 ms in those runs. The check uses 5 ms windows below 0.0004 peak amplitude in both channels. The measurement covers interruptions in a continuous mix. Short gaps can still occur at transitions. The harness forces a restart between unrelated states.
+
 ## The three nights
 
 `tests/nights_test.gd` enters, abandons and finishes each memory, returns to the title from inside one, and compares the present before and after: position, health, enemies, hour, water level and neighbours. It also checks that nothing inside a memory is saved, that each favor works once per attempt, and that saves made before the memories existed still open and finish. A walking bot played all three from start to end in native runs.
 
-In the browser: the title, a new journey, continuing a save, the death screen, entering the first night, its opening scene, its first moments of play, and leaving through the pause menu. No engine, script or shader errors were logged. The embedded pane refuses mouse capture, which the game reports and works around. The second and third nights were not opened in the browser.
+In the browser: the title, a new journey, continuing a save, the death screen, entering the first night, its opening scene, its first moments of play, and leaving through the pause menu. No engine, script or shader errors were logged. The embedded pane refuses mouse capture, which the game reports and works around. The later audio rehearsal sampled the second and third nights as well.
 
 First night in play, 1368 × 1670 canvas: median 8.3 ms, 95th percentile 9.1 ms, over 240 frames.
 
@@ -14,11 +25,11 @@ First-visit loading was not measured reliably: the window was throttled in the b
 
 ## Fights, the harbor floor and the elders
 
-`tests/low_road_test.gd` walks the harbor floor on foot with each gift, start to finish, and takes every wrong turn: defeat, the wrong post, waking the sleepers, missing the boat, leaving early and returning to the title. `tests/council_test.gd` checks that evidence is offered only when it was found, that each decision survives saving and loading, that every neighbor can be reached, and that the endings differ. `tests/combat_test.gd` covers the encounter ideas, the waterspouts and the flood. All 25 suites pass.
+`tests/low_road_test.gd` walks the harbor floor on foot with each gift, start to finish, and takes every wrong turn: defeat, the wrong post, waking the sleepers, missing the boat, leaving early and returning to the title. `tests/council_test.gd` checks that evidence is offered only when it was found, that each decision survives saving and loading, that every neighbor can be reached, and that the endings differ. `tests/combat_test.gd` covers the encounter ideas, the waterspouts and the flood. The results below include these three suites.
 
 The three scripted routes finish without dying, taking between 52 and 109 damage.
 
-In the browser: continuing a save beside the ring, the sea stepping back, the first moments on the harbor floor and casting a gift there, and confronting the elders. Harbor floor in play, 1368 × 1670 canvas: median 8.3 ms, 95th percentile 9.9 ms, over 199 frames. The flooded court, the ride home and the epilogue have only been seen in the native build.
+In the browser: continuing a save beside the ring, the sea stepping back, the first moments on the harbor floor and casting a gift there, and confronting the elders. Harbor floor in play, 1368 × 1670 canvas: median 8.3 ms, 95th percentile 9.9 ms, over 199 frames. The audio rehearsal subsequently covered the flooded court, the refill on the ride home and both epilogues.
 
 ## Villagers
 
@@ -33,7 +44,7 @@ Six-second samples. Hiding the villagers in a native run at the same size change
 
 ## Combat and story scenes
 
-Checked in the same browser after the combat, scene and sound work was combined. Played: the arrival, Thessa's awakening, both endings, a lancer fight, and Thessa's fight with lock-on. No engine, script or shader errors were logged. Her second phase, the cantor, a landed parry and a perfect dodge were checked in the native build and by the suites, not in the browser.
+Checked in the same browser after the combat, scene and sound work was combined. Played: the arrival, Thessa's awakening, both endings, a lancer fight, and Thessa's fight with lock-on. No engine, script or shader errors were logged. The subsequent sound pass covered her second phase. The cantor, parry and perfect dodge also have native checks.
 
 | Scene, 2560 × 1440 canvas | Median | 95th percentile |
 | --- | ---: | ---: |
@@ -73,18 +84,23 @@ The first-visit figure comes from a test page that altered every shader on each 
 
 ## Gameplay checks
 
-All 22 suites that `tools/web.py test --full` runs passed, run side by side with that tool's own failure rules: **1,322 passed, 0 failed**. In one earlier run, two input-timing checks in the controls suite failed while a web export was running at the same time. The suite then passed on its own three times and in the final full run.
+The full local run of `python3 tools/web.py test --full` passed **2,552 checks** across 29 Godot runs and 13 offline voice tests. Save fixtures for the memories, Council and Low Road live in separate folders under `.build/test-results` so they work with a read-only user data directory.
 
 | Suite | Passed |
 | --- | ---: |
 | Adventure integration | 123 |
-| Combat | 50 |
+| Combat | 67 |
 | Story scenes | 42 |
-| Villagers | 135 |
+| Villagers | 144 |
+| Memories | 512 |
+| Low Road | 199 |
+| Council | 141 |
 | Controls and camera | 57 |
 | Animation regression | 226 |
 | Tide, Ember and Veil routes | 126 |
-| Sound and acoustics | 125 |
+| Mixer and acoustics | 274 |
+| Night, shore, village and combat audio | 188 |
+| Offline voice pipeline | 13 |
 | Voice, dialogue camera and performance | 82 |
 | Focused control fixes | 32 |
 | Focused combat fixes | 81 |
@@ -92,14 +108,14 @@ All 22 suites that `tools/web.py test --full` runs passed, run side by side with
 | Save isolation smoke | 3 |
 | World fixes | 31 |
 | Interface/layout fixes | 124 |
-| Web behavior contract | 15 |
+| Web behavior contract | 17 |
 | Terrain/save restoration | 29 |
 
 The world suite has 31 checks, down from 44. It was rewritten because it inspected scenery that no longer exists; it now covers the pier, trees, colliders, planting exclusions, paving gaps and terrain collision.
 
 ## Download
 
-The pack is 123 MB: 114 MB before the villagers, and 96 MB before recorded voices and sound, and the engine `.wasm` 40 MB (about 10 MB gzipped). The pack is mostly compressed already, so HTTP compression will not shrink it much. The pack passes `tools/check_export.gd` from an isolated folder.
+With voices and sound the game pack is about 138 MB. The engine `.wasm` is a separate 40 MB (about 10 MB gzipped). The pack is mostly compressed already, so HTTP compression will not shrink it much. The pack passes `tools/check_export.gd` from an isolated folder.
 
 ## Native frame time
 

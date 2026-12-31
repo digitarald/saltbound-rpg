@@ -3,10 +3,20 @@ extends Node3D
 ## Browsers compile on first draw and block the page while they do, so without
 ## this a first visit freezes for many seconds and the first sword hit stutters.
 const FX = preload("res://scripts/fx.gd")
+const Enemy = preload("res://scripts/enemy.gd")
+const LowRoad = preload("res://scripts/nights/low_road.gd")
 ## Only this layer is drawn, and only it casts shadows, while warming up.
 const LAYER := 1 << 19
-## Used by enemies and effects that do not exist yet on the title screen.
-const LATER := ["statue", "relic", "drape", "fx_surge", "fx_blade", "telegraph", "beacon", "net", "sea_wall", "court_water"]
+# Retain warmed shaders after the stand-ins leave the scene. Otherwise
+# the first real instance may recompile them over the start of a line.
+const RELIC := preload("res://assets/shaders/relic.gdshader")
+const LATER := [
+	preload("res://assets/shaders/statue.gdshader"), RELIC, preload("res://assets/shaders/drape.gdshader"),
+	preload("res://assets/shaders/fx_surge.gdshader"), preload("res://assets/shaders/fx_blade.gdshader"),
+	preload("res://assets/shaders/telegraph.gdshader"), preload("res://assets/shaders/beacon.gdshader"),
+	preload("res://assets/shaders/net.gdshader"), preload("res://assets/shaders/sea_wall.gdshader"),
+	preload("res://assets/shaders/court_water.gdshader"),
+]
 signal progressed(fraction: float)
 
 func run(game: Node3D, camera: Camera3D, sun: DirectionalLight3D) -> void:
@@ -39,6 +49,12 @@ func run(game: Node3D, camera: Camera3D, sun: DirectionalLight3D) -> void:
 		await get_tree().process_frame
 		for node in shown: node.queue_free()
 		progressed.emit(.95 * (i + 1) / jobs.size())
+	# A box misses the skinned and lit variants in Thessa's first portrait.
+	# Draw those once on the isolated layer, before the audio mixer starts.
+	var portrait := _guardian(camera)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	portrait.queue_free()
 	camera.cull_mask = camera_mask
 	sun.shadow_caster_mask = shadow_mask
 	sun.layers &= ~LAYER
@@ -47,6 +63,20 @@ func run(game: Node3D, camera: Camera3D, sun: DirectionalLight3D) -> void:
 	await get_tree().process_frame
 	progressed.emit(1.0)
 	queue_free()
+
+func _guardian(camera: Camera3D) -> Enemy:
+	var statue := Enemy.new()
+	statue.configure("guardian", Vector3.ZERO)
+	statue.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(statue)
+	statue.remove_from_group("enemies")
+	statue.collision_layer = 0
+	statue.collision_mask = 0
+	statue.lie_dormant()
+	statue.global_position = camera.to_global(Vector3(0, 0, -7)) - Vector3.UP * 2.0
+	for part: VisualInstance3D in statue.find_children("*", "VisualInstance3D", true, false):
+		part.layers = LAYER
+	return statue
 
 func _collect(game: Node) -> Array:
 	var seen: Dictionary = {}
@@ -67,10 +97,13 @@ func _collect(game: Node) -> Array:
 		for s in mesh.get_surface_count():
 			var material: Material = node.get_active_material(s) if node is MeshInstance3D else null
 			want.call(material if material else mesh.surface_get_material(s), batched)
-	for id: String in LATER:
+	for shader: Shader in LATER:
 		var material := ShaderMaterial.new()
-		material.shader = load("res://assets/shaders/%s.gdshader" % id)
+		material.shader = shader
 		want.call(material, false)
+		# The court uses the same bronze on hundreds of instanced links.
+		if shader == RELIC: want.call(material, true)
+	want.call(LowRoad.mist_material(), false)
 	want.call(FX._material(Color.WHITE), false)
 	want.call(FX.spark_material(Color.WHITE), true)
 	return jobs

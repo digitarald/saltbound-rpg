@@ -21,6 +21,12 @@ func run() -> void:
 	game.settings_path = folder.path_join("web-settings.json")
 	root.add_child(game)
 	await process_frame
+	# Keep the title silent during WebGL compilation, then restore the mixer.
+	for child in game.get_children():
+		if child is Main.Warmup:
+			check(not game.sound.is_processing(), "the loader holds the mix while compiling shaders")
+			await child.tree_exited
+	check(game.sound.is_processing(), "the title mix is active after loading")
 	check(ProjectSettings.get_setting("rendering/renderer/rendering_method")=="gl_compatibility","editor uses the shipped browser renderer")
 	check(ProjectSettings.get_setting("audio/general/default_playback_type")==0 and ProjectSettings.get_setting("audio/general/default_playback_type.web")==0,"generated audio and effects use Stream playback")
 	check(game._default_profile()==Defaults.PROFILE and game.ui.current_profile==Defaults.PROFILE,"creator and adventure share one default profile")

@@ -4,7 +4,8 @@ extends SceneTree
 const Main = preload("res://scripts/main.gd")
 const Council = preload("res://content/council.gd")
 const Story = preload("res://content/story.gd")
-const SAVE := "user://council-test.json"
+const SAVE := "res://.build/test-results/council/save.json"
+const SETTINGS := "res://.build/test-results/council/settings.json"
 var game: Node
 var passed := 0
 var failures: Array[String] = []
@@ -23,9 +24,10 @@ func _frames(count: int) -> void:
 		await process_frame
 
 func _run() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SAVE.get_base_dir()))
 	game = Main.new()
-	game.save_path = SAVE
-	game.settings_path = "user://council-test-settings.json"
+	game.save_path = ProjectSettings.globalize_path(SAVE)
+	game.settings_path = ProjectSettings.globalize_path(SETTINGS)
 	root.add_child(game)
 	await _frames(3)
 	game.settings.merge({"voice_enabled":false, "muted":true, "reduced_motion":true}, true)
@@ -35,7 +37,7 @@ func _run() -> void:
 	await _neighbours()
 	await _court()
 	_mornings()
-	for path: String in [SAVE, "user://council-test-settings.json"]:
+	for path: String in [SAVE, SAVE + ".tmp", SETTINGS]:
 		if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("Council: %d passed, %d failed" % [passed, failures.size()])
 	game.sound.shutdown()

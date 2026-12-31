@@ -239,6 +239,351 @@
     ],
     "917080db52d455f0c0929a261c7dddf354bf53172ad109af12e1c3b9d398580b": [
       "res://assets/voice/b31085bbedbdf854d1188c45.mp3"
+    ],
+    "b3c6126c15bee81029c20ab12eafb93e300f814efe88f92bd30d78901a5f7a7e": [
+      "res://assets/voice/3afed7ed0757ecaed014f13e.mp3"
+    ],
+    "7c8bc39eeb59145406ab2f5695714c6edf58ecd5fc3b1bbb607a744bd6fee215": [
+      "res://assets/voice/29d523df3c62dac9a983f273.mp3"
+    ],
+    "eeff2463f30ff2bb2470d6f5b7339ffe1037a5f9bcdbf8f76b38d5a1cf2e042c": [
+      "res://assets/voice/05f42ee61781147212f6eef5.mp3"
+    ],
+    "55385a0d606bdc0b01cb111a18ae5abb302edca79979370e18231d2bd8e28357": [
+      "res://assets/voice/ccd038e88daf1a1f69d9d833.mp3"
+    ],
+    "2fa9bebdb6d3800950f37362f24452e0bee043b74fe3191d42207a3cdcaec080": [
+      "res://assets/voice/1396227e29f038852e083194.mp3"
+    ],
+    "e3a6a1fa4ae385e46e4b9fcac7eb60934bc2bcd9aa9329e4d978a4adda4f88c0": [
+      "res://assets/voice/67b80dbf2876718355859bd0.mp3"
+    ],
+    "80e70de3fc078df45d69b4a494772f5ee97a16a4a9e9657dc0c25a9bdf82ee33": [
+      "res://assets/voice/5e8493cdb4238f10748fbbfd.mp3"
+    ],
+    "09883e16dee7e021d34d645d5a12106f6f3dad1f689c09a93c2876ab689f7411": [
+      "res://assets/voice/d8554aecd20d82a98e0a97ab.mp3"
+    ],
+    "e7f23dbdf8903091546e5cf6bba91313bd51bd488ce88de8381c67637ff8df44": [
+      "res://assets/voice/d9b3347110fededda37d5acd.mp3"
+    ],
+    "62488671082612c82735f99ae691a05d671ac879fb7189636badf3267ab09b1e": [
+      "res://assets/voice/b22325ca599b665cae92228f.mp3"
+    ],
+    "9585c3cb88e277a173a414406488fa6ab1ea6f1b63196ab6eceb55d450e8e6c6": [
+      "res://assets/voice/1b5558642d9888925337ddbc.mp3"
+    ],
+    "a1ba15aeae7c50cbfd57a875ba8232fadf55ebfc2b1c631a5b16625eb198e0a6": [
+      "res://assets/voice/fda2f5b5cafaafc5f963aa51.mp3"
+    ],
+    "09cea12d792a01def62ebda328a122c9df5b484284cc4c70675f7a32df35156b": [
+      "res://assets/voice/e6d418f9fd1cb70c589aefe6.mp3"
+    ],
+    "37e6acba679f11bbb3f8bcdd3d3efa502319368bc7b026da22b18d0badb41249": [
+      "res://assets/voice/cd126bd1051cc228b65f42e3.mp3"
+    ],
+    "e39a7b9d1d920e19b56e1c3c383ac8e91f2a31dc84c75e2c7b634e1ccfb2dae6": [
+      "res://assets/voice/bece3c407f4bbe33d5ad3f5c.mp3"
+    ],
+    "366bfc9523e982ea34e98c09c6240e07d03b288b12ecb481ffba094705b020ac": [
+      "res://assets/voice/03596e1934f16641b04627f2.mp3"
+    ],
+    "94805681af595a6ca9757a8b9a3f209bff7c9d9a3775b27b11ce6bdfc19e776c": [
+      "res://assets/voice/650af9844f9c39dccc6a1e63.mp3"
+    ],
+    "3f92e52748cad201d5937f0cae30f70b930b15b19e9cd77c257bbe18af60f466": [
+      "res://assets/voice/019641c8dba2bbeaa7d580b1.mp3"
+    ],
+    "5c0e872a40cdf887dbbb88f9e185e63e7e44203aba692b831b34fd61f651af94": [
+      "res://assets/voice/a1b805492ce8e092a703e0a2.mp3"
+    ],
+    "4efeef49dd469713f6b458de236401f94146965b1a53dda250a45e75ac51c0fc": [
+      "res://assets/voice/d42d606884ba116a343402d3.mp3"
+    ],
+    "42d50a880b3ff7b4f8bdbe588f2d33d25a6d3deea7370bb1ae1e30c4f6fa1d03": [
+      "res://assets/voice/0fee3c9bf523f7a79ff20058.mp3"
+    ],
+    "698346516e72d301e8b0e1a3385bb2d2b505dc3cba9139955c5582cd8e1579aa": [
+      "res://assets/voice/07a86315e929bd61ab95839a.mp3"
+    ],
+    "ea71512968974e9a97aa16f68445734029b1185ef2cfdc7e0b1a716466679985": [
+      "res://assets/voice/c581b44e3d1f51f4b3a99d5a.mp3"
+    ],
+    "fa5a71c3db32307603d324747252b94fd01b5d89ae17538619a54b4e8a7edece": [
+      "res://assets/voice/0014c760b945bcc53e4b8510.mp3"
+    ],
+    "b14e6243de7b1fb9f5eb5b1f1b6482b2a53f486c3c7e61865643663c782196a8": [
+      "res://assets/voice/4947033cc8793ced03b7dc90.mp3"
+    ],
+    "fa5bb8c814bd8f7ad5500c85a063f52d55980a304c64f43333d54da0d90063d4": [
+      "res://assets/voice/e452d1ca125b7bb701948435.mp3"
+    ],
+    "ec5169aecd6f4ed8874d97197ee0b31c4b93929206f3c6d8f75e23f130d282fa": [
+      "res://assets/voice/35e8d4672640cb438e2da6af.mp3"
+    ],
+    "50589fdcf095610ef31924ff7f73e72dd0d0e5b5953b0e8f7af1bff221f3437c": [
+      "res://assets/voice/754ab361b7858d2948c4b97d.mp3"
+    ],
+    "e87507d9c1f182130bc7bbe6138dfc02e1345a648e423293f30abf8d55d88bf4": [
+      "res://assets/voice/4653f1b8e90f2f939a324dbd.mp3"
+    ],
+    "283dd6417c8044680a85577b54c11037a9e0a633dc9c32cc0620d153c1b6bf77": [
+      "res://assets/voice/d34ded804ca59135bfd01bad.mp3"
+    ],
+    "3b0916feae75fa054036a2b42a44e135587f6125610636db7c7b45abf2eaa914": [
+      "res://assets/voice/5a8713f439bbd9042ae6c470.mp3"
+    ],
+    "48a5f1ecc44337daf6d1fa20792c22ab2cad9c9b8f32c2a270b5cd4cca7740c2": [
+      "res://assets/voice/20130b07fa9c53f3c68ee5d1.mp3"
+    ],
+    "f12bba8493a7427f89aec8c795745fe7ee5e4b55b672df0435895738976fb127": [
+      "res://assets/voice/d839d78e81c4c1ee4d37e9d5.mp3"
+    ],
+    "d5ba32060c2e2486f44a00ea14368f49cfe3f6ffa11c699515d270137f16326e": [
+      "res://assets/voice/ae99af7ad626a16a9f4f4a45.mp3"
+    ],
+    "2dd200c2e3ce3f59d6e4146d6a4538eb81bdfa28c2d4d654aa0aba02e5c1c2ba": [
+      "res://assets/voice/c1e441ae45539f89c63c550e.mp3"
+    ],
+    "b3ffac877722e61a2b1fa0f38f7eb2c33c9a884bf8e19c10ebc9ff488c97d64b": [
+      "res://assets/voice/a18729f662acfc9a553d74b4.mp3"
+    ],
+    "6df3945c70adedaec0c5893be9371de453ea1d71adaedf2f02f2e274b7557e03": [
+      "res://assets/voice/6ad8ea7a1ec39b80b341687c.mp3"
+    ],
+    "9b8de7cd9be11a9025209b96f5c47105aa4458240a3856db08e3f9cfed161915": [
+      "res://assets/voice/18498024a4763c27a430af5f.mp3"
+    ],
+    "151e2ed13527ec3fde1518d69e937bc7a3a1ee76acd59955eb90b79da2773906": [
+      "res://assets/voice/24ee8b587a122a726cb67880.mp3"
+    ],
+    "23314ffb749491c77b93f693a3d516df6a57ac70093587b234fc94c77eba921e": [
+      "res://assets/voice/452af8a5b99663c5c08b6419.mp3"
+    ],
+    "cabb70e54a337e0f4946d6f888a60101b31b6e97588ca0559b53c423d7469ad7": [
+      "res://assets/voice/434099acd0c54337c06a1ce7.mp3"
+    ],
+    "4b7bc6f06c48da3db44600f709088a31c7ee281a57d84347ca0f57da95520aef": [
+      "res://assets/voice/c5b640198a605ce343765b8f.mp3"
+    ],
+    "898fbb11244a1df7c9303caf13bcba0986df162723f82b1279b974a1319a34af": [
+      "res://assets/voice/7f3a0bd91a9eedda1ac3551a.mp3"
+    ],
+    "89900213b58124ca8897eea9055867e6833ad291c5be1ebbb569f5c71c0d0ff5": [
+      "res://assets/voice/133ec0674230b582661f6257.mp3"
+    ],
+    "fb5f7ce31d75fc3558262da5ebb3201e7aec2b5a714194a7e52c75d1e132f9e1": [
+      "res://assets/voice/25c2e09e5f96959d0a6a5819.mp3"
+    ],
+    "fc9f509aebb3db614b6e0eb7a468b556ab83d389d7a68357b6b6a266c9dbfbec": [
+      "res://assets/voice/583f8831ea837fc043931c0c.mp3"
+    ],
+    "3ca618eb26138f192724908727f863836e7b999aadb519f326a57d3947d8c0ae": [
+      "res://assets/voice/41f760b443ff96a4b4e4f66e.mp3"
+    ],
+    "d1f43545e2796426f72d930c3045c87fa296eb213919b22a299156e980b8ff1f": [
+      "res://assets/voice/06ca93aa0cedfaa15054a200.mp3"
+    ],
+    "c550c90ca8fe7cd1b2f60275fb8e128c33a68a4e9deb751bd2135c8feedde90f": [
+      "res://assets/voice/9eed1c08dc61d44d677f60a7.mp3"
+    ],
+    "726fc9df5df52005a4b3bb8d0011887e44651be723d06626b7c943ecbc2ed4f1": [
+      "res://assets/voice/05a02deba0631f34558a9aed.mp3"
+    ],
+    "ed4bb5cd1a08af52ea02c248d8687a3e23d353c38b9e5fca92aeb45a0107096a": [
+      "res://assets/voice/69a3c8570931f09319200b7d.mp3"
+    ],
+    "238326a2083608e2699a87b561a3fb4396475130d1717592ac7c07d49a13f9e9": [
+      "res://assets/voice/d7e21f616225c41cec1532b0.mp3"
+    ],
+    "fc6b59341d06daa4ec2577c4f094d550ccd18b2cf778c58c257b0353d39102fd": [
+      "res://assets/voice/030745fb759510bf51340442.mp3"
+    ],
+    "f0289d668919eaf2d3e1019fae92a9dbd935d2730e99283c9209ec8cb984acbb": [
+      "res://assets/voice/d97e30f6f780216a4f6cbf42.mp3"
+    ],
+    "9e2b232a889fb6a5861a039503bbfba74373cbf8ea375da70af7ec8f7593c7d9": [
+      "res://assets/voice/153cb187c5c41845a1051739.mp3"
+    ],
+    "aed2ef51baad9b8c012f294f192324f9b8b9164b4985b06de97722329c289a83": [
+      "res://assets/voice/0a1207cdcf3ed77dd78b78d4.mp3"
+    ],
+    "fbf9d566399507280094075472a1cd9a617f37db0a162ff5c1bc84908f80ce56": [
+      "res://assets/voice/6b21c6bccbe64ec6548bf52e.mp3"
+    ],
+    "9fef3e0a4cb3b268fcd33876f91b1df931360c82f016cb87e79dc92197273016": [
+      "res://assets/voice/dcff15d558abcd6a22f4717a.mp3"
+    ],
+    "0b6dd280db6ecf2a082fcae9384936dc52ca14d6009bc5090ca01cb6f16bbc86": [
+      "res://assets/voice/a2bdd70d5cb4526594439fb6.mp3"
+    ],
+    "4acefc9e8dcefbe49c22b7cfd3a617c69e03d3888f6e92c4f37f776967e607fd": [
+      "res://assets/voice/d9a486cbc1f704a0fc1e77e3.mp3"
+    ],
+    "75ec5be23f170a8154e1cce5e6435ab772be8a9dd6ea69cc131ba9ffdfd69867": [
+      "res://assets/voice/63d5715666f3b738bea0a086.mp3"
+    ],
+    "0bdfb3c5761b241dc1eec8aceed7de7c1d58c3e28902b7629a935e0bc96cc88a": [
+      "res://assets/voice/fe0d9bbc4336d02a0b61e85a.mp3"
+    ],
+    "26e5f64d0bb8a48e783c44cc6a8451cd425bb9841dfe54ba9d8cc823d8b3ae05": [
+      "res://assets/voice/efdc80238df2e990e08387c3.mp3"
+    ],
+    "e64cd13bb9ff1565fe483817e75ad663bf2d004e46c5a75db9dd30418c8df087": [
+      "res://assets/voice/209dcdef732a7cb3c29f14e5.mp3"
+    ],
+    "496d70f2c6c7250401a9a40ecfd2ef3dd0e20a91cbc3ced8ddcc9b336868931d": [
+      "res://assets/voice/ae9bc35b09eb90df2a519c95.mp3"
+    ],
+    "0a95738e1001399b912332991f2e84d8d89d3e6856edd6b33755685a6c1a79fa": [
+      "res://assets/voice/9dd0eb16dd641516a01bb3cf.mp3"
+    ],
+    "0bf9afb80c81c04f2fad30d1c61870283aad2d8600c88fdcdd59731ea81b09b5": [
+      "res://assets/voice/8aeaa5fefd6b6e967ee04158.mp3"
+    ],
+    "546a28c12a14fb362f3de5b7fdec569311787ddf5ea3b89f14e307d4fe82a930": [
+      "res://assets/voice/fa518a32f4101490239ad820.mp3"
+    ],
+    "3934f1f2d3693e08003049a09e59a5afbfee8d778a02a615412b54940c71b285": [
+      "res://assets/voice/d601a87d85157def7285273b.mp3"
+    ],
+    "70a0d6e7faae8907dcc0d9a04a68c22561691892065b1097507b374825b1561b": [
+      "res://assets/voice/4885c849142f41bd48016d32.mp3"
+    ],
+    "152239980ffdaaac7fd1b43aeb1dbc05b4a1ae55e6c54e6d90d5e861c57e0697": [
+      "res://assets/voice/94b4c9024eb70085a5568988.mp3"
+    ],
+    "a75956c98ac25dc27a20844e55efc40adb0f160b6a6e60d116da70334e4ddcfd": [
+      "res://assets/voice/a4e3f3b285f4f6ae7da27062.mp3"
+    ],
+    "dc56855296085bd2b2e1fde866745a802baa7fcc1aea828796f935d736f1ceeb": [
+      "res://assets/voice/241c183dfcbe842687317617.mp3"
+    ],
+    "c76d2ba99eafbd9a08a78014117224041edd0ef4f7a6d4e310fd0fde82a0e988": [
+      "res://assets/voice/f7d389e012207e324be941f8.mp3"
+    ],
+    "01ec162943426bcabfdc93ce86b453962070f9e9f894a6bf4e56472b4891adb8": [
+      "res://assets/voice/79189e42afb2669fb4ec2d37.mp3"
+    ],
+    "959935ffc07bf99cd47df2b5cbed1ea72d5e11b7242789b4e8da6905bff94d54": [
+      "res://assets/voice/d379f56484cee90cb8b01923.mp3"
+    ],
+    "99aa7a43bf53d671d39876ab5bf78622abc24d9105d319d0d4c33a51c0de6ca1": [
+      "res://assets/voice/bc7103947355b38e7db5b589.mp3"
+    ],
+    "31e3340ac5d56045e097e40ffb70fe7bd08706822138d1c84b48c827b45b2b7e": [
+      "res://assets/voice/c9d45089041939ae45b09bd8.mp3"
+    ],
+    "7c8b65894b043491a52d854529a1235684e4549fe092d5d44842e53c486c2fd5": [
+      "res://assets/voice/31eef49cd309417462408ddb.mp3"
+    ],
+    "aafd83f15db238ef454c5eb65528e83cb2b1993392d18b63d5c66dd42316d19d": [
+      "res://assets/voice/09158beb92e0245f51818fdc.mp3"
+    ],
+    "ba65dd1e8aa8541e1069ec342ab3af5c3d075094684c8c475324d7cf592aa236": [
+      "res://assets/voice/5e8a219f60f99f47bceb1d60.mp3"
+    ],
+    "62999407daac02c95e83894d02e8dfccca789d3ac0009e3f4b976052af79842a": [
+      "res://assets/voice/9c2c8c3f654babe00099a462.mp3"
+    ],
+    "3691938ee651bd8b6a4803cc762694a31fb20aea10f2f35d3b7a933b12f00e6b": [
+      "res://assets/voice/f8089ac496c081f702ee2309.mp3"
+    ],
+    "4e7db5fec637ea5c19234a7ce7aea226021dfab39f8c25572a8fac1773a75134": [
+      "res://assets/voice/d05a60c331d1dfde62b6dfa2.mp3"
+    ],
+    "61d90db9b1a5c635a060c2aeae220abe75085afe2f138755826ff9881769be6c": [
+      "res://assets/voice/aa98c9cf172e4b996066b46b.mp3"
+    ],
+    "e3b7b8a8668079b0590d8aa7a8f559428572caeca3225c8ed1ec55ec9e6ac49e": [
+      "res://assets/voice/6e793cdd675638912516eb10.mp3"
+    ],
+    "3bfc125cf68b37a71a88832d54d06db5531f424e21bede13e63c67bcdfb0ffb6": [
+      "res://assets/voice/895d4acfc6d12008e13a3de2.mp3"
+    ],
+    "498e9f483e93e7743e97b3bd5aad587a10686195e61f1dac59c9de802d37d97f": [
+      "res://assets/voice/1c4e1c32b90d7115f7a59ae6.mp3"
+    ],
+    "20ae46f3ac82d4f7780fda6ed519e41d72a7a2e4cb47f2d4746abc072f16117f": [
+      "res://assets/voice/37f826c163e2a1402b46a65e.mp3"
+    ],
+    "ee748da89d552f9f55fde01e305adb031fa1d032027b7e28c896bf406ee8fd6c": [
+      "res://assets/voice/ffc1c6c5d21f28acd466ab1b.mp3"
+    ],
+    "87e3f0f6bd1b9733cc0f90973b91599319555d05ebeb01adef6ff6d42c0ddcc9": [
+      "res://assets/voice/960b22d2a5bc2a8cef818610.mp3"
+    ],
+    "14664ef4dd994760b97b96e7c8d2024b5556c97552c45788c09175c32596e2e0": [
+      "res://assets/voice/c3b31253bfe6ee21e4429fc2.mp3"
+    ],
+    "9899054c710d969bca7fd511208e83ff2821ee1dad1fda7990ea7dd9b55fd7d3": [
+      "res://assets/voice/a23afae560f8eacbaffdbb69.mp3"
+    ],
+    "3ce03d6fc6bdfcee528aaf1830616e37cf03e5034517d803fbf9b0122382d772": [
+      "res://assets/voice/e2602c924a8928b6516809ab.mp3"
+    ],
+    "bb82f0c63b9afe5fad3f7650f93ea1cc40599fa716e79955b71b85f85f738883": [
+      "res://assets/voice/8efba24062e510d357340a7e.mp3"
+    ],
+    "f7673eed5dfbf5f942bbfbb909ac21fd6e325986cb2d0b323a2628f6b727784c": [
+      "res://assets/voice/b23e5d0621c6e2070c5e2d40.mp3"
+    ],
+    "0f45223cf4f64e79e436f4fdf79c0c34acf3b88e9ac0ad174b0443a93a789311": [
+      "res://assets/voice/2eedd08b9dacdef5b51cdd68.mp3"
+    ],
+    "4557af90b4e41f7e313a47e24b6b4556882406c323aa3da55f2e3c866df11766": [
+      "res://assets/voice/5d0fafc654cc26e73a1347f3.mp3"
+    ],
+    "fc1c24718f393e36f1e8f45a237fb355b85712ca226667c66a8ed4f469397fb8": [
+      "res://assets/voice/573e28402c2ca019117586bf.mp3"
+    ],
+    "9a43e0beedc1567c6f86a840e323d9112227b3af1cd743b391664618f2fdf0f8": [
+      "res://assets/voice/6d873144e55b1ebed02591bc.mp3"
+    ],
+    "e55a20cea0358620d100750595cb5ca4a129476de2b8bdc434ee8975d513a9fd": [
+      "res://assets/voice/3306fd267c78803c28499891.mp3"
+    ],
+    "e6e8211a40f6eb76453765290ecef023a4d9074d5c5859a13b2332031d0ebba9": [
+      "res://assets/voice/14c02d5afc4b9c7b86a42892.mp3"
+    ],
+    "22a83c5720414b153bc4863945c4d4876b880eaa596dabc4aab6bb92d8681352": [
+      "res://assets/voice/2af14d04afbd50fd45e5ab72.mp3"
+    ],
+    "7e1f046fd484ea4eb80659d3b470254e099ad2d8fc5cb89165c3b2abb4f05fd7": [
+      "res://assets/voice/e2a6a393871ed27af2926b96.mp3"
+    ],
+    "09f6e125c2f9be09aee8973905eaf445afe43a68f6a302c8cd74af1d9e213cca": [
+      "res://assets/voice/0b8b8c47309c0046c2671f53.mp3"
+    ],
+    "f5bc048cce413c15019adf42f98e9bd97ab51593f743bc778c732b959503b163": [
+      "res://assets/voice/07b9ec4913c64b1f3897c1e5.mp3"
+    ],
+    "b97fc125bfb257a092052eb51950cb290796f7019e077b311a29d21a9dc96657": [
+      "res://assets/voice/7c9970585addcf18b222e71a.mp3"
+    ],
+    "dd8da90b7b4c4acd174c760845fa9471268394ddbcca90ec0d0fa402a2078be4": [
+      "res://assets/voice/acfec7de13e6657dc2c35e2b.mp3"
+    ],
+    "19172bea2c2176806b6b4ead6b6c0818152c81acbd05b31b8f92cd171668cc04": [
+      "res://assets/voice/56e7ece78cd1adcf1a2c0b9a.mp3"
+    ],
+    "01339b5bbb04669a9d3997aae1580c860014d0eab2013ec8708289df8eba82ff": [
+      "res://assets/voice/ddae53351847b1e55685ec8e.mp3"
+    ],
+    "2d7915e672f69e2459436dda98823d9b1ed324ab7bdaa6a698bc74564604590a": [
+      "res://assets/voice/bb265e27126f81b6703d6740.mp3"
+    ],
+    "2dd6032a58ef66eb7706c112ed629985e6eb4a5c5375fd6abd596bbac793cf17": [
+      "res://assets/voice/7ce2c29b656f391e74b4cb1b.mp3"
+    ],
+    "630652d6da94747b27af5a3f2055c1b9d6d26ab8d11f2dc436098f41e59b8760": [
+      "res://assets/voice/53cefdd569a5f4d7a04c89ff.mp3"
+    ],
+    "ee254e6c203bf955693d99523f22567912edc96d6c7e6a5bbd60c6f73612decd": [
+      "res://assets/voice/56851741ecfc4d5ef48ad007.mp3"
+    ],
+    "f3c80a165e2d6f7715c4c1cfe703080634dca690bb224b1c016058fbdc7cb299": [
+      "res://assets/voice/fac81017b2c7a8ea5d31c833.mp3"
     ]
   },
   "cues": {
@@ -730,6 +1075,581 @@
       "actor": "narrator",
       "text": "The village memorial names Thessa, daughter of Poseidon, lost while defending Nacre. Its reverse tells another story: WE BOUND THE ONE WHO WOULD NOT LEAVE US. A woman's outline has been chiselled into the guardian's stone shadow.",
       "seconds": 20.17
+    },
+    "res://assets/voice/3afed7ed0757ecaed014f13e.mp3": {
+      "actor": "dimos",
+      "text": "Forty years of nets, and I've never had one come back cut clean. Till this spring.",
+      "seconds": 7.32
+    },
+    "res://assets/voice/29d523df3c62dac9a983f273.mp3": {
+      "actor": "dimos",
+      "text": "The old net's still out west, past the arch. I won't have it in the boat.",
+      "seconds": 5.37
+    },
+    "res://assets/voice/05f42ee61781147212f6eef5.mp3": {
+      "actor": "petra",
+      "text": "Mind the wet boards. The sea's been politer than usual, and I don't trust it.",
+      "seconds": 4.87
+    },
+    "res://assets/voice/ccd038e88daf1a1f69d9d833.mp3": {
+      "actor": "petra",
+      "text": "We used to come in with a song. Ask Ione how it goes. Not where the elders can hear.",
+      "seconds": 6.52
+    },
+    "res://assets/voice/1396227e29f038852e083194.mp3": {
+      "actor": "markos",
+      "text": "Last of the figs before the boats stop. If the boats stop.",
+      "seconds": 4.72
+    },
+    "res://assets/voice/67b80dbf2876718355859bd0.mp3": {
+      "actor": "markos",
+      "text": "You're the one with the sword? Good. Stand anywhere but in front of me.",
+      "seconds": 5.42
+    },
+    "res://assets/voice/5e8493cdb4238f10748fbbfd.mp3": {
+      "actor": "yanni",
+      "text": "I'm supposed to be coiling rope. I'm watching for her. For it. For it, I mean.",
+      "seconds": 7.62
+    },
+    "res://assets/voice/d8554aecd20d82a98e0a97ab.mp3": {
+      "actor": "yanni",
+      "text": "It never hurts anybody down here. Have you noticed that? Nobody wants to talk about that.",
+      "seconds": 5.67
+    },
+    "res://assets/voice/d9b3347110fededda37d5acd.mp3": {
+      "actor": "lia",
+      "text": "I'm waving to the lady in the water. She waved first.",
+      "seconds": 4.62
+    },
+    "res://assets/voice/b22325ca599b665cae92228f.mp3": {
+      "actor": "lia",
+      "text": "I dropped a mitten and she went back for it. Grown-ups never go back for the mitten.",
+      "seconds": 5.82
+    },
+    "res://assets/voice/1b5558642d9888925337ddbc.mp3": {
+      "actor": "irini",
+      "text": "Figs, cheese, honest bread. Heroes pay double. I'm joking. Mostly.",
+      "seconds": 8.02
+    },
+    "res://assets/voice/fda2f5b5cafaafc5f963aa51.mp3": {
+      "actor": "irini",
+      "text": "The last hero through here fought a crab. We don't mention it. The crab still lives here.",
+      "seconds": 8.47
+    },
+    "res://assets/voice/e6d418f9fd1cb70c589aefe6.mp3": {
+      "actor": "irini",
+      "text": "My sister's girl says the creature hums. I told her not to say it so loud.",
+      "seconds": 6.42
+    },
+    "res://assets/voice/cd126bd1051cc228b65f42e3.mp3": {
+      "actor": "eleni",
+      "text": "The elders say one more night and it's over. They said that last week.",
+      "seconds": 4.57
+    },
+    "res://assets/voice/bece3c407f4bbe33d5ad3f5c.mp3": {
+      "actor": "eleni",
+      "text": "If you go north, there's a stone with a name scratched off it. Somebody worked hard at that.",
+      "seconds": 6.02
+    },
+    "res://assets/voice/03596e1934f16641b04627f2.mp3": {
+      "actor": "thea",
+      "text": "Everyone's buying for ten days and saying it's for two.",
+      "seconds": 4.12
+    },
+    "res://assets/voice/650af9844f9c39dccc6a1e63.mp3": {
+      "actor": "thea",
+      "text": "My boat hung off that lighthouse ring for nine nights. Something held the water up. I never said thank you.",
+      "seconds": 8.92
+    },
+    "res://assets/voice/019641c8dba2bbeaa7d580b1.mp3": {
+      "actor": "stavros",
+      "text": "Salt on the step again. I swept it at noon.",
+      "seconds": 4.22
+    },
+    "res://assets/voice/a1b805492ce8e092a703e0a2.mp3": {
+      "actor": "stavros",
+      "text": "Sisyphus had a rock. I have a step. I like to think we'd get on.",
+      "seconds": 6.27
+    },
+    "res://assets/voice/d42d606884ba116a343402d3.mp3": {
+      "actor": "stavros",
+      "text": "Nine tides ago there were fish in my oven. In it. And the walls still standing. Explain that.",
+      "seconds": 10.17
+    },
+    "res://assets/voice/0fee3c9bf523f7a79ff20058.mp3": {
+      "actor": "daphne",
+      "text": "The well's gone sweet again. It only does that when it's about to rain. Or when she's near.",
+      "seconds": 7.97
+    },
+    "res://assets/voice/07a86315e929bd61ab95839a.mp3": {
+      "actor": "daphne",
+      "text": "Can't stop. If I put it down I'll never get it back up.",
+      "seconds": 3.57
+    },
+    "res://assets/voice/c581b44e3d1f51f4b3a99d5a.mp3": {
+      "actor": "daphne",
+      "text": "Rainbow in the fountain takes gold drachmas now. Used to take copper. The gods have shareholders.",
+      "seconds": 8.82
+    },
+    "res://assets/voice/0014c760b945bcc53e4b8510.mp3": {
+      "actor": "nikos",
+      "text": "Lamps up before dark. Not that it helps. It doesn't mind the light.",
+      "seconds": 4.87
+    },
+    "res://assets/voice/4947033cc8793ced03b7dc90.mp3": {
+      "actor": "nikos",
+      "text": "If you hear humming on the north road, that's not me.",
+      "seconds": 3.37
+    },
+    "res://assets/voice/e452d1ca125b7bb701948435.mp3": {
+      "actor": "nikos",
+      "text": "I asked the lighthouse to do the whole island. It said it had one job.",
+      "seconds": 6.32
+    },
+    "res://assets/voice/35e8d4672640cb438e2da6af.mp3": {
+      "actor": "kyra",
+      "text": "So. The camp has sent us somebody young.",
+      "seconds": 4.37
+    },
+    "res://assets/voice/754ab361b7858d2948c4b97d.mp3": {
+      "actor": "kyra",
+      "text": "I expected someone taller. One always does.",
+      "seconds": 4.12
+    },
+    "res://assets/voice/4653f1b8e90f2f939a324dbd.mp3": {
+      "actor": "kyra",
+      "text": "Kill the creature. That is all you were asked to do.",
+      "seconds": 4.12
+    },
+    "res://assets/voice/d34ded804ca59135bfd01bad.mp3": {
+      "actor": "leandros",
+      "text": "The council speaks with one voice on this. It is a dangerous animal.",
+      "seconds": 5.07
+    },
+    "res://assets/voice/5a8713f439bbd9042ae6c470.mp3": {
+      "actor": "leandros",
+      "text": "A name? What name? There was never any name.",
+      "seconds": 4.87
+    },
+    "res://assets/voice/20130b07fa9c53f3c68ee5d1.mp3": {
+      "actor": "orestis",
+      "text": "That's a proper blade. Celestial bronze. I used to work it. I don't now.",
+      "seconds": 9.92
+    },
+    "res://assets/voice/d839d78e81c4c1ee4d37e9d5.mp3": {
+      "actor": "orestis",
+      "text": "Good chain never breaks. People say that like it's a kindness.",
+      "seconds": 5.72
+    },
+    "res://assets/voice/ae99af7ad626a16a9f4f4a45.mp3": {
+      "actor": "dimos",
+      "text": "Forty years, and I left the nets. She can have them. She's owed worse.",
+      "seconds": 6.52
+    },
+    "res://assets/voice/c1e441ae45539f89c63c550e.mp3": {
+      "actor": "petra",
+      "text": "I counted everyone twice. I'll count them again at midnight.",
+      "seconds": 3.97
+    },
+    "res://assets/voice/a18729f662acfc9a553d74b4.mp3": {
+      "actor": "markos",
+      "text": "Figs for sixty. Bread for forty. We'll manage.",
+      "seconds": 4.17
+    },
+    "res://assets/voice/6ad8ea7a1ec39b80b341687c.mp3": {
+      "actor": "yanni",
+      "text": "Her name is Thessa. I'm allowed to say that now. Thessa.",
+      "seconds": 5.77
+    },
+    "res://assets/voice/18498024a4763c27a430af5f.mp3": {
+      "actor": "lia",
+      "text": "Tell her I've still got both of them.",
+      "seconds": 2.22
+    },
+    "res://assets/voice/24ee8b587a122a726cb67880.mp3": {
+      "actor": "irini",
+      "text": "Nobody pays tonight. Eat something before you go in there.",
+      "seconds": 4.52
+    },
+    "res://assets/voice/452af8a5b99663c5c08b6419.mp3": {
+      "actor": "eleni",
+      "text": "I knew. We all knew a little. That's how it was done.",
+      "seconds": 5.52
+    },
+    "res://assets/voice/434099acd0c54337c06a1ce7.mp3": {
+      "actor": "thea",
+      "text": "Nine nights she held my boat. If you see her before we do, say Thea said thank you.",
+      "seconds": 7.82
+    },
+    "res://assets/voice/c5b640198a605ce343765b8f.mp3": {
+      "actor": "stavros",
+      "text": "The step will be a mess. Let it. I'll sweep the whole sea off it if I have to.",
+      "seconds": 5.67
+    },
+    "res://assets/voice/7f3a0bd91a9eedda1ac3551a.mp3": {
+      "actor": "daphne",
+      "text": "There's water here. Drink. It's from the Moonwell, it tastes like coins.",
+      "seconds": 5.97
+    },
+    "res://assets/voice/133ec0674230b582661f6257.mp3": {
+      "actor": "nikos",
+      "text": "This way up. Keep left at the well. No, your left.",
+      "seconds": 5.02
+    },
+    "res://assets/voice/25c2e09e5f96959d0a6a5819.mp3": {
+      "actor": "kyra",
+      "text": "We were frightened. I have been calling it prudence for a very long time.",
+      "seconds": 6.22
+    },
+    "res://assets/voice/583f8831ea837fc043931c0c.mp3": {
+      "actor": "leandros",
+      "text": "We swore on the Styx. The river does not take excuses.",
+      "seconds": 5.27
+    },
+    "res://assets/voice/41f760b443ff96a4b4e4f66e.mp3": {
+      "actor": "orestis",
+      "text": "Four links in each. Strike the third, where I quenched it too fast. I knew. I left it.",
+      "seconds": 9.57
+    },
+    "res://assets/voice/06ca93aa0cedfaa15054a200.mp3": {
+      "actor": "orestis",
+      "text": "Break them. Please.",
+      "seconds": 3.97
+    },
+    "res://assets/voice/9eed1c08dc61d44d677f60a7.mp3": {
+      "actor": "markos",
+      "text": "Go. We've got each other up here.",
+      "seconds": 2.67
+    },
+    "res://assets/voice/05a02deba0631f34558a9aed.mp3": {
+      "actor": "irini",
+      "text": "I've got the little one. Go.",
+      "seconds": 2.92
+    },
+    "res://assets/voice/69a3c8570931f09319200b7d.mp3": {
+      "actor": "nikos",
+      "text": "The lamp stays lit. That much I can do.",
+      "seconds": 3.32
+    },
+    "res://assets/voice/d7e21f616225c41cec1532b0.mp3": {
+      "actor": "thessa",
+      "text": "They want to put a statue up. I said absolutely not. I've been one.",
+      "seconds": 7.32
+    },
+    "res://assets/voice/030745fb759510bf51340442.mp3": {
+      "actor": "thessa",
+      "text": "I'm going to find pancakes. Nine nights of dreams, all pancakes. The sea has very little in the way of syrup.",
+      "seconds": 10.47
+    },
+    "res://assets/voice/d97e30f6f780216a4f6cbf42.mp3": {
+      "actor": "thessa",
+      "text": "I'd have been fine, you know. In another hundred years or so.",
+      "seconds": 5.47
+    },
+    "res://assets/voice/153cb187c5c41845a1051739.mp3": {
+      "actor": "markos",
+      "text": "Cedar for the keel. She said she's never had one of her own.",
+      "seconds": 4.02
+    },
+    "res://assets/voice/0a1207cdcf3ed77dd78b78d4.mp3": {
+      "actor": "petra",
+      "text": "Hold that plank. No, like you mean it. This one's for Thessa.",
+      "seconds": 5.57
+    },
+    "res://assets/voice/6b21c6bccbe64ec6548bf52e.mp3": {
+      "actor": "orestis",
+      "text": "Nails. Only nails. I'll never draw another chain.",
+      "seconds": 5.92
+    },
+    "res://assets/voice/dcff15d558abcd6a22f4717a.mp3": {
+      "actor": "orestis",
+      "text": "She looked at my hands and asked if they hurt. That's all she asked.",
+      "seconds": 5.52
+    },
+    "res://assets/voice/a2bdd70d5cb4526594439fb6.mp3": {
+      "actor": "yanni",
+      "text": "The bow goes that way! I've been waiting my whole life to be right about something.",
+      "seconds": 5.97
+    },
+    "res://assets/voice/d9a486cbc1f704a0fc1e77e3.mp3": {
+      "actor": "lia",
+      "text": "She waved first. She always waves first.",
+      "seconds": 3.77
+    },
+    "res://assets/voice/63d5715666f3b738bea0a086.mp3": {
+      "actor": "eleni",
+      "text": "The house can dry. Look at her face.",
+      "seconds": 3.37
+    },
+    "res://assets/voice/fe0d9bbc4336d02a0b61e85a.mp3": {
+      "actor": "dimos",
+      "text": "Net for a daughter of Poseidon. What does she even catch? Anything she likes.",
+      "seconds": 6.22
+    },
+    "res://assets/voice/efdc80238df2e990e08387c3.mp3": {
+      "actor": "thea",
+      "text": "I said it to her face. Thank you. She laughed. It rained a bit.",
+      "seconds": 5.87
+    },
+    "res://assets/voice/209dcdef732a7cb3c29f14e5.mp3": {
+      "actor": "daphne",
+      "text": "Carrying water through water. My mother would weep.",
+      "seconds": 4.52
+    },
+    "res://assets/voice/ae9bc35b09eb90df2a519c95.mp3": {
+      "actor": "stavros",
+      "text": "Don't say it. A man can sweep the sea if he wants to.",
+      "seconds": 5.12
+    },
+    "res://assets/voice/9dd0eb16dd641516a01bb3cf.mp3": {
+      "actor": "irini",
+      "text": "Stall's gone to Crete, I think. Have an apple, it floated back.",
+      "seconds": 5.27
+    },
+    "res://assets/voice/8aeaa5fefd6b6e967ee04158.mp3": {
+      "actor": "nikos",
+      "text": "No lamps this morning. Look at it. Who'd want one?",
+      "seconds": 4.37
+    },
+    "res://assets/voice/fa518a32f4101490239ad820.mp3": {
+      "actor": "kyra",
+      "text": "The river came for my oath in the night. I am told I will not sail again. It is less than I earned.",
+      "seconds": 10.77
+    },
+    "res://assets/voice/d601a87d85157def7285273b.mp3": {
+      "actor": "leandros",
+      "text": "I carved her name back into the stone. My letters are not what they were.",
+      "seconds": 7.27
+    },
+    "res://assets/voice/4885c849142f41bd48016d32.mp3": {
+      "actor": "petra",
+      "text": "It'll hold for a generation. That's what everyone keeps saying.",
+      "seconds": 3.77
+    },
+    "res://assets/voice/94b4c9024eb70085a5568988.mp3": {
+      "actor": "yanni",
+      "text": "There's coral growing in the shape of a hand. I'm not going to tell anyone where.",
+      "seconds": 6.12
+    },
+    "res://assets/voice/a4e3f3b285f4f6ae7da27062.mp3": {
+      "actor": "lia",
+      "text": "She isn't waving back.",
+      "seconds": 1.77
+    },
+    "res://assets/voice/241c183dfcbe842687317617.mp3": {
+      "actor": "eleni",
+      "text": "What do I tell her? She keeps asking when the lady's coming.",
+      "seconds": 5.67
+    },
+    "res://assets/voice/f7d389e012207e324be941f8.mp3": {
+      "actor": "dimos",
+      "text": "Good fishing on a reef. Gods forgive me, that was my first thought.",
+      "seconds": 5.82
+    },
+    "res://assets/voice/79189e42afb2669fb4ec2d37.mp3": {
+      "actor": "markos",
+      "text": "The boats can go out. Nobody's asked to.",
+      "seconds": 3.27
+    },
+    "res://assets/voice/d379f56484cee90cb8b01923.mp3": {
+      "actor": "thea",
+      "text": "I never said thank you. I had nine tides to say it.",
+      "seconds": 5.57
+    },
+    "res://assets/voice/bc7103947355b38e7db5b589.mp3": {
+      "actor": "irini",
+      "text": "You did what we asked. That's the worst of it.",
+      "seconds": 3.52
+    },
+    "res://assets/voice/c9d45089041939ae45b09bd8.mp3": {
+      "actor": "stavros",
+      "text": "The step's dry. I'd give anything for it not to be.",
+      "seconds": 4.82
+    },
+    "res://assets/voice/31eef49cd309417462408ddb.mp3": {
+      "actor": "daphne",
+      "text": "The well's gone flat. It's only water now.",
+      "seconds": 3.77
+    },
+    "res://assets/voice/09158beb92e0245f51818fdc.mp3": {
+      "actor": "nikos",
+      "text": "Ione won't let me put the lighthouse out. Not today.",
+      "seconds": 3.97
+    },
+    "res://assets/voice/5e8a219f60f99f47bceb1d60.mp3": {
+      "actor": "kyra",
+      "text": "It is done, then. I thought it would feel like safety.",
+      "seconds": 6.32
+    },
+    "res://assets/voice/9c2c8c3f654babe00099a462.mp3": {
+      "actor": "leandros",
+      "text": "We will put up a stone. We are very good at stones.",
+      "seconds": 5.22
+    },
+    "res://assets/voice/f8089ac496c081f702ee2309.mp3": {
+      "actor": "orestis",
+      "text": "I heard them break from here. All four. I know the sound.",
+      "seconds": 6.52
+    },
+    "res://assets/voice/d05a60c331d1dfde62b6dfa2.mp3": {
+      "actor": "markos",
+      "text": "Easy! Point that somewhere else.",
+      "seconds": 2.57
+    },
+    "res://assets/voice/aa98c9cf172e4b996066b46b.mp3": {
+      "actor": "petra",
+      "text": "Not in the lanes!",
+      "seconds": 2.12
+    },
+    "res://assets/voice/6e793cdd675638912516eb10.mp3": {
+      "actor": "yanni",
+      "text": "Gods, warn a person.",
+      "seconds": 2.12
+    },
+    "res://assets/voice/895d4acfc6d12008e13a3de2.mp3": {
+      "actor": "thessa",
+      "text": "You said nobody breaks an oath on the Styx. I'm not cross. I believed it too.",
+      "seconds": 6.27
+    },
+    "res://assets/voice/1c4e1c32b90d7115f7a59ae6.mp3": {
+      "actor": "thessa",
+      "text": "Get it in writing, you said. On something heavy. It was the only honest thing left on this island.",
+      "seconds": 10.67
+    },
+    "res://assets/voice/37f826c163e2a1402b46a65e.mp3": {
+      "actor": "thessa",
+      "text": "You said you'd come back and check. Bit late. I'll allow it.",
+      "seconds": 5.42
+    },
+    "res://assets/voice/ffc1c6c5d21f28acd466ab1b.mp3": {
+      "actor": "kyra",
+      "text": "I told them all of it. Nobody threw anything. I rather wish they had.",
+      "seconds": 7.22
+    },
+    "res://assets/voice/960b22d2a5bc2a8cef818610.mp3": {
+      "actor": "leandros",
+      "text": "Eleni asked me if I sleep. I said yes. That was the worst bit.",
+      "seconds": 6.02
+    },
+    "res://assets/voice/c3b31253bfe6ee21e4429fc2.mp3": {
+      "actor": "petra",
+      "text": "One short. Gods. Nine tides I've been one short. I'll shout the count from the ridge. She'll hear her name in it.",
+      "seconds": 10.47
+    },
+    "res://assets/voice/a23afae560f8eacbaffdbb69.mp3": {
+      "actor": "thea",
+      "text": "From here? She'd hear me? ...I've got quite a loud voice, actually. I sell fish.",
+      "seconds": 8.02
+    },
+    "res://assets/voice/e2602c924a8928b6516809ab.mp3": {
+      "actor": "yanni",
+      "text": "Right. Right! I'm going to be so loud. I'm going to be embarrassing.",
+      "seconds": 6.77
+    },
+    "res://assets/voice/8efba24062e510d357340a7e.mp3": {
+      "actor": "dimos",
+      "text": "She told you that? She remembers that? Well. Then she's owed a proper apology, at volume.",
+      "seconds": 7.87
+    },
+    "res://assets/voice/b23e5d0621c6e2070c5e2d40.mp3": {
+      "actor": "orestis",
+      "text": "I said it so quietly. I've got a hammer and an anvil's worth of voice, and I said it like a mouse. Not tonight. I'll strike the rail when it's time. She'll know the sound. It's the sound of something breaking.",
+      "seconds": 15.42
+    },
+    "res://assets/voice/2eedd08b9dacdef5b51cdd68.mp3": {
+      "actor": "lia",
+      "text": "You have to give it BACK, though. Say it's from Lia. She'll know. She waved first.",
+      "seconds": 6.32
+    },
+    "res://assets/voice/5d0fafc654cc26e73a1347f3.mp3": {
+      "actor": "kyra",
+      "text": "I say it every morning now, at the bell. What we did. Stavros has asked if I could do it a little later.",
+      "seconds": 9.67
+    },
+    "res://assets/voice/573e28402c2ca019117586bf.mp3": {
+      "actor": "leandros",
+      "text": "The bell has its tongue back. I had it in a drawer. I had it in a drawer.",
+      "seconds": 6.32
+    },
+    "res://assets/voice/6d873144e55b1ebed02591bc.mp3": {
+      "actor": "lia",
+      "text": "She gave it back! It's a bit salty. I'm never washing it.",
+      "seconds": 6.22
+    },
+    "res://assets/voice/3306fd267c78803c28499891.mp3": {
+      "actor": "yanni",
+      "text": "She said \"Hello, Yanni.\" Just like that. I had to go and stand behind the boat for a bit.",
+      "seconds": 7.67
+    },
+    "res://assets/voice/14c02d5afc4b9c7b86a42892.mp3": {
+      "actor": "petra",
+      "text": "Fifteen. I've counted twice. I'm going to count again, because I like how it ends.",
+      "seconds": 5.92
+    },
+    "res://assets/voice/2af14d04afbd50fd45e5ab72.mp3": {
+      "actor": "dimos",
+      "text": "She's offered to teach me to swim. At my age. I start Tuesday.",
+      "seconds": 5.92
+    },
+    "res://assets/voice/e2a6a393871ed27af2926b96.mp3": {
+      "actor": "orestis",
+      "text": "Third link. It went like I said it would. First time I've been glad of bad work.",
+      "seconds": 6.97
+    },
+    "res://assets/voice/0b8b8c47309c0046c2671f53.mp3": {
+      "actor": "thessa",
+      "text": "Somebody called Thea thanked me so loudly I nearly dropped a wave on her.",
+      "seconds": 6.72
+    },
+    "res://assets/voice/07b9ec4913c64b1f3897c1e5.mp3": {
+      "actor": "thessa",
+      "text": "I've been given a mitten. On loan. There are terms.",
+      "seconds": 5.27
+    },
+    "res://assets/voice/7c9970585addcf18b222e71a.mp3": {
+      "actor": "thessa",
+      "text": "You found the receipt? I'm having it framed. No. I'm having it for a doorstep.",
+      "seconds": 8.82
+    },
+    "res://assets/voice/acfec7de13e6657dc2c35e2b.mp3": {
+      "actor": "thea",
+      "text": "I said thank you. She heard me. I've got that. I keep checking I've still got that.",
+      "seconds": 9.27
+    },
+    "res://assets/voice/56e7ece78cd1adcf1a2c0b9a.mp3": {
+      "actor": "petra",
+      "text": "Fourteen. I keep getting to fourteen.",
+      "seconds": 3.57
+    },
+    "res://assets/voice/ddae53351847b1e55685ec8e.mp3": {
+      "actor": "lia",
+      "text": "You said you'd bring it back, and you did. I wanted her to have it.",
+      "seconds": 6.07
+    },
+    "res://assets/voice/bb265e27126f81b6703d6740.mp3": {
+      "actor": "kyra",
+      "text": "I am limbering up. Do not laugh. I am a hundred and four.",
+      "seconds": 5.97
+    },
+    "res://assets/voice/7ce2c29b656f391e74b4cb1b.mp3": {
+      "actor": "leandros",
+      "text": "We tied it. We know the knot. Don't look so surprised, somebody had to tie it.",
+      "seconds": 6.32
+    },
+    "res://assets/voice/53cefdd569a5f4d7a04c89ff.mp3": {
+      "actor": "kyra",
+      "text": "She asked me to hold this plank. That was an hour ago. I am still holding it. I shall hold it as long as she likes.",
+      "seconds": 12.07
+    },
+    "res://assets/voice/56851741ecfc4d5ef48ad007.mp3": {
+      "actor": "leandros",
+      "text": "She shouted at us for a good ten minutes. Then she asked if we'd eaten. I don't know what to do with that.",
+      "seconds": 7.57
+    },
+    "res://assets/voice/fac81017b2c7a8ea5d31c833.mp3": {
+      "actor": "thessa",
+      "text": "I asked where the elders went. Nobody quite met my eye. I think I'd have liked to say something to them. I'd worked on it.",
+      "seconds": 10.72
     }
   }
 }

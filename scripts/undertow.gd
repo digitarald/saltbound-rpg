@@ -22,6 +22,7 @@ static func release(from: Node3D, to: Node3D, move: Dictionary, amount: float) -
 	from.get_parent().add_child(wave)
 	wave.global_position = from.global_position + Vector3.UP * .04
 	wave._build()
+	if is_instance_valid(to): wave._sound(to.global_position - wave.global_position)
 	return wave
 
 func _build() -> void:
@@ -59,12 +60,29 @@ func _physics_process(delta: float) -> void:
 	_shape()
 	var gap := target.global_position - global_position
 	var distance := Vector2(gap.x, gap.z).length()
+	_sound(gap)
 	if not spent and distance >= before - .2 and distance <= front + .2 and absf(gap.y) < 1.6:
 		spent = true
 		if not is_instance_valid(source) or Melee.has_clear_path(source, target):
 			target.take_damage(damage, global_position, source, false)
 	if front >= reach: queue_free()
 
+func _sound(offset: Vector3) -> void:
+	# Sound the point on the ring nearest the player. The camera trails the
+	# hero, so use the hero's actual crossing to peak the rushing water.
+	offset.y = 0.0
+	var at := global_position + offset.normalized() * front + Vector3.UP * .7
+	var seconds := _seconds_to(offset.length())
+	var gain := .38 + .62 * (1.0 - smoothstep(.0, .62, seconds))
+	gain *= 1.0 - smoothstep(.0, .44, -seconds)
+	get_tree().call_group("soundscape", "follow", self, "crest", at, gain)
+
+func _exit_tree() -> void:
+	get_tree().call_group("soundscape", "unfollow", self)
+
 ## Seconds until the crest meets somebody standing there; negative once past.
 func arrives_in(at: Vector3) -> float:
-	return (Vector2(at.x - global_position.x, at.z - global_position.z).length() - front) / speed if not spent else -1.0
+	return _seconds_to(Vector2(at.x - global_position.x, at.z - global_position.z).length()) if not spent else -1.0
+
+func _seconds_to(distance: float) -> float:
+	return (distance - front) / speed

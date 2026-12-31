@@ -1291,6 +1291,1627 @@
       "seconds": 20.05,
       "file_sha256": "e6353558504372876884bd69335e6a9ac05fdd5d9b1f46883f11832e5a7b2931",
       "cue_sha256": "ede42c695c8fcef21982cf6185ed198203e58b7ade8c50ee5455ae6741705fb6"
+    },
+    "3afed7ed0757ecaed014f13e": {
+      "take": {
+        "actor": "dimos",
+        "voice": "echo",
+        "text": "Forty years of nets, and I've never had one come back cut clean. Till this spring.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A fisherman in his late sixties. A deep salt-roughened murmur, patient, wry, unshowy. An aside to someone passing on the waterfront. Everyday life with unease beneath it. Give cut clean its sharp K sounds. Link and I have naturally, with clear consonants.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Forty years of nets, and I've never had one come back cut clean. Till this spring.",
+      "seconds": 7.2,
+      "file_sha256": "fe44654dfa2c7c0ee2f202b8cd67b199b8c2465a6ac0f8e766d1175841af8f75",
+      "cue_sha256": "12e38e21952f4c0981630bd04e4a6f7be4d9c8c8bcbdcaf5c9f68e55341e610b"
+    },
+    "29d523df3c62dac9a983f273": {
+      "take": {
+        "actor": "dimos",
+        "voice": "echo",
+        "text": "The old net's still out west, past the arch. I won't have it in the boat.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A fisherman in his late sixties. A deep salt-roughened murmur, patient, wry, unshowy. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The old net's still out west, past the arch. I won't have it in the boat.",
+      "seconds": 5.25,
+      "file_sha256": "1292b158567d2617afaa914f0b7dececbc138912ebb536587e15524c9f5b92be",
+      "cue_sha256": "f53a62e16d86710b98b1ed023e555b924061e3ba3e41054c3dd4aed93bfd3859"
+    },
+    "05f42ee61781147212f6eef5": {
+      "take": {
+        "actor": "petra",
+        "voice": "marin",
+        "text": "Mind the wet boards. The sea's been politer than usual, and I don't trust it.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A sea captain. Low, sun-worn alto, practical and forthright, calling over one shoulder. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Mind the wet boards. The sea's been politer than usual, and I don't trust it.",
+      "seconds": 4.75,
+      "file_sha256": "48ec0bc707744df1c22a025524c8b7d58effa38a0203870035b14a1479031190",
+      "cue_sha256": "5c8d917a6fd5b04015de1f9a9bb400c8c2324fda09d0978011a9497373d605fe"
+    },
+    "ccd038e88daf1a1f69d9d833": {
+      "take": {
+        "actor": "petra",
+        "voice": "marin",
+        "text": "We used to come in with a song. Ask Ione how it goes. Not where the elders can hear.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A sea captain. Low, sun-worn alto, practical and forthright, calling over one shoulder. An aside to someone passing on the waterfront. Everyday life with unease beneath it. Speak more quietly on the last sentence, with a wry smile. Keep the original spelling of the names.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "We used to come in with a song. Ask Ione how it goes. Not where the elders can hear.",
+      "seconds": 6.4,
+      "file_sha256": "195dd8159750b787baf70b50e7b1dbe988ece7192f529efd2d995338e860e1de",
+      "cue_sha256": "7664ff2e22d3a024cfd12ba9a18418406fcccc2a93232b8bb0b93295e6a88b88"
+    },
+    "1396227e29f038852e083194": {
+      "take": {
+        "actor": "markos",
+        "voice": "verse",
+        "text": "Last of the figs before the boats stop. If the boats stop.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Broad, easy midrange warmth, a quick joke from a porter busy hauling crates. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Last of the figs before the boats stop. If the boats stop.",
+      "seconds": 4.6,
+      "file_sha256": "56296addc446eebc813301462c64b2a42f0efd044d7ac143a4d899c6b2c8fbc4",
+      "cue_sha256": "1b8851c978541feed788d87343b459399a0ccc67a7f15b2d966a8bf50cb23595"
+    },
+    "67b80dbf2876718355859bd0": {
+      "take": {
+        "actor": "markos",
+        "voice": "verse",
+        "text": "You're the one with the sword? Good. Stand anywhere but in front of me.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Broad, easy midrange warmth, a quick joke from a porter busy hauling crates. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You're the one with the sword? Good. Stand anywhere but in front of me.",
+      "seconds": 5.3,
+      "file_sha256": "1af5b0a34f5025f02cbffa3b9ee2b5d33c97b3c5e775250da07d0232c1ede798",
+      "cue_sha256": "44ffca9e0650baebbff28d72c88579fd9aeac1dcac69d240a52b1ef7a68fb8a6"
+    },
+    "5e8493cdb4238f10748fbbfd": {
+      "take": {
+        "actor": "yanni",
+        "voice": "ash",
+        "text": "I'm supposed to be coiling rope. I'm watching for her. For it. For it, I mean.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A youthful deckhand. Bright, light and impulsive, words tumbling out before you think. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I'm supposed to be coiling rope. I'm watching for her. For it. For it, I mean.",
+      "seconds": 7.5,
+      "file_sha256": "0604607ba873545ef3eb5150ea9950bc61a10e37b20ce0aff3e4dc039042f3ce",
+      "cue_sha256": "d121690fe6e18cc5fd367e2e1cc54d2d4b3ad03fb549dcb3e5bff12307e57f0c"
+    },
+    "d8554aecd20d82a98e0a97ab": {
+      "take": {
+        "actor": "yanni",
+        "voice": "ash",
+        "text": "It never hurts anybody down here. Have you noticed that? Nobody wants to talk about that.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A youthful deckhand. Bright, light and impulsive, words tumbling out before you think. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "It never hurts anybody down here. Have you noticed that? Nobody wants to talk about that.",
+      "seconds": 5.55,
+      "file_sha256": "a7ddd0dd96114921d8c87665ad94bdbc43e54b0fb828140c8e639a2e064dd339",
+      "cue_sha256": "7a17225458f8baeb16e02148a0d235d312a523c12834324fc1d527ffc560f002"
+    },
+    "d9b3347110fededda37d5acd": {
+      "take": {
+        "actor": "lia",
+        "voice": "coral",
+        "text": "I'm waving to the lady in the water. She waved first.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. The youngest in the village. A small, high, clear voice, guileless and curious. Natural, no baby talk. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I'm waving to the lady in the water. She waved first.",
+      "seconds": 4.5,
+      "file_sha256": "e4fb099ed33b2be21cdfcf161cd1d84e56a981b0eb4f27b76730df35406a4596",
+      "cue_sha256": "5a8b6f3e195b4009bdbc83a750144db321643adf23838a8b2a99259f74f8e735"
+    },
+    "b22325ca599b665cae92228f": {
+      "take": {
+        "actor": "lia",
+        "voice": "coral",
+        "text": "I dropped a mitten and she went back for it. Grown-ups never go back for the mitten.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. The youngest in the village. A small, high, clear voice, guileless and curious. Natural, no baby talk. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I dropped a mitten and she went back for it. Grown-ups never go back for the mitten.",
+      "seconds": 5.7,
+      "file_sha256": "bef9ad2e775ea83396355eab7e1107e1fd01fa49697bb031d9d0d41f53f528d5",
+      "cue_sha256": "6746fe41dfe2456a7687a041a4a93139fccbec1d34e0a2f51ba8b10d970b53ae"
+    },
+    "1b5558642d9888925337ddbc": {
+      "take": {
+        "actor": "irini",
+        "voice": "coral",
+        "text": "Figs, cheese, honest bread. Heroes pay double. I'm joking. Mostly.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A seasoned market trader. Rich, quick and generous with a laugh just behind the words. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Figs, cheese, honest bread. Heroes pay double. I'm joking. Mostly.",
+      "seconds": 7.9,
+      "file_sha256": "c737abd81ddca1c7520b9d27d544ff05b4dbb83fdfcc15196dd42015dad1555f",
+      "cue_sha256": "644ce0742847534d53e397cdc53a5a183ae00552a9ab2d001175522bed09153d"
+    },
+    "fda2f5b5cafaafc5f963aa51": {
+      "take": {
+        "actor": "irini",
+        "voice": "coral",
+        "text": "The last hero through here fought a crab. We don't mention it. The crab still lives here.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A seasoned market trader. Rich, quick and generous with a laugh just behind the words. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The last hero through here fought a crab. We don't mention it. The crab still lives here.",
+      "seconds": 8.35,
+      "file_sha256": "ecdf5bba98534d0f764369dfe361f9bd284133f0e1f307ef40bed2ac9c9b1f8a",
+      "cue_sha256": "413167c27d32e9635b0b215802bceafaafea1632b173c2b18fc112042b181ab5"
+    },
+    "e6d418f9fd1cb70c589aefe6": {
+      "take": {
+        "actor": "irini",
+        "voice": "coral",
+        "text": "My sister's girl says the creature hums. I told her not to say it so loud.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A seasoned market trader. Rich, quick and generous with a laugh just behind the words. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "My sister's girl says the creature hums. I told her not to say it so loud.",
+      "seconds": 6.3,
+      "file_sha256": "45cc85d0afdde02d698db42be6de5ddfe42510e13ef4b2b5a5b6d997416ebb4e",
+      "cue_sha256": "02dc681a93aed4ad0b4110b9ccc0c7e8804a6f66ff7a754ecc9369c77678fb0c"
+    },
+    "cd126bd1051cc228b65f42e3": {
+      "take": {
+        "actor": "eleni",
+        "voice": "alloy",
+        "text": "The elders say one more night and it's over. They said that last week.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A worried parent speaking in a low confidential register. Intimate and very clear. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The elders say one more night and it's over. They said that last week.",
+      "seconds": 4.45,
+      "file_sha256": "82a084bdb6086dd6214a017b1cb789f6a7117b135af44e0a5d89640558856ce2",
+      "cue_sha256": "fdf8c81a51cde6c131321f2f442fadf82559db685914ae946b011c2066e4e303"
+    },
+    "bece3c407f4bbe33d5ad3f5c": {
+      "take": {
+        "actor": "eleni",
+        "voice": "alloy",
+        "text": "If you go north, there's a stone with a name scratched off it. Somebody worked hard at that.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A worried parent speaking in a low confidential register. Intimate and very clear. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "If you go north, there's a stone with a name scratched off it. Somebody worked hard at that.",
+      "seconds": 5.9,
+      "file_sha256": "4af6cd018c5438ed93deb0784c9c3490bc96b42565cb9de1beadf502f9c5e4f5",
+      "cue_sha256": "31d4576cec86ebd922a1166bddfddf25d8a7668c4f4a7f48c337e12022db36c4"
+    },
+    "03596e1934f16641b04627f2": {
+      "take": {
+        "actor": "thea",
+        "voice": "sage",
+        "text": "Everyone's buying for ten days and saying it's for two.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A brisk young sailor, open vowels and a soft rasp. You find it hard to admit a feeling. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Everyone's buying for ten days and saying it's for two.",
+      "seconds": 4.0,
+      "file_sha256": "5e099072f12d8fc9d1a3c0379d9bce133dd597e0b2ab8eafb0af14f802c8ea7b",
+      "cue_sha256": "aef10af52c9c17ac065c1b3e8379db7650c0482c11d7a67a709eb78bba284502"
+    },
+    "650af9844f9c39dccc6a1e63": {
+      "take": {
+        "actor": "thea",
+        "voice": "sage",
+        "text": "My boat hung off that lighthouse ring for nine nights. Something held the water up. I never said thank you.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A brisk young sailor, open vowels and a soft rasp. You find it hard to admit a feeling. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "My boat hung off that lighthouse ring for nine nights. Something held the water up. I never said thank you.",
+      "seconds": 8.8,
+      "file_sha256": "a7033d4822b1e33f504c23ce0acfe277c9541925c684bae639e6f7fa49cd2bbb",
+      "cue_sha256": "a16d263042cb2cb753d784f3b95eaa69741c361b6e8c89b34cf7cb3996b9e682"
+    },
+    "019641c8dba2bbeaa7d580b1": {
+      "take": {
+        "actor": "stavros",
+        "voice": "ballad",
+        "text": "Salt on the step again. I swept it at noon.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An older baker. Weathered, gruff and faintly incredulous. Dry comic timing. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Salt on the step again. I swept it at noon.",
+      "seconds": 4.1,
+      "file_sha256": "f63b2fab2d4fbceecec83abfdab0384f7cbb2641fd994cf00877bd321a9293e5",
+      "cue_sha256": "381c4f3cf9b8a9f537441917b9a28cea78f6abd3cd101f5e8cc73022dc9aaca3"
+    },
+    "a1b805492ce8e092a703e0a2": {
+      "take": {
+        "actor": "stavros",
+        "voice": "ballad",
+        "text": "Sisyphus had a rock. I have a step. I like to think we'd get on.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An older baker. Weathered, gruff and faintly incredulous. Dry comic timing. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Sisyphus had a rock. I have a step. I like to think we'd get on.",
+      "seconds": 6.15,
+      "file_sha256": "0bee2ab81ca3f946065237e49562dad60fd4fda7eb73dac5b2edcfc7559cdac5",
+      "cue_sha256": "e71c803bb7ad3cd1e1b04f9b768070db34fd18d15f85e257cef29cf20b38891c"
+    },
+    "d42d606884ba116a343402d3": {
+      "take": {
+        "actor": "stavros",
+        "voice": "ballad",
+        "text": "Nine tides ago there were fish in my oven. In it. And the walls still standing. Explain that.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An older baker. Weathered, gruff and faintly incredulous. Dry comic timing. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Nine tides ago there were fish in my oven. In it. And the walls still standing. Explain that.",
+      "seconds": 10.05,
+      "file_sha256": "b600aafeabbe6acee57188b5f340a47dcc98ca61e76f148a3ea196c188a7aca6",
+      "cue_sha256": "7b7c8171d3664b337b8b68b0f75fa12956f14741df1d515fbdfe086df566ed8a"
+    },
+    "0fee3c9bf523f7a79ff20058": {
+      "take": {
+        "actor": "daphne",
+        "voice": "shimmer",
+        "text": "The well's gone sweet again. It only does that when it's about to rain. Or when she's near.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An energetic water carrier, bright airy upper register, just a little out of breath. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The well's gone sweet again. It only does that when it's about to rain. Or when she's near.",
+      "seconds": 7.85,
+      "file_sha256": "c18ac0b6fc5029e62f74183ad453b15de8ddd10ba95780575ca801651e189738",
+      "cue_sha256": "4089796d2b5309b8660cbe88d938d27be35fe80db56a66b322755ca9b435cfa4"
+    },
+    "07a86315e929bd61ab95839a": {
+      "take": {
+        "actor": "daphne",
+        "voice": "shimmer",
+        "text": "Can't stop. If I put it down I'll never get it back up.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An energetic water carrier, bright airy upper register, just a little out of breath. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Can't stop. If I put it down I'll never get it back up.",
+      "seconds": 3.45,
+      "file_sha256": "e468d21b97c868f6a4e0dadfa593ef8ef9c2585403de0b187c2bfdb5f8e45058",
+      "cue_sha256": "da1f1712c19b995be056f0177edc59d886863c1214b4a3935139ad67db9336d1"
+    },
+    "c581b44e3d1f51f4b3a99d5a": {
+      "take": {
+        "actor": "daphne",
+        "voice": "shimmer",
+        "text": "Rainbow in the fountain takes gold drachmas now. Used to take copper. The gods have shareholders.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An energetic water carrier, bright airy upper register, just a little out of breath. An aside to someone passing on the waterfront. Everyday life with unease beneath it. Dry, light and conversational in one register. Pronounce drachmas as DRAHK-muhz, beginning with a clear DR as in drama.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Rainbow in the fountain takes gold drachmas now. Used to take copper. The gods have shareholders.",
+      "seconds": 8.7,
+      "file_sha256": "cc063a0e82174e78db045f53cf780800f89b83f07bfaef39f8949385dd233b9e",
+      "cue_sha256": "9e2d78ca09176f28cb7df6dcec10cda76d632beebc5238edb4a2069cd454414a"
+    },
+    "0014c760b945bcc53e4b8510": {
+      "take": {
+        "actor": "nikos",
+        "voice": "cedar",
+        "text": "Lamps up before dark. Not that it helps. It doesn't mind the light.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A watchful lamplighter. Quiet tenor, earnest and wary. Light clipped phrases. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Lamps up before dark. Not that it helps. It doesn't mind the light.",
+      "seconds": 4.75,
+      "file_sha256": "dd96527dfbb4536e3a58610bc75afcbdbae23e915e49e9899f611860dc937857",
+      "cue_sha256": "809bd9497150b7d2f4ce8f78910fad5fe61e93ef591e582e7eae2fcf0c0428c0"
+    },
+    "4947033cc8793ced03b7dc90": {
+      "take": {
+        "actor": "nikos",
+        "voice": "cedar",
+        "text": "If you hear humming on the north road, that's not me.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A watchful lamplighter. Quiet tenor, earnest and wary. Light clipped phrases. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "If you hear humming on the north road, that's not me.",
+      "seconds": 3.25,
+      "file_sha256": "e6b1c1ec6758a24f210908d227cee03be3b103a1904d77d326ab89d401040e2d",
+      "cue_sha256": "e3ce3827731e7453e112c78162bd1bef15975cc3ea46a63683143e94f75ba137"
+    },
+    "e452d1ca125b7bb701948435": {
+      "take": {
+        "actor": "nikos",
+        "voice": "cedar",
+        "text": "I asked the lighthouse to do the whole island. It said it had one job.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A watchful lamplighter. Quiet tenor, earnest and wary. Light clipped phrases. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I asked the lighthouse to do the whole island. It said it had one job.",
+      "seconds": 6.2,
+      "file_sha256": "782160add8f35ed9c71c03c6bd000c856552a0204093f1a3c012fe4645eba6a0",
+      "cue_sha256": "9ad1e9be7b86a54cd460f900a0977a71eed6f2ac024f2614739f3048fd4ac92e"
+    },
+    "35e8d4672640cb438e2da6af": {
+      "take": {
+        "actor": "kyra",
+        "voice": "sage",
+        "text": "So. The camp has sent us somebody young.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An elderly council leader. Measured, low and severe. A slight tremor through the dignity. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "So. The camp has sent us somebody young.",
+      "seconds": 4.25,
+      "file_sha256": "9c85d3e3a2b12ade20b77abbd1c3023338055e7534ac3b5a0858f08ad9dd0cb7",
+      "cue_sha256": "91bfe0a09f98f268d3aad0ea3204b393e6c659f7f01d41d371e8a5324a5f2e58"
+    },
+    "754ab361b7858d2948c4b97d": {
+      "take": {
+        "actor": "kyra",
+        "voice": "sage",
+        "text": "I expected someone taller. One always does.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An elderly council leader. Measured, low and severe. A slight tremor through the dignity. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I expected someone taller. One always does.",
+      "seconds": 4.0,
+      "file_sha256": "592c29753431780a56d4b65a211946c37fd887bc201412f8dc4f4158258ff97a",
+      "cue_sha256": "abe6548088b3128b52e521954bebaa68d48c5381863a5f5a43f52e5edac70b9f"
+    },
+    "4653f1b8e90f2f939a324dbd": {
+      "take": {
+        "actor": "kyra",
+        "voice": "sage",
+        "text": "Kill the creature. That is all you were asked to do.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An elderly council leader. Measured, low and severe. A slight tremor through the dignity. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Kill the creature. That is all you were asked to do.",
+      "seconds": 4.0,
+      "file_sha256": "2bed2f6ff248e5e0fa35bc91be255f59651d48bd824d4a3b3868a8ad0ba050ea",
+      "cue_sha256": "6e12aeb0b8d33598b881d2c2026cab3bba4ea31f9b6def55f2c7f9d0e164fd69"
+    },
+    "d34ded804ca59135bfd01bad": {
+      "take": {
+        "actor": "leandros",
+        "voice": "ash",
+        "text": "The council speaks with one voice on this. It is a dangerous animal.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An old councillor. Formal resonant bass, precise consonants. Fear under the certainty. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The council speaks with one voice on this. It is a dangerous animal.",
+      "seconds": 4.95,
+      "file_sha256": "5d694445bf8d8cc0277951cb16aebe607a001080c9b697a3c6a3f847b29beaba",
+      "cue_sha256": "00b095eb040c5a8545c2b7a4b4298184ee579e69d945f5e155500f8fd59e22ce"
+    },
+    "5a8713f439bbd9042ae6c470": {
+      "take": {
+        "actor": "leandros",
+        "voice": "ash",
+        "text": "A name? What name? There was never any name.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An old councillor. Formal resonant bass, precise consonants. Fear under the certainty. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "A name? What name? There was never any name.",
+      "seconds": 4.75,
+      "file_sha256": "594593cbba9283a4e9076824c8ebb99af5b530c3c06b06a62ff633008c9ab9c9",
+      "cue_sha256": "74c2d8e57e3d25ae969f0530cc113deb2c2c948903797a099a0f3a49143e1cfd"
+    },
+    "20130b07fa9c53f3c68ee5d1": {
+      "take": {
+        "actor": "orestis",
+        "voice": "cedar",
+        "text": "That's a proper blade. Celestial bronze. I used to work it. I don't now.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A tired old smith, very low gravel and breath. Long years of guilt, few words. An aside to someone passing on the waterfront. Everyday life with unease beneath it.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "That's a proper blade. Celestial bronze. I used to work it. I don't now.",
+      "seconds": 9.8,
+      "file_sha256": "35a246b1b44e96a9462575a484c189228edc31591727dec6886794c432eb7820",
+      "cue_sha256": "0bdce7f6aa9aef7b549001ef45f37cb77c58d8e1b9f12db95514780763276f24"
+    },
+    "d839d78e81c4c1ee4d37e9d5": {
+      "take": {
+        "actor": "orestis",
+        "voice": "cedar",
+        "text": "Good chain never breaks. People say that like it's a kindness.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A tired old smith, very low gravel and breath. Long years of guilt, few words. An aside to someone passing on the waterfront. Everyday life with unease beneath it. Let the word kindness land clearly, both syllables. One clear connected reading.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Good chain never breaks. People say that like it's a kindness.",
+      "seconds": 5.6,
+      "file_sha256": "a011fd6f7b989ebb0447107ad460478876bb8af10a83e4349d2b472e859859d9",
+      "cue_sha256": "6bc18c0ead5904f86f0c0456df29312b89e61df4e56aeeffb2deefb59edfa0a4"
+    },
+    "ae99af7ad626a16a9f4f4a45": {
+      "take": {
+        "actor": "dimos",
+        "voice": "echo",
+        "text": "Forty years, and I left the nets. She can have them. She's owed worse.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A fisherman in his late sixties. A deep salt-roughened murmur, patient, wry, unshowy. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Forty years, and I left the nets. She can have them. She's owed worse.",
+      "seconds": 6.4,
+      "file_sha256": "a0604f3f35438d965de883fecb6af7e560ef7f4be266d3ce2870c58906525f80",
+      "cue_sha256": "1e1e05c7f69ec81b7df22b5a0898eee3e1882692e3cf1852476fd639fd80c275"
+    },
+    "c1e441ae45539f89c63c550e": {
+      "take": {
+        "actor": "petra",
+        "voice": "marin",
+        "text": "I counted everyone twice. I'll count them again at midnight.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A sea captain. Low, sun-worn alto, practical and forthright, calling over one shoulder. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I counted everyone twice. I'll count them again at midnight.",
+      "seconds": 3.85,
+      "file_sha256": "3ef0361f1c949ef11363fde352d2fb372dbb2357ea19df2b63c118e2383b76ad",
+      "cue_sha256": "9a8a665a8b2f3190fb593f15945c4b8a65fc8c15a107e533e4d88334be4b4bf9"
+    },
+    "a18729f662acfc9a553d74b4": {
+      "take": {
+        "actor": "markos",
+        "voice": "verse",
+        "text": "Figs for sixty. Bread for forty. We'll manage.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Broad, easy midrange warmth, a quick joke from a porter busy hauling crates. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Figs for sixty. Bread for forty. We'll manage.",
+      "seconds": 4.05,
+      "file_sha256": "7c55a2d9b6372b631a464079ffe1b912bc7938b1d5be85805804a67e47e3fe21",
+      "cue_sha256": "b37aa7bf8e78e391107de7faf0dfd1766af6a617df052cbe66c816ce2cc675b5"
+    },
+    "6ad8ea7a1ec39b80b341687c": {
+      "take": {
+        "actor": "yanni",
+        "voice": "ash",
+        "text": "Her name is Thessa. I'm allowed to say that now. Thessa.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A youthful deckhand. Bright, light and impulsive, words tumbling out before you think. You have just left home with what you can carry. Hushed but urgent. Start with a clear Her. Both times, say Thessa with a soft TH like in thin. You can finally speak her name.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Her name is Thessa. I'm allowed to say that now. Thessa.",
+      "seconds": 5.65,
+      "file_sha256": "a4680d576f3b6fe9ebfa31a655bfb00ed13116e7daacbdafb9b60693d29eb142",
+      "cue_sha256": "ec4f8d915cf004ce5db95ed4d4f6cbf1ff847cb721e5dbff8c58efe760c3ec8a"
+    },
+    "18498024a4763c27a430af5f": {
+      "take": {
+        "actor": "lia",
+        "voice": "coral",
+        "text": "Tell her I've still got both of them.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. The youngest in the village. A small, high, clear voice, guileless and curious. Natural, no baby talk. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Tell her I've still got both of them.",
+      "seconds": 2.1,
+      "file_sha256": "931597831cd7d13574b8966753b33de805f60e251f2624668f21e5d7553ffae0",
+      "cue_sha256": "e425b6e3b3e99c0b54b71f4e83421d145b732d16d517a4238b626fd6c71c3df0"
+    },
+    "24ee8b587a122a726cb67880": {
+      "take": {
+        "actor": "irini",
+        "voice": "coral",
+        "text": "Nobody pays tonight. Eat something before you go in there.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A seasoned market trader. Rich, quick and generous with a laugh just behind the words. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Nobody pays tonight. Eat something before you go in there.",
+      "seconds": 4.4,
+      "file_sha256": "0c785339905dda658794684f3c5e6ca8bc3cdab55d0c22cf414867f498e8d917",
+      "cue_sha256": "73a38238fdf7cbdf314e5e9af5436a0bdfab44f69c92a5c51f8b606e8244932b"
+    },
+    "452af8a5b99663c5c08b6419": {
+      "take": {
+        "actor": "eleni",
+        "voice": "alloy",
+        "text": "I knew. We all knew a little. That's how it was done.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A worried parent speaking in a low confidential register. Intimate and very clear. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I knew. We all knew a little. That's how it was done.",
+      "seconds": 5.4,
+      "file_sha256": "30e7e2978cb24d0b38264735e2832e28fd8bb8844591decbd114aa5cc50c39ce",
+      "cue_sha256": "a38350f28b86e9ee4bf2426db9a8ece44253298af920a71cbcdebfc9fec222af"
+    },
+    "434099acd0c54337c06a1ce7": {
+      "take": {
+        "actor": "thea",
+        "voice": "sage",
+        "text": "Nine nights she held my boat. If you see her before we do, say Thea said thank you.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A brisk young sailor, open vowels and a soft rasp. You find it hard to admit a feeling. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Nine nights she held my boat. If you see her before we do, say Thea said thank you.",
+      "seconds": 7.7,
+      "file_sha256": "eeb4622fbdab67fd5d91faf1f0d675eb0c0888751538af4d9adb5881a4680d8c",
+      "cue_sha256": "f49958d256f2c08febe7a722f4b17cfe443ac8e2cd3577f1bd7489de28c8995b"
+    },
+    "c5b640198a605ce343765b8f": {
+      "take": {
+        "actor": "stavros",
+        "voice": "ballad",
+        "text": "The step will be a mess. Let it. I'll sweep the whole sea off it if I have to.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An older baker. Weathered, gruff and faintly incredulous. Dry comic timing. You have just left home with what you can carry. Hushed but urgent. Quick dry British understatement. Say step and sweep clearly and finish in the same register.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The step will be a mess. Let it. I'll sweep the whole sea off it if I have to.",
+      "seconds": 5.55,
+      "file_sha256": "ec760428d7b7fb047e84dcaa8414f5b4030cdcece1c825895102012c9a489cbe",
+      "cue_sha256": "4e1428f4ac4b0a48bf509863a63770a2377dd792dfbd9d87969446bf8b486a99"
+    },
+    "7f3a0bd91a9eedda1ac3551a": {
+      "take": {
+        "actor": "daphne",
+        "voice": "shimmer",
+        "text": "There's water here. Drink. It's from the Moonwell, it tastes like coins.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An energetic water carrier, bright airy upper register, just a little out of breath. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "There's water here. Drink. It's from the Moonwell, it tastes like coins.",
+      "seconds": 5.85,
+      "file_sha256": "11c989effa8d7f17d0af660e718056628d78a4876c653f802629ab0a8daa8a48",
+      "cue_sha256": "f11ecd3ce33b14dc9b801a580b43f9999d01b6c7521e05941f7d6258487d0a27"
+    },
+    "133ec0674230b582661f6257": {
+      "take": {
+        "actor": "nikos",
+        "voice": "cedar",
+        "text": "This way up. Keep left at the well. No, your left.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A watchful lamplighter. Quiet tenor, earnest and wary. Light clipped phrases. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "This way up. Keep left at the well. No, your left.",
+      "seconds": 4.9,
+      "file_sha256": "efab13d5a76f3ddd3c35b54a311c9747b31a49d367c2a3672ea5f4a2921d745b",
+      "cue_sha256": "8165c0d3dc5cd7a042dc99a5d0e80115e7ccd6f43252bb397805c9f583d6ad33"
+    },
+    "25c2e09e5f96959d0a6a5819": {
+      "take": {
+        "actor": "kyra",
+        "voice": "sage",
+        "text": "We were frightened. I have been calling it prudence for a very long time.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An elderly council leader. Measured, low and severe. A slight tremor through the dignity. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "We were frightened. I have been calling it prudence for a very long time.",
+      "seconds": 6.1,
+      "file_sha256": "710e12590bcd768af705a26269e4c3f48d729030007761a30c342507b7fdf0c3",
+      "cue_sha256": "43303eedff80f8eb4f4fc78ed6c78d0adf9b0be5f52c62801986e940bcaab03a"
+    },
+    "583f8831ea837fc043931c0c": {
+      "take": {
+        "actor": "leandros",
+        "voice": "ash",
+        "text": "We swore on the Styx. The river does not take excuses.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An old councillor. Formal resonant bass, precise consonants. Fear under the certainty. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "We swore on the Styx. The river does not take excuses.",
+      "seconds": 5.15,
+      "file_sha256": "3afa2350da0feebee0e535fb303e1386345c1a8750e189c57c7aa5cc3d8f8408",
+      "cue_sha256": "d0cce687ecd67a72622e5e588de1b3c474cff4da4098b12de3cad956b17488c3"
+    },
+    "41f760b443ff96a4b4e4f66e": {
+      "take": {
+        "actor": "orestis",
+        "voice": "cedar",
+        "text": "Four links in each. Strike the third, where I quenched it too fast. I knew. I left it.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A tired old smith, very low gravel and breath. Long years of guilt, few words. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Four links in each. Strike the third, where I quenched it too fast. I knew. I left it.",
+      "seconds": 9.45,
+      "file_sha256": "4d0799fe7e8a696447edffd78a4dd732547ccbba5293eb146028277e9d9270a5",
+      "cue_sha256": "3456d2587e9fc375acb0852b0381504a4f480c58235e3b56200b00ceb8216f2d"
+    },
+    "06ca93aa0cedfaa15054a200": {
+      "take": {
+        "actor": "orestis",
+        "voice": "cedar",
+        "text": "Break them. Please.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A tired old smith, very low gravel and breath. Long years of guilt, few words. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Break them. Please.",
+      "seconds": 3.85,
+      "file_sha256": "562d6286474aca1217ed3d98f14e4152d7b0c894f7c7f166b50dc56f0991aea5",
+      "cue_sha256": "a6b4d8555f90789f4e37b1be73f0d329125696a6121c6ed0b5e1e0b1c057455c"
+    },
+    "9eed1c08dc61d44d677f60a7": {
+      "take": {
+        "actor": "markos",
+        "voice": "verse",
+        "text": "Go. We've got each other up here.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Broad, easy midrange warmth, a quick joke from a porter busy hauling crates. You watch the storm from a hillside. Determination through fear.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Go. We've got each other up here.",
+      "seconds": 2.55,
+      "file_sha256": "02ea57aa9d13536c0571e6b616328895df59b220ab2b37d9668aa2def1127a98",
+      "cue_sha256": "5a3bc4bd2bbb9a87116c93dc0f7daff4c42fa6f5180bb2265ddd8fb4de29e8f4"
+    },
+    "05a02deba0631f34558a9aed": {
+      "take": {
+        "actor": "irini",
+        "voice": "coral",
+        "text": "I've got the little one. Go.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A seasoned market trader. Rich, quick and generous with a laugh just behind the words. You watch the storm from a hillside. Determination through fear.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I've got the little one. Go.",
+      "seconds": 2.8,
+      "file_sha256": "15c1302dc65e816474231ee5ab0dacbe948acbd9e2270e85d11cb2e83f8ff1fa",
+      "cue_sha256": "1bc8ca13de38a66767367cdd0390f488c55681d773cc575dcc912c9dd3b1dade"
+    },
+    "69a3c8570931f09319200b7d": {
+      "take": {
+        "actor": "nikos",
+        "voice": "cedar",
+        "text": "The lamp stays lit. That much I can do.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A watchful lamplighter. Quiet tenor, earnest and wary. Light clipped phrases. You watch the storm from a hillside. Determination through fear.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The lamp stays lit. That much I can do.",
+      "seconds": 3.2,
+      "file_sha256": "234f1037fbe15c08360d75cbf682e040f10686fd269dee94cbee23c992f86c56",
+      "cue_sha256": "1df21db4f3f780d32ea4357e3f1d270e801bea3935c1787286520b2936c8c73a"
+    },
+    "d7e21f616225c41cec1532b0": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "They want to put a statue up. I said absolutely not. I've been one.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, surprised laughter and dry wit, breathing easily, unguarded and human. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5",
+        "unbound": true
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "They want to put a statue up. I said absolutely not. I've been one.",
+      "seconds": 7.2,
+      "file_sha256": "323664b362026d20fadce671ba2145f7ce5d2fb8654664d324ee759a966f69cc",
+      "cue_sha256": "4f55d92ee43f97f92b42a56bbfc4e1d5556051fe9176b5e630238e53ee69e315"
+    },
+    "030745fb759510bf51340442": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "I'm going to find pancakes. Nine nights of dreams, all pancakes. The sea has very little in the way of syrup.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, surprised laughter and dry wit, breathing easily, unguarded and human. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5",
+        "unbound": true
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I'm going to find pancakes. Nine nights of dreams, all pancakes. The sea has very little in the way of syrup.",
+      "seconds": 10.35,
+      "file_sha256": "f2c0bb6df172178687480e4e542d2ad7af65fc63c5b8fce1387a4cf1208fb68b",
+      "cue_sha256": "13596ec5388520a98ac0c426d998d1a009dbb02d92563ffe143b1b339e0cbc94"
+    },
+    "d97e30f6f780216a4f6cbf42": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "I'd have been fine, you know. In another hundred years or so.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, surprised laughter and dry wit, breathing easily, unguarded and human. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5",
+        "unbound": true
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I'd have been fine, you know. In another hundred years or so.",
+      "seconds": 5.35,
+      "file_sha256": "c7487606cfdcb9a089ea47beadb0f68399bc122960e135091f4c733dd969aec9",
+      "cue_sha256": "aa3d5cb32ef145b11dc179a29173507bc415634a373459a5dc91a8ea8c694b31"
+    },
+    "153cb187c5c41845a1051739": {
+      "take": {
+        "actor": "markos",
+        "voice": "verse",
+        "text": "Cedar for the keel. She said she's never had one of her own.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Broad, easy midrange warmth, a quick joke from a porter busy hauling crates. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Cedar for the keel. She said she's never had one of her own.",
+      "seconds": 3.9,
+      "file_sha256": "66fc9e681553e0abc54f8347a2422141a3d1f9592c99b4a065dcf0ae9cf19af2",
+      "cue_sha256": "9c5d41972068d537722ff90a5be98f2ff72fcd6b178a026d5a2cce171bd6a903"
+    },
+    "0a1207cdcf3ed77dd78b78d4": {
+      "take": {
+        "actor": "petra",
+        "voice": "marin",
+        "text": "Hold that plank. No, like you mean it. This one's for Thessa.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A sea captain. Low, sun-worn alto, practical and forthright, calling over one shoulder. The town is flooded but everyone lives. Tired wonder, a little smile. A clear aspirated H on Hold. Pronounce the name THESS-uh with the TH from thin. She matters to you.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Hold that plank. No, like you mean it. This one's for Thessa.",
+      "seconds": 5.45,
+      "file_sha256": "4710174eab84f6c0742cf413dd766f74516c94f7b08d0204389e8301661e710a",
+      "cue_sha256": "8f9fc5622b43055a216744fa45d02b89b0614fd48e714c0ccb2e1f7c41a4a474"
+    },
+    "6b21c6bccbe64ec6548bf52e": {
+      "take": {
+        "actor": "orestis",
+        "voice": "cedar",
+        "text": "Nails. Only nails. I'll never draw another chain.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A tired old smith, very low gravel and breath. Long years of guilt, few words. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Nails. Only nails. I'll never draw another chain.",
+      "seconds": 5.8,
+      "file_sha256": "948d7cff413c10cbafc01dc00edafd607d0ecd7d12198626046c91d056fbc86f",
+      "cue_sha256": "2d3f153aa78fffca14f11fffc4cf5a33b24af07e19ea4cb9f16f5ebec61dcb29"
+    },
+    "dcff15d558abcd6a22f4717a": {
+      "take": {
+        "actor": "orestis",
+        "voice": "cedar",
+        "text": "She looked at my hands and asked if they hurt. That's all she asked.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A tired old smith, very low gravel and breath. Long years of guilt, few words. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She looked at my hands and asked if they hurt. That's all she asked.",
+      "seconds": 5.4,
+      "file_sha256": "e38d52763bda6765eac4b8caf0406e5bb1aad4aecaf0cee24c3b16d6fc9ea65b",
+      "cue_sha256": "17da1a63b9af69d1535ebc5473a477ed3cc68a8a1d84c09571c0f4350efadae1"
+    },
+    "a2bdd70d5cb4526594439fb6": {
+      "take": {
+        "actor": "yanni",
+        "voice": "ash",
+        "text": "The bow goes that way! I've been waiting my whole life to be right about something.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A youthful deckhand. Bright, light and impulsive, words tumbling out before you think. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The bow goes that way! I've been waiting my whole life to be right about something.",
+      "seconds": 5.85,
+      "file_sha256": "81355c9fac2791bf3138b5e632cbf66fcf25bd3e4111a0087d8edfd00db6a64d",
+      "cue_sha256": "826b922511b3f36e139b40324766f497449c6d9dfaa985ad771ae605638b9d16"
+    },
+    "d9a486cbc1f704a0fc1e77e3": {
+      "take": {
+        "actor": "lia",
+        "voice": "coral",
+        "text": "She waved first. She always waves first.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. The youngest in the village. A small, high, clear voice, guileless and curious. Natural, no baby talk. The town is flooded but everyone lives. Tired wonder, a little smile. A delighted little smile. Repeat the word first exactly the same both times. Read with a light American accent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She waved first. She always waves first.",
+      "seconds": 3.65,
+      "file_sha256": "bbed7fb8880e5a80d6ffd9290540e283b70df10077a7d8521e04138a4f73eec2",
+      "cue_sha256": "eac823e43b54945f95d4639b0b4461bfccc74f1b309548c8c07f8183c3d1420d"
+    },
+    "63d5715666f3b738bea0a086": {
+      "take": {
+        "actor": "eleni",
+        "voice": "alloy",
+        "text": "The house can dry. Look at her face.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A worried parent speaking in a low confidential register. Intimate and very clear. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The house can dry. Look at her face.",
+      "seconds": 3.25,
+      "file_sha256": "4780afc4cbae0583fbb80d35c42219a9fb13116e0b7a3774be062685c8fb42ff",
+      "cue_sha256": "4e5b1a4671cc63fb067381655f8207730c60faeec2285afa2c4c7821d024ae01"
+    },
+    "fe0d9bbc4336d02a0b61e85a": {
+      "take": {
+        "actor": "dimos",
+        "voice": "echo",
+        "text": "Net for a daughter of Poseidon. What does she even catch? Anything she likes.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A fisherman in his late sixties. A deep salt-roughened murmur, patient, wry, unshowy. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Net for a daughter of Poseidon. What does she even catch? Anything she likes.",
+      "seconds": 6.1,
+      "file_sha256": "f13466ff3bad5c511d2801599d5ffd00178bf4008ec2a083660713d07c6137d6",
+      "cue_sha256": "88e5abe19180d49562d26dc379dc95f4ea21ffa60ae2b68b9d21af60646bc97a"
+    },
+    "efdc80238df2e990e08387c3": {
+      "take": {
+        "actor": "thea",
+        "voice": "sage",
+        "text": "I said it to her face. Thank you. She laughed. It rained a bit.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A brisk young sailor, open vowels and a soft rasp. You find it hard to admit a feeling. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I said it to her face. Thank you. She laughed. It rained a bit.",
+      "seconds": 5.75,
+      "file_sha256": "733fb369d7e312751a1df45795b5934ee028dce4eb2c87de07a67559a112d8e9",
+      "cue_sha256": "b5c0e4aa57933f881736a5f95fa88053230ec58ab8c6d84c9893db645dfae5a1"
+    },
+    "209dcdef732a7cb3c29f14e5": {
+      "take": {
+        "actor": "daphne",
+        "voice": "shimmer",
+        "text": "Carrying water through water. My mother would weep.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An energetic water carrier, bright airy upper register, just a little out of breath. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Carrying water through water. My mother would weep.",
+      "seconds": 4.4,
+      "file_sha256": "147c3927a7928f161e9cc554503939801039c6db26b3d44be0ae2e0995a12dfe",
+      "cue_sha256": "83ca5fc4197c5a5f7436359f51fcf5121639e25faa7d4edf691b03ab76378899"
+    },
+    "ae9bc35b09eb90df2a519c95": {
+      "take": {
+        "actor": "stavros",
+        "voice": "ballad",
+        "text": "Don't say it. A man can sweep the sea if he wants to.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An older baker. Weathered, gruff and faintly incredulous. Dry comic timing. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Don't say it. A man can sweep the sea if he wants to.",
+      "seconds": 5.0,
+      "file_sha256": "a710f454665c85655ff4f52be968773234dc4afa893c0c6d98c7c5d0a84ed7f3",
+      "cue_sha256": "98e9691556f3da0282345766911e7c551cf5d7e7673deda2893ad4e5bc8476b4"
+    },
+    "9dd0eb16dd641516a01bb3cf": {
+      "take": {
+        "actor": "irini",
+        "voice": "coral",
+        "text": "Stall's gone to Crete, I think. Have an apple, it floated back.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A seasoned market trader. Rich, quick and generous with a laugh just behind the words. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Stall's gone to Crete, I think. Have an apple, it floated back.",
+      "seconds": 5.15,
+      "file_sha256": "19b4fd55914c0d2c1e2d6320015fe6a99e9d6ec959d3f31930011f17b28fdf3e",
+      "cue_sha256": "139a9b23337984a9436dd838f1b4bba11ebbfe236ae77901d9e5e52b1ab92aef"
+    },
+    "8aeaa5fefd6b6e967ee04158": {
+      "take": {
+        "actor": "nikos",
+        "voice": "cedar",
+        "text": "No lamps this morning. Look at it. Who'd want one?",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A watchful lamplighter. Quiet tenor, earnest and wary. Light clipped phrases. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "No lamps this morning. Look at it. Who'd want one?",
+      "seconds": 4.25,
+      "file_sha256": "7c4b81ee085fd43f2260e26cbda32fd61784b2ae8d6d389588c3b37bda88b9ab",
+      "cue_sha256": "c1acabb5dc3994cca9f6fab7ea38620520370a63873d5b73ef769261a6f7aa17"
+    },
+    "fa518a32f4101490239ad820": {
+      "take": {
+        "actor": "kyra",
+        "voice": "sage",
+        "text": "The river came for my oath in the night. I am told I will not sail again. It is less than I earned.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An elderly council leader. Measured, low and severe. A slight tremor through the dignity. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The river came for my oath in the night. I am told I will not sail again. It is less than I earned.",
+      "seconds": 10.65,
+      "file_sha256": "2df377931522c79db8294c67143113326d4288bb5867fc7db600048f93e1983e",
+      "cue_sha256": "3e9e3468a81b18e64af959f11887c7aae5645c3e5dbd092ebc2d870737f5d0e0"
+    },
+    "d601a87d85157def7285273b": {
+      "take": {
+        "actor": "leandros",
+        "voice": "ash",
+        "text": "I carved her name back into the stone. My letters are not what they were.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An old councillor. Formal resonant bass, precise consonants. Fear under the certainty. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I carved her name back into the stone. My letters are not what they were.",
+      "seconds": 7.15,
+      "file_sha256": "6e90d9f7989004cc30ae409d97571644e8a02a9e791265d1dd7bf900ecdb7e68",
+      "cue_sha256": "d3b339fc5d9f11bddd9a4a87d13df9f0e918a82b3ae3fc6ac6c6cc18458331a9"
+    },
+    "4885c849142f41bd48016d32": {
+      "take": {
+        "actor": "petra",
+        "voice": "marin",
+        "text": "It'll hold for a generation. That's what everyone keeps saying.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A sea captain. Low, sun-worn alto, practical and forthright, calling over one shoulder. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "It'll hold for a generation. That's what everyone keeps saying.",
+      "seconds": 3.65,
+      "file_sha256": "6e418e0dd772dd1545d45d912348c79c6d64d6b0698f2b20c5b6e9cbac990503",
+      "cue_sha256": "658cb41a6d3a2b1465a88ef9cbb6fb9907c03df35371f20a380001966c5e4826"
+    },
+    "94b4c9024eb70085a5568988": {
+      "take": {
+        "actor": "yanni",
+        "voice": "ash",
+        "text": "There's coral growing in the shape of a hand. I'm not going to tell anyone where.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A youthful deckhand. Bright, light and impulsive, words tumbling out before you think. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "There's coral growing in the shape of a hand. I'm not going to tell anyone where.",
+      "seconds": 6.0,
+      "file_sha256": "a4c7f4941b1b296bbaf26446f2a962f1ca962e688a166bbc511252f3ccb43eaa",
+      "cue_sha256": "7f558e83b6b90e81117ff019e8ec0e356814a88c64e5bb3e0c1e8c8b2abf1878"
+    },
+    "a4e3f3b285f4f6ae7da27062": {
+      "take": {
+        "actor": "lia",
+        "voice": "coral",
+        "text": "She isn't waving back.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. The youngest in the village. A small, high, clear voice, guileless and curious. Natural, no baby talk. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She isn't waving back.",
+      "seconds": 1.65,
+      "file_sha256": "75b18829b75d19488f4843f214933eb16a8e986355a8d43fb7e5edc1f070d132",
+      "cue_sha256": "918858c7d686b5b9905e6e0b0d7070dbef490aeea83a4decee9ac21beff92cd4"
+    },
+    "241c183dfcbe842687317617": {
+      "take": {
+        "actor": "eleni",
+        "voice": "alloy",
+        "text": "What do I tell her? She keeps asking when the lady's coming.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A worried parent speaking in a low confidential register. Intimate and very clear. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "What do I tell her? She keeps asking when the lady's coming.",
+      "seconds": 5.55,
+      "file_sha256": "233f9be42ed1926e2cc4f4ade23561011cf30c14950f38ba2b5c4a3c64eca0fb",
+      "cue_sha256": "d700a942a6539e612863e02e48269f34c1181ab311fe12d73b29f8b4818e5b03"
+    },
+    "f7d389e012207e324be941f8": {
+      "take": {
+        "actor": "dimos",
+        "voice": "echo",
+        "text": "Good fishing on a reef. Gods forgive me, that was my first thought.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A fisherman in his late sixties. A deep salt-roughened murmur, patient, wry, unshowy. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Good fishing on a reef. Gods forgive me, that was my first thought.",
+      "seconds": 5.7,
+      "file_sha256": "6ceda6fbde3ea1fdee44d9594d5e1c0b1471c5128b46759ccf7193eeefbcff8e",
+      "cue_sha256": "296d12ac672cbb0eb601d9e9da568180e8f1f697d86cb3105c16ff19b2d37aef"
+    },
+    "79189e42afb2669fb4ec2d37": {
+      "take": {
+        "actor": "markos",
+        "voice": "verse",
+        "text": "The boats can go out. Nobody's asked to.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Broad, easy midrange warmth, a quick joke from a porter busy hauling crates. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The boats can go out. Nobody's asked to.",
+      "seconds": 3.15,
+      "file_sha256": "012c740a54718f157d94aea8bec7ea1a3c5d08b7adb07cad3f3fa8f7ea635e8e",
+      "cue_sha256": "f78752621692a38d085efd05b74873f1946242735f5c4c2b45914c6237ff0969"
+    },
+    "d379f56484cee90cb8b01923": {
+      "take": {
+        "actor": "thea",
+        "voice": "sage",
+        "text": "I never said thank you. I had nine tides to say it.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A brisk young sailor, open vowels and a soft rasp. You find it hard to admit a feeling. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I never said thank you. I had nine tides to say it.",
+      "seconds": 5.45,
+      "file_sha256": "4ab5cbc96cba431397230b5f9beb45b3a8a435867162bb3d3f8b374e89024af3",
+      "cue_sha256": "bf0e95afa9696b2e924169398613fbe660b5442d63619682e885d8ec9286b1c0"
+    },
+    "bc7103947355b38e7db5b589": {
+      "take": {
+        "actor": "irini",
+        "voice": "coral",
+        "text": "You did what we asked. That's the worst of it.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A seasoned market trader. Rich, quick and generous with a laugh just behind the words. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You did what we asked. That's the worst of it.",
+      "seconds": 3.4,
+      "file_sha256": "fd233fd894cf9e1efa08fc33c9c8bc3361aa0f121d948691b94c37f9eeb5a3cc",
+      "cue_sha256": "42f182b0eb0e60d9d5cfb2711e161f23969d8e487b625d43e6b611149936c8aa"
+    },
+    "c9d45089041939ae45b09bd8": {
+      "take": {
+        "actor": "stavros",
+        "voice": "ballad",
+        "text": "The step's dry. I'd give anything for it not to be.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An older baker. Weathered, gruff and faintly incredulous. Dry comic timing. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The step's dry. I'd give anything for it not to be.",
+      "seconds": 4.7,
+      "file_sha256": "9040bf59ed7b299f7219affc09cc818e78a9e886e1c40aa292a501534ba30e1e",
+      "cue_sha256": "aaae2a96a2d079f6353beab94923d32f1d9bc34e20cbe2f21f855729936f2d34"
+    },
+    "31eef49cd309417462408ddb": {
+      "take": {
+        "actor": "daphne",
+        "voice": "shimmer",
+        "text": "The well's gone flat. It's only water now.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An energetic water carrier, bright airy upper register, just a little out of breath. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The well's gone flat. It's only water now.",
+      "seconds": 3.65,
+      "file_sha256": "04aadcb3ed118062b2d483a7abddb636c61f15f47df697ad63d88c69050b89d1",
+      "cue_sha256": "7b914cf6ba2acc15fec8434c76e29e0f75e0e7c0f1362a2852f232980f7048de"
+    },
+    "09158beb92e0245f51818fdc": {
+      "take": {
+        "actor": "nikos",
+        "voice": "cedar",
+        "text": "Ione won't let me put the lighthouse out. Not today.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A watchful lamplighter. Quiet tenor, earnest and wary. Light clipped phrases. The pier is dry. Quiet grief in a near murmur, no crying. Speak the opening name as three syllables eye-OH-nee, connected as a single name. Light, low and steady. Pause before the last two words.",
+        "model": "gpt-audio-1.5",
+        "reading": "Eye-oh-nee won't let me put the lighthouse out. Not today."
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Ione won't let me put the lighthouse out. Not today.",
+      "seconds": 3.85,
+      "file_sha256": "7a0f52f3bb6e16cff7a3fa3a3788d384c3ed8d0b6ed5d162ac8af230fc1ce928",
+      "cue_sha256": "872eb7bf4fd7a3a4ab45e149c3d4c6f385d838766d2760addb0f4a1bfe140920"
+    },
+    "5e8a219f60f99f47bceb1d60": {
+      "take": {
+        "actor": "kyra",
+        "voice": "sage",
+        "text": "It is done, then. I thought it would feel like safety.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An elderly council leader. Measured, low and severe. A slight tremor through the dignity. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "It is done, then. I thought it would feel like safety.",
+      "seconds": 6.2,
+      "file_sha256": "3dc29ce30e17989c2c7616907d039a04d9001a34574ea214ffa2e8e25c85903f",
+      "cue_sha256": "a595645d31f4fd422c1373bb278f327a5b093b609d76b5be30fdba8f928a794b"
+    },
+    "9c2c8c3f654babe00099a462": {
+      "take": {
+        "actor": "leandros",
+        "voice": "ash",
+        "text": "We will put up a stone. We are very good at stones.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An old councillor. Formal resonant bass, precise consonants. Fear under the certainty. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "We will put up a stone. We are very good at stones.",
+      "seconds": 5.1,
+      "file_sha256": "d7dcc8a91309a4d6b43c93c018edcadc9f7a253096f4d6f1928fd6ac41a57fa7",
+      "cue_sha256": "76528f82c516c87094f15e4524479db2cac73b0142d7401ffbdcc2c6cfe8cd98"
+    },
+    "f8089ac496c081f702ee2309": {
+      "take": {
+        "actor": "orestis",
+        "voice": "cedar",
+        "text": "I heard them break from here. All four. I know the sound.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A tired old smith, very low gravel and breath. Long years of guilt, few words. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I heard them break from here. All four. I know the sound.",
+      "seconds": 6.4,
+      "file_sha256": "f04e1b3d08c95bf15984e7559d6fba89f31ba0d21bc0004e3ec069db5a9e6350",
+      "cue_sha256": "9d0d597906016f941dda0b1f0d075d7b8ced75480ae257c91e5b2dc0c52db1fa"
+    },
+    "d05a60c331d1dfde62b6dfa2": {
+      "take": {
+        "actor": "markos",
+        "voice": "verse",
+        "text": "Easy! Point that somewhere else.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Broad, easy midrange warmth, a quick joke from a porter busy hauling crates. A blade flashes near you. One short instinctive shout of alarm.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Easy! Point that somewhere else.",
+      "seconds": 2.45,
+      "file_sha256": "90e027df5762c3bfe8894f9a3d38478e3867133dda07f796921776b83c3b3605",
+      "cue_sha256": "17dfe88a4badd47ae9c5a9f6149f472ddec0e1deaecf0bd4069ccff5cfe6e0db"
+    },
+    "aa98c9cf172e4b996066b46b": {
+      "take": {
+        "actor": "petra",
+        "voice": "marin",
+        "text": "Not in the lanes!",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A sea captain. Low, sun-worn alto, practical and forthright, calling over one shoulder. A blade flashes near you. One short instinctive shout of alarm.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Not in the lanes!",
+      "seconds": 2.0,
+      "file_sha256": "7444a2126c4bb26a6e2b80c03fe1a77a88a926f032b934c7640c76bebec6375f",
+      "cue_sha256": "2e839f3fb217fb525c8c43eb4756a340a85f32f4c9e644875b6dc25e99c4333a"
+    },
+    "6e793cdd675638912516eb10": {
+      "take": {
+        "actor": "yanni",
+        "voice": "ash",
+        "text": "Gods, warn a person.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A youthful deckhand. Bright, light and impulsive, words tumbling out before you think. A blade flashes near you. One short instinctive shout of alarm.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Gods, warn a person!",
+      "seconds": 2.0,
+      "file_sha256": "bdf446f07826bb6e360cc288b1df34e3e6542d60bfc50baff9ae429e11eed338",
+      "cue_sha256": "9c850cafe35de03abb79ebbe135721c5d65b52a3af58f35eaface71573182d9b"
+    },
+    "895d4acfc6d12008e13a3de2": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "You said nobody breaks an oath on the Styx. I'm not cross. I believed it too.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, surprised laughter and dry wit, breathing easily, unguarded and human. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5",
+        "unbound": true
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You said nobody breaks an oath on the Styx. I'm not cross. I believed it too.",
+      "seconds": 6.15,
+      "file_sha256": "e8c4c0b50e7ebe8e9036f816bf4ffefad6fdf3c816c184b1581881c807193787",
+      "cue_sha256": "b55ad2bc65215b87ef86ea4c3be11d9495984265b4ccf68e16f99ee9b9c40ecd"
+    },
+    "1c4e1c32b90d7115f7a59ae6": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "Get it in writing, you said. On something heavy. It was the only honest thing left on this island.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, surprised laughter and dry wit, breathing easily, unguarded and human. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5",
+        "unbound": true
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Get it in writing, you said. On something heavy. It was the only honest thing left on this island.",
+      "seconds": 10.55,
+      "file_sha256": "880a4ee7a4c39b32aff20dd268c8f0c70bc5eed7b92adbb4c7170e82a90e39b9",
+      "cue_sha256": "e91663cd72ea8b8f1a83bd602f09f0f06d4449718f1da7734a927abc84d34fe3"
+    },
+    "37f826c163e2a1402b46a65e": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "You said you'd come back and check. Bit late. I'll allow it.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, surprised laughter and dry wit, breathing easily, unguarded and human. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5",
+        "unbound": true
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You said you'd come back and check. Bit late. I'll allow it.",
+      "seconds": 5.3,
+      "file_sha256": "c1918e9114eddefa2a39d7a96fcea106512bef5123e8fc5dcd062d24a8e554cc",
+      "cue_sha256": "3f917e6b65eeeef5ebe9b280fb33c05e45cb239448f8a288d1e37529f8b8bccf"
+    },
+    "ffc1c6c5d21f28acd466ab1b": {
+      "take": {
+        "actor": "kyra",
+        "voice": "sage",
+        "text": "I told them all of it. Nobody threw anything. I rather wish they had.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An elderly council leader. Measured, low and severe. A slight tremor through the dignity. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I told them all of it. Nobody threw anything. I rather wish they had.",
+      "seconds": 7.1,
+      "file_sha256": "1bc68bc9dfffbe340a24c600dcb70fed8cefeeed72712cecef62de6c9c5e38d2",
+      "cue_sha256": "1ca80f1462d1c3f7ef663027c7ece9dcd1e94ac0cfc21639d4c9473f94c594fe"
+    },
+    "960b22d2a5bc2a8cef818610": {
+      "take": {
+        "actor": "leandros",
+        "voice": "ash",
+        "text": "Eleni asked me if I sleep. I said yes. That was the worst bit.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An old councillor. Formal resonant bass, precise consonants. Fear under the certainty. You have just left home with what you can carry. Hushed but urgent. A quiet, rueful admission. Keep the voice close and level. Give the last word bit a clear voiced B as in boat.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Eleni asked me if I sleep. I said yes. That was the worst bit.",
+      "seconds": 5.9,
+      "file_sha256": "2bf2583d1f08df7f29b4ec0e609f4b12273c3db497c3ef25d4edfe14188064d2",
+      "cue_sha256": "e94bce909e919c17b52e6310097610e8334cbc68dc3f62103541785326ed026c"
+    },
+    "c3b31253bfe6ee21e4429fc2": {
+      "take": {
+        "actor": "petra",
+        "voice": "marin",
+        "text": "One short. Gods. Nine tides I've been one short. I'll shout the count from the ridge. She'll hear her name in it.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A sea captain. Low, sun-worn alto, practical and forthright, calling over one shoulder. You have just left home with what you can carry. Hushed but urgent. A stunned first breath. Resolve grows in your voice. Say shout clearly, rhyming with out, and land the final T.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "One short. Gods. Nine tides I've been one short. I'll shout the count from the ridge. She'll hear her name in it.",
+      "seconds": 10.35,
+      "file_sha256": "752c6fb1e25751262cbdfb21d1cb897bd50ea65b7af863853c8bc56dbd0d23f3",
+      "cue_sha256": "ec3ac3b3ab362d93ea8835a6abf3f9c634af430a8021dc12e08d64a5ac0def19"
+    },
+    "a23afae560f8eacbaffdbb69": {
+      "take": {
+        "actor": "thea",
+        "voice": "sage",
+        "text": "From here? She'd hear me? ...I've got quite a loud voice, actually. I sell fish.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A brisk young sailor, open vowels and a soft rasp. You find it hard to admit a feeling. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "From here? She'd hear me? ...I've got quite a loud voice, actually. I sell fish.",
+      "seconds": 7.9,
+      "file_sha256": "22c5151164caa3c10684e9a998a7da03b661e8f4120a3da3ff71ae22847b6b3f",
+      "cue_sha256": "cbdde2a49462cfdaa7bff37f6228eeb0edc5999d05f2504df1a827eee3125154"
+    },
+    "e2602c924a8928b6516809ab": {
+      "take": {
+        "actor": "yanni",
+        "voice": "ash",
+        "text": "Right. Right! I'm going to be so loud. I'm going to be embarrassing.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A youthful deckhand. Bright, light and impulsive, words tumbling out before you think. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Right. Right! I'm going to be so loud. I'm going to be embarrassing.",
+      "seconds": 6.65,
+      "file_sha256": "c2a193dcd11e32673e24b1df70b63f47445882ca95373d7201685ee99e680ace",
+      "cue_sha256": "e70fca9a925334fc552692eb71158ce135accf905635900b2b19dd12f1f70e66"
+    },
+    "8efba24062e510d357340a7e": {
+      "take": {
+        "actor": "dimos",
+        "voice": "echo",
+        "text": "She told you that? She remembers that? Well. Then she's owed a proper apology, at volume.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A fisherman in his late sixties. A deep salt-roughened murmur, patient, wry, unshowy. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She told you that? She remembers that? Well. Then she's owed a proper apology, at volume.",
+      "seconds": 7.75,
+      "file_sha256": "c4211b56bfc6d8a51c68d2ef3606427ef5c0c3d88b6bd107fe4af45709219bf3",
+      "cue_sha256": "7e601151a4710ef1aad9fd96336a2bd28bfe4e753c633dad6b1a0e1ec638b3cd"
+    },
+    "b23e5d0621c6e2070c5e2d40": {
+      "take": {
+        "actor": "orestis",
+        "voice": "cedar",
+        "text": "I said it so quietly. I've got a hammer and an anvil's worth of voice, and I said it like a mouse. Not tonight. I'll strike the rail when it's time. She'll know the sound. It's the sound of something breaking.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A tired old smith, very low gravel and breath. Long years of guilt, few words. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I said it so quietly. I've got a hammer and an anvil's worth of voice, and I said it like a mouse. Not tonight. I'll strike the rail when it's time. She'll know the sound. It's the sound of something breaking.",
+      "seconds": 15.3,
+      "file_sha256": "8bce55f146ced5afc8820c2b97ba52b20e7d1ca8e44fe0e40b4f04c0a59fd720",
+      "cue_sha256": "abf68aa0c8377b424b72770179e261063a1e542bebb58c8c9fa263b8fa396f15"
+    },
+    "2eedd08b9dacdef5b51cdd68": {
+      "take": {
+        "actor": "lia",
+        "voice": "coral",
+        "text": "You have to give it BACK, though. Say it's from Lia. She'll know. She waved first.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. The youngest in the village. A small, high, clear voice, guileless and curious. Natural, no baby talk. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You have to give it BACK, though. Say it's from Lia. She'll know. She waved first.",
+      "seconds": 6.2,
+      "file_sha256": "aa02d3f05de3478694b9cc1acc93684630050cb1abb1493df63147748d2da583",
+      "cue_sha256": "e23b701aa9011b0585eadeabf3416d4b7524552dddab76ef24c48eea533f3684"
+    },
+    "5d0fafc654cc26e73a1347f3": {
+      "take": {
+        "actor": "kyra",
+        "voice": "sage",
+        "text": "I say it every morning now, at the bell. What we did. Stavros has asked if I could do it a little later.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An elderly council leader. Measured, low and severe. A slight tremor through the dignity. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I say it every morning now, at the bell. What we did. Stavros has asked if I could do it a little later.",
+      "seconds": 9.55,
+      "file_sha256": "69deaddc4b283c9e6612666c2eb032007eef9555454d50820629f255920dd28d",
+      "cue_sha256": "bfa26f4f675e9f5eac8b94ff1bcf98370c2bc4a6dd575548ad4d264c4c432c3f"
+    },
+    "573e28402c2ca019117586bf": {
+      "take": {
+        "actor": "leandros",
+        "voice": "ash",
+        "text": "The bell has its tongue back. I had it in a drawer. I had it in a drawer.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An old councillor. Formal resonant bass, precise consonants. Fear under the certainty. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "The bell has its tongue back. I had it in a drawer. I had it in a drawer.",
+      "seconds": 6.2,
+      "file_sha256": "abdbcf10375950e771a2e39c44c4c7281044a0b29b3968c5b7bd7cde5c88244a",
+      "cue_sha256": "13e472878c6fa3abca4098ec77caf05ff7a062fa3f3ac08197b0c6534c0e0771"
+    },
+    "6d873144e55b1ebed02591bc": {
+      "take": {
+        "actor": "lia",
+        "voice": "coral",
+        "text": "She gave it back! It's a bit salty. I'm never washing it.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. The youngest in the village. A small, high, clear voice, guileless and curious. Natural, no baby talk. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She gave it back! It's a bit salty. I'm never washing it.",
+      "seconds": 6.1,
+      "file_sha256": "4059eb49082f9c25f14290ba2ec9144cbb31dacbad28eba1a78782a2e939616e",
+      "cue_sha256": "b0f95cfb9b54a677782ee213a2b103433b023ed4851a0b35078fadcf3e854c2b"
+    },
+    "3306fd267c78803c28499891": {
+      "take": {
+        "actor": "yanni",
+        "voice": "ash",
+        "text": "She said \"Hello, Yanni.\" Just like that. I had to go and stand behind the boat for a bit.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A youthful deckhand. Bright, light and impulsive, words tumbling out before you think. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She said \"Hello, Yanni.\" Just like that. I had to go and stand behind the boat for a bit.",
+      "seconds": 7.55,
+      "file_sha256": "3ff6b1ed519f88b41295c296c734bc647eca339360541d110a89138188267226",
+      "cue_sha256": "5a36b168fc680b3aded225ce4db8e57248ed29983e9b4e10dd80a36d8415117d"
+    },
+    "14c02d5afc4b9c7b86a42892": {
+      "take": {
+        "actor": "petra",
+        "voice": "marin",
+        "text": "Fifteen. I've counted twice. I'm going to count again, because I like how it ends.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A sea captain. Low, sun-worn alto, practical and forthright, calling over one shoulder. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Fifteen. I've counted twice. I'm going to count again, because I like how it ends.",
+      "seconds": 5.8,
+      "file_sha256": "5461583f2cf363369550ed6a433283ce0121c6fc67f492be352f017c27b635ab",
+      "cue_sha256": "f00f1f780cbf5dbed77bc6ebba1374084fd6da3fd6d2db7e1088435540a3198a"
+    },
+    "2af14d04afbd50fd45e5ab72": {
+      "take": {
+        "actor": "dimos",
+        "voice": "echo",
+        "text": "She's offered to teach me to swim. At my age. I start Tuesday.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A fisherman in his late sixties. A deep salt-roughened murmur, patient, wry, unshowy. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She's offered to teach me to swim. At my age. I start Tuesday.",
+      "seconds": 5.8,
+      "file_sha256": "a98903ea4fbe9ae0f3a2453e718f5c0eb36b1c8d029c7153d6cad972f754f639",
+      "cue_sha256": "4a10a6479d1b3363e23fe4d1dac455cb7dcfee73a3e1cb888c62c1276187220a"
+    },
+    "e2a6a393871ed27af2926b96": {
+      "take": {
+        "actor": "orestis",
+        "voice": "cedar",
+        "text": "Third link. It went like I said it would. First time I've been glad of bad work.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A tired old smith, very low gravel and breath. Long years of guilt, few words. The town is flooded but everyone lives. Tired wonder, a little smile. Warm, brisk, almost relieved. Start Third with a clear soft TH as in thin. No long pauses.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Third link. It went like I said it would. First time I've been glad of bad work.",
+      "seconds": 6.85,
+      "file_sha256": "350f60f09e0afec89167a83d1dc6e1a39226a671206b30e8e9f1f9aecce73081",
+      "cue_sha256": "4da56c2f2f3014e0712e395ab1678fa7f60ea0a954aa9f818ae945760e4e2416"
+    },
+    "0b8b8c47309c0046c2671f53": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "Somebody called Thea thanked me so loudly I nearly dropped a wave on her.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, surprised laughter and dry wit, breathing easily, unguarded and human. The town is flooded but everyone lives. Tired wonder, a little smile. Trying to keep a straight face as you remember it. Stress me in thanked me. Make the M clear.",
+        "model": "gpt-audio-1.5",
+        "unbound": true
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Somebody called Thea thanked me so loudly I nearly dropped a wave on her.",
+      "seconds": 6.6,
+      "file_sha256": "1caf10f69cd5dccaa2db9668bed883d53386a092fa2df29e3c8679aa0fb5acee",
+      "cue_sha256": "14fc3d6b5ae84f26ee74c660b65776be17720ced51087224a1e2fb4d80750528"
+    },
+    "07b9ec4913c64b1f3897c1e5": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "I've been given a mitten. On loan. There are terms.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, surprised laughter and dry wit, breathing easily, unguarded and human. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5",
+        "unbound": true
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I've been given a mitten. On loan. There are terms.",
+      "seconds": 5.15,
+      "file_sha256": "c891e4b6aa35f28d481f367d46e1e24db422453b6fa8a21267b61541b9e143d9",
+      "cue_sha256": "e96e30925a3b193b0c5f651f5120c2636fd5f2a5dceb8195250d3351cc28a984"
+    },
+    "7c9970585addcf18b222e71a": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "You found the receipt? I'm having it framed. No. I'm having it for a doorstep.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, surprised laughter and dry wit, breathing easily, unguarded and human. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5",
+        "unbound": true
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You found the receipt? I'm having it framed. No. I'm having it for a doorstep.",
+      "seconds": 8.7,
+      "file_sha256": "63061d5ca7659f5afb1b570f8d670cff7fea187720204db82b27ca731849efbc",
+      "cue_sha256": "ceee764eeb6841bf85c1a561c97e68170bb52feb0873bc5bfb11064ea50ef776"
+    },
+    "acfec7de13e6657dc2c35e2b": {
+      "take": {
+        "actor": "thea",
+        "voice": "sage",
+        "text": "I said thank you. She heard me. I've got that. I keep checking I've still got that.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A brisk young sailor, open vowels and a soft rasp. You find it hard to admit a feeling. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I said thank you. She heard me. I've got that. I keep checking I've still got that.",
+      "seconds": 9.15,
+      "file_sha256": "01c85175b7e3c0a5721426ca84494d8ac8a35f72e61ff68776189ca02eb115e9",
+      "cue_sha256": "ef554797a36a9929098da24d1c27f9d42e9246e139f0246b0563966192c004f4"
+    },
+    "56e7ece78cd1adcf1a2c0b9a": {
+      "take": {
+        "actor": "petra",
+        "voice": "marin",
+        "text": "Fourteen. I keep getting to fourteen.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. A sea captain. Low, sun-worn alto, practical and forthright, calling over one shoulder. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "Fourteen. I keep getting to fourteen.",
+      "seconds": 3.45,
+      "file_sha256": "36b3db4fa0fafaef60c91c6c35439f59bf0f20b018f26c8693ec07ac03024afc",
+      "cue_sha256": "8855fda130da78aa3d4c276948a575e650e3d881a242b50793354773618117c3"
+    },
+    "ddae53351847b1e55685ec8e": {
+      "take": {
+        "actor": "lia",
+        "voice": "coral",
+        "text": "You said you'd bring it back, and you did. I wanted her to have it.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. The youngest in the village. A small, high, clear voice, guileless and curious. Natural, no baby talk. The pier is dry. Quiet grief in a near murmur, no crying.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "You said you'd bring it back, and you did. I wanted her to have it.",
+      "seconds": 5.95,
+      "file_sha256": "12504cdad165f75b3ec396267408e442d4857a9013da76a16d63c6eae3e8ddb9",
+      "cue_sha256": "cf1b4295a818fe1d5b76ce49908e1696949e9fa2583c94ffe2464972145bc70a"
+    },
+    "bb265e27126f81b6703d6740": {
+      "take": {
+        "actor": "kyra",
+        "voice": "sage",
+        "text": "I am limbering up. Do not laugh. I am a hundred and four.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An elderly council leader. Measured, low and severe. A slight tremor through the dignity. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I am limbering up. Do not laugh. I am a hundred and four.",
+      "seconds": 5.85,
+      "file_sha256": "ef917fb71dec447ae34ef9dce662a20a104b44f08fe3a399378c2f18cbd0320c",
+      "cue_sha256": "f4e63c0c1e2846efff644bc578c4606fb39165a6d781f6579250d7ad9227ffe1"
+    },
+    "7ce2c29b656f391e74b4cb1b": {
+      "take": {
+        "actor": "leandros",
+        "voice": "ash",
+        "text": "We tied it. We know the knot. Don't look so surprised, somebody had to tie it.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An old councillor. Formal resonant bass, precise consonants. Fear under the certainty. You have just left home with what you can carry. Hushed but urgent.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "We tied it. We know the knot. Don't look so surprised, somebody had to tie it.",
+      "seconds": 6.2,
+      "file_sha256": "68e0d89c32e7fc9ee9922cdf749d56f557d1baca20ded345d02ded8e1ced9aed",
+      "cue_sha256": "791aba91bb91b3b8939ce500d44d42209bad72af1a47f0a9c9b9688dac846eae"
+    },
+    "53cefdd569a5f4d7a04c89ff": {
+      "take": {
+        "actor": "kyra",
+        "voice": "sage",
+        "text": "She asked me to hold this plank. That was an hour ago. I am still holding it. I shall hold it as long as she likes.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An elderly council leader. Measured, low and severe. A slight tremor through the dignity. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She asked me to hold this plank. That was an hour ago. I am still holding it. I shall hold it as long as she likes.",
+      "seconds": 11.95,
+      "file_sha256": "7d86d81605e04f8e92edb9dbc8dd9277c929c348f661d421d203fec38ec064ff",
+      "cue_sha256": "3281ff7387f3f256ce10eeef196d1bc6e58cd812eccacc4c7789260b08beebbe"
+    },
+    "56851741ecfc4d5ef48ad007": {
+      "take": {
+        "actor": "leandros",
+        "voice": "ash",
+        "text": "She shouted at us for a good ten minutes. Then she asked if we'd eaten. I don't know what to do with that.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. An old councillor. Formal resonant bass, precise consonants. Fear under the certainty. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5"
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "She shouted at us for a good ten minutes. Then she asked if we'd eaten. I don't know what to do with that.",
+      "seconds": 7.45,
+      "file_sha256": "f4c7a8f08e7623e823c5517c42da8d538c00bd1371f943e9b8bef40cd979389e",
+      "cue_sha256": "5adfcb2a5c80cbd40bf8b884a03d8dbcf8af42965d3e3860667d4e85e8bb1725"
+    },
+    "fac81017b2c7a8ea5d31c833": {
+      "take": {
+        "actor": "thessa",
+        "voice": "sage",
+        "text": "I asked where the elders went. Nobody quite met my eye. I think I'd have liked to say something to them. I'd worked on it.",
+        "direction": "Perform just the supplied line verbatim for a fantasy game, in natural conversational English. No introduction, additions, stage directions, music or background noise. Dry close microphone. Keep moving at conversational speed. Ione sounds like eye-OH-nee, Thessa like THESS-uh. Thessa on her first morning free. An adult daughter of Poseidon. Quiet warmth, surprised laughter and dry wit, breathing easily, unguarded and human. The town is flooded but everyone lives. Tired wonder, a little smile.",
+        "model": "gpt-audio-1.5",
+        "unbound": true
+      },
+      "model": "gpt-audio-1.5",
+      "transcript": "I asked where the elders went. Nobody quite met my eye. I think I'd have liked to say something to them. I'd worked on it.",
+      "seconds": 10.6,
+      "file_sha256": "9b55d5fea163fc2b432d4eb55250b1a336f585b26753b6ba7efbda87f5b091a1",
+      "cue_sha256": "e536eee528972cc8f8dd00a5173486c2df6cf58afd730a29c58818861d016f51"
     }
   }
 }

@@ -5,7 +5,9 @@ extends Node3D
 const SKINS := [Color("#cb9b7b"), Color("#94634a"), Color("#66422f"), Color("#e0b699"), Color("#b07d5e"), Color("#432b22")]
 const HAIRS := [Color("#2a2322"), Color("#583a28"), Color("#c6a26a"), Color("#8c4527"), Color("#c9c8c4"), Color("#4a5a70")]
 const CLOAKS := [Color("#197f84"), Color("#754765"), Color("#355c89"), Color("#bd7148"), Color("#537863"), Color("#bdad7a")]
-const BUNDLE_PATHS: Array[String] = ["res://assets/characters/hero_0.scn", "res://assets/characters/hero_1.scn"]
+# Keep both bodies resident. Re-reading a whole rig at the start of a
+# fight can starve the browser's audio buffer during the first warning.
+const BUNDLES := [preload("res://assets/characters/hero_0.scn"), preload("res://assets/characters/hero_1.scn")]
 ## Moves authored for this game (tools/forge/moves.gd) beside the licensed bank.
 const MOVES: Array[String] = ["res://assets/characters/moves_0.res", "res://assets/characters/moves_1.res"]
 const TEXTURES := "res://assets/characters/textures/"
@@ -92,12 +94,7 @@ func configure(profile: Dictionary) -> void:
 	set_camera_visibility(_camera_visibility)
 
 func _load_model() -> void:
-	var bundle_path: String = BUNDLE_PATHS[_loaded_body]
-	var packed: PackedScene = load(bundle_path) as PackedScene
-	if packed == null:
-		push_error("Character bundle did not load: "+bundle_path)
-		return
-	model = packed.instantiate() as Node3D
+	model = BUNDLES[_loaded_body].instantiate() as Node3D
 	model.name = "AuthoredModel"
 	skeleton = model.find_child("Skeleton3D",true,false) as Skeleton3D
 	if skeleton == null:

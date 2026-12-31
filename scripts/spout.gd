@@ -63,6 +63,8 @@ func _place() -> void:
 	# The water must not hide the warning.
 	circle.position.y = float(source.get_meta("water", 0.0)) if is_instance_valid(source) else 0.0
 	add_child(circle)
+	# The three circles overlap. Give each its own warning at the fixed mark.
+	get_tree().call_group("soundscape", "emit_at", "spout_warn", circle.global_position, WARNING)
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target): queue_free(); return
@@ -75,6 +77,7 @@ func _physics_process(delta: float) -> void:
 	_tell.set_shader_parameter("progress", clampf(_age / WARNING, 0.0, 1.0))
 	if spent or _age < WARNING: return
 	spent = true
+	get_tree().call_group("soundscape", "emit_at", "spout_burst", global_position + Vector3.UP * .8)
 	Effects.gift(get_parent(), global_position, 0, RADIUS)
 	for i in 4: Effects.burst(get_parent(), global_position + Vector3.UP * (.3 + i * .7), Color("bff6ea"), 16)
 	var gap := target.global_position - global_position

@@ -83,6 +83,7 @@ const STEELED := 2.4
 var _poise := 0.0
 var _avoid_until := 0.0
 var _steeled_until := 0.0
+var _humming := false
 
 func configure(type: String, at: Vector3, idea: String = "") -> void:
 	kind = type
@@ -101,6 +102,8 @@ func configure(type: String, at: Vector3, idea: String = "") -> void:
 
 func _ready() -> void:
 	add_to_group("enemies")
+	# Entering a memory hides the present and disables its physics ticks.
+	visibility_changed.connect(_stop_singing)
 	collision_layer = 4
 	collision_mask = 1
 	if not _configured:
@@ -178,6 +181,7 @@ func _physics_process(delta: float) -> void:
 	var to_target: Vector3 = target.global_position - global_position
 	to_target.y = 0
 	var distance: float = to_target.length()
+	if kind == "cantor": _hum(distance)
 	if distance > float(spec.sight) and state != "windup":
 		state = "idle"
 		velocity = Vector3.ZERO
@@ -295,7 +299,13 @@ func _begin_attack(direction: Vector3) -> void:
 	_telegraph.position.y = float(get_meta("water", 0.0))
 	_telegraph.visible = true
 	_begin_swing()
-	_cue("windup" if attack.parry else "strain", _light.global_position, _state_time)
+	# Gold attacks begin with a chain catch. The wave adds water to the
+	# warning, then a travelling crest instead of an immediate ground hit.
+	var warning := "windup" if attack.parry else "strain"
+	if attack.shape == "wave": warning = "wave"
+	elif attack.shape == "spout": warning = "geyser"
+	elif attack_id in ["backhand", "backsweep"]: warning = "backhand"
+	_cue(warning, _light.global_position, _state_time)
 
 func _windup_duration() -> float:
 	return float(attack.get("windup", .82)) * (0.88 if phase == 2 else 1.0)
@@ -308,21 +318,26 @@ func _resolve_attack() -> void:
 	_state_time = 0.16 if not _chain.is_empty() else float(attack.recover)
 	var amount: float = float(attack.damage) * damage_multiplier
 	if attack.has("lunge"): velocity = _facing * float(attack.lunge)
+	if attack.get("bolt", false):
+		Bolt.launch(self, _hand(), target, amount, regalia.glow)
+		return
 	# The swing through the air. Only the hero can confirm hurt after the
 	# reach, obstruction and invulnerability checks.
-	_cue("strike" if attack.parry else "slam", global_position if not attack.parry else _light.global_position + _facing)
 	match str(attack.shape):
-		"spout": Spout.chase(self, target, amount)
+		"spout":
+			# Only the marked columns deal damage, after each ring's warning.
+			Spout.chase(self, target, amount)
+			return
 		"circle":
+			_cue("slam", global_position)
 			Effects.gift(get_parent(), global_position, 0, _attack_radius)
 			Effects.burst(get_parent(), global_position + Vector3.UP * 0.3, HEAVY, 22)
 		"wave":
 			Undertow.release(self, target, attack, amount)
 			Effects.burst(get_parent(), global_position + Vector3.UP * 0.3, Color("#bff6ea"), 26)
 			return
-	if attack.get("bolt", false):
-		Bolt.launch(self, _hand(), target, amount, regalia.glow)
-		return
+		_:
+			_cue("strike", _light.global_position + _facing)
 	if is_instance_valid(target) and bool(target.get("enabled")) and _reaches(target):
 		target.call("take_damage", amount, global_position, self, bool(attack.parry))
 
@@ -407,6 +422,7 @@ func _clear_approach(desired: Vector3, distance: float) -> Vector3:
 
 func restore_defeated() -> void:
 	# Save reconstruction: no rewards, audio, effects or defeated callback.
+	_stop_singing()
 	dead=true
 	enabled=false
 	health=0.0
@@ -501,7 +517,7 @@ func _rise() -> void:
 	if not Effects.reduced_motion(get_parent()):
 		visual.scale = Vector3(1.0, .05, 1.0)
 		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(visual, "scale", Vector3.ONE, .55)
-	_cue("strike", global_position)
+	get_tree().call_group("soundscape", "emit_at", "ambush", global_position)
 	noticed.emit(self)
 
 ## Everyone in earshot is put back together, a little at a time.
@@ -510,26 +526,34 @@ func _sing(delta: float) -> void:
 	_song -= delta
 	if _song > 0.0: return
 	_song = 1.0
+	var restored := false
 	for other: Node in get_tree().get_nodes_in_group("enemies"):
 		if other == self or bool(other.get("dead")) or other.get("kind") == "guardian" or global_position.distance_to(other.global_position) > EARSHOT: continue
-		other.mend(MEND, self)
+		if other.mend(MEND, self): restored = true
+	# One note from the singer, even if several friends were mended together.
+	if restored and is_visible_in_tree():
+		get_tree().call_group("soundscape", "emit_at", "mend_song", _light.global_position)
 
-func mend(amount: float, singer: Node3D) -> void:
-	if dead or health >= max_health: return
+func mend(amount: float, singer: Node3D) -> bool:
+	if dead or health >= max_health: return false
 	health = minf(max_health, health + amount)
 	if is_instance_valid(_health_bar): _health_bar.scale.x = maxf(health / max_health, .001)
 	Effects.ring(get_parent(), global_position, Color("d8f7c4"), 1.3)
 	Effects.burst(get_parent(), global_position.lerp(singer.global_position, .5) + Vector3.UP * 1.5, Color("d8f7c4"), 6)
 	mended.emit(self)
+	return true
 
 func receive_hit(amount: float, source: Vector3, stagger: float = 0.2) -> void:
 	if dead or not enabled or lurking:
 		return
-	if _shielded(source, stagger):
+	var guarded := _shielded(source, stagger)
+	if guarded:
 		amount *= .2
 		stagger = 0.0
 		_poise -= .5
-		Effects.impact_sparks(get_parent(), global_position + Vector3.UP * 1.3 - visual.global_basis.z * .5, Color("ffd9a0"), 1.3)
+		var contact := global_position + Vector3.UP * 1.3 - visual.global_basis.z * .5
+		Effects.impact_sparks(get_parent(), contact, Color("ffd9a0"), 1.3)
+		get_tree().call_group("soundscape", "emit_at", "shield", contact)
 		blocked.emit(self)
 	health = maxf(0.0, health - amount)
 	var color: Color = Color("#d7f8d8") if kind == "guardian" else Color("#94eddb")
@@ -541,7 +565,7 @@ func receive_hit(amount: float, source: Vector3, stagger: float = 0.2) -> void:
 	if health <= 0:
 		_die()
 		return
-	if amount > 0.0:
+	if amount > 0.0 and not guarded:
 		_cue("hit", global_position + Vector3.UP * 1.4, clampf(amount / 28.0, .25, 1.0))
 	# Guardian resists ordinary sword stagger; divine gifts interrupt it.
 	if _yields(stagger):
@@ -564,6 +588,7 @@ func _yields(stagger: float) -> bool:
 	return _poise <= 0.0
 
 func _die() -> void:
+	_stop_singing()
 	dead = true
 	enabled = false
 	state = "dead"
@@ -592,11 +617,39 @@ func _die() -> void:
 		dissolve.chain().tween_callback(queue_free)
 	defeated.emit(self)
 
+## Foreshadow the cantor from beyond sight range. Make room for her hymn.
+func _hum(distance: float) -> void:
+	var gain := 1.0 - smoothstep(float(spec.sight), float(spec.sight) + 9.0, distance)
+	if gain <= 0.0 or state == "stagger" or dormant or not is_visible_in_tree():
+		_stop_singing()
+		return
+	if state == "windup": gain *= .2
+	_humming = true
+	get_tree().call_group("soundscape", "follow", self, "hum", _light.global_position, gain)
+
+func _stop_singing() -> void:
+	if not _humming: return
+	_humming = false
+	get_tree().call_group("soundscape", "unfollow", self)
+
+func _exit_tree() -> void:
+	_stop_singing()
+
+func _on_footstep(side: float) -> void:
+	if not enabled or dead or dormant or not is_visible_in_tree() or not is_on_floor() or state != "chase": return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed < .7: return
+	_cue("step", global_position + visual.global_basis.x * side * .14 * _body_scale, speed)
+
 func _cue(event: String, at: Vector3, strength: float = 1.0) -> void:
 	var sound := get_tree().get_first_node_in_group("soundscape")
 	if sound == null: return
-	# Lancers and cantors are the same drowned choir as the first wraiths.
-	var key := ("guardian" if kind == "guardian" else "wraith") + "_" + event
+	# The drowned share armor and ground contacts but have distinct attacks.
+	var family := kind
+	if kind != "guardian":
+		if event in ["hit", "death"]: family = "wraith"
+		elif event == "step": family = "enemy"
+	var key := family + "_" + event
 	if sound.has_method("emit_at"):
 		sound.call("emit_at", key, at, strength)
 	elif sound.has_method("cue"):
@@ -679,6 +732,7 @@ func _build_guardian() -> void:
 
 func _embody(body: int, size: float) -> void:
 	_body = Visual.new()
+	_body.footstep.connect(_on_footstep)
 	_body.scale = Vector3.ONE*size
 	_body_scale = size
 	_body.appearance = {"body":body}

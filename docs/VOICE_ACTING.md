@@ -1,9 +1,9 @@
 # Recording Saltbound
 
-Saltbound ships with 92 AI-generated performances, totaling 11 minutes and 59
-seconds across all routes. The six roles were recorded with OpenAI gpt-audio-1.5.
-The web game plays the finished audio locally. The recording tools are only
-needed when revising the script or directing a different performance.
+Saltbound ships 207 AI-generated takes across 156 script entries. OpenAI
+gpt-audio-1.5 performs six principal roles and fourteen villagers using ten
+shared voice presets. The web game plays the finished audio locally.
+Use the recording tools to revise the script or direct a new performance.
 
 ## Performance direction
 
@@ -20,10 +20,38 @@ The game identifies these as **AI-generated voices** in its settings and convers
 controls. No actor's voice is cloned or imitated. The authored script remains the
 source of truth. Subtitles default to on. Choices never wait for speech to finish.
 
-The script export contains 41 scene variants, 92 reusable takes and
-1,522 spoken words. It covers conversations, all three investigation clues, letters,
+The script export contains 41 story variants with 92 reusable takes.
+It covers conversations, all three investigation clues, letters,
 the Iris Message, the prophecy, affinity and relationship variants, and both endings.
-Short exploration toasts and the field journal remain text.
+The playable memories, harbor floor, Council conversations and calls from
+the ridge keep their captions even with subtitles off. Short exploration
+notices and the field journal remain text.
+
+## Street voices
+
+Fourteen villagers and Thessa share 115 street lines, including three alarm
+calls. Each role has direction for the current act. The same character can
+sound different after the hunt because of what the player did at the refuge.
+
+| Voice | Roles |
+| --- | --- |
+| echo | Dimos, a fisherman with a dry sense of humor |
+| marin | Petra, calling over her shoulder from the quay |
+| verse | Markos, a porter ready with a joke |
+| ash | Yanni, an impulsive deckhand, and Leandros, a formal councillor |
+| coral | Irini, a generous market trader, and Lia, the youngest villager |
+| alloy | Eleni, a parent speaking in confidence |
+| sage | Thea, a brisk sailor, Kyra, a stern elder, and Thessa on her first morning free |
+| ballad | Stavros, a gruff baker |
+| shimmer | Daphne, a water carrier catching her breath |
+| cedar | Nikos, a wary lamplighter, and Orestis, a weary smith |
+
+Markos, Petra and Yanni provide the alarm calls. Lia and Thessa gasp when startled.
+Thessa keeps her story voice in town, without the echoes of the marble court.
+Street speech follows its speaker in 3D and shares the voice slider and
+subtitle preference. The market keeps its music level while people speak.
+Conversation takes precedence. Pause and journal hold the speaker,
+the current line and its caption together. Muting restores readable text.
 
 ## Workflow
 
@@ -39,11 +67,11 @@ python3 tools/voice/record.py plan
 # One audition only. Each invocation has an explicit take limit and no automatic retries.
 python3 tools/voice/record.py record --actor ione --limit 1
 
-# Audition the first take of each role when creating a new cast.
-python3 tools/voice/record.py record --auditions --limit 6
+# Audition all 15 street speakers, including Thessa, when creating a new cast.
+python3 tools/voice/record.py record --village --auditions --limit 15
 
-# After listening to auditions, record up to the chosen number of remaining takes.
-python3 tools/voice/record.py record --limit 100
+# Record at most five missing street takes after reviewing the auditions.
+python3 tools/voice/record.py record --village --limit 5
 
 # Verify complete coverage, script/transcript agreement and file integrity.
 python3 tools/voice/record.py check
@@ -74,14 +102,21 @@ has happened.
 
 ## Extending or revising the story
 
-Edit `content/story.gd`, then export a new plan. The script exporter enumerates all
-affinities and relevant relationship/quest states. Add new scene IDs to
-`tools/voice/export_script.gd` and explicit casting rules to `record.py` when needed.
+Edit `content/story.gd`, `content/villagers.gd` or `content/council.gd`, then
+export a new plan. The exporter follows story branches, village routines,
+alarm calls, the elders' changed roles and the lines neighbors remember.
+A successful Council reply appears as a caption during the decision. Its
+recording plays only when you speak to that neighbor again in the street.
+
+Add new scene IDs to `tools/voice/export_script.gd` and explicit casting rules
+to `record.py` when needed.
 Quotes inside narration are kept separate from actual character dialogue: for
 example, the Percy Jackson reference after Chiron's letter belongs to the narrator.
 
 Recordings are keyed by canonical scene text; individual takes also include voice,
-model and direction in their fingerprint. Editing a sentence invalidates its old
+model, direction and any pronunciation spelling in their fingerprint.
+For example, Nikos reads Ione as “Eye-oh-nee”. The stored transcript must
+match the authored line. Editing a sentence invalidates its old
 performance. Unrecorded or incomplete scenes fall back to written dialogue without
 blocking a choice or reporting a resource-load error.
 
@@ -97,8 +132,8 @@ generation, account or server is used by players.
 
 ## In-game direction
 
-The playback clock drives the highlighted paragraph and the arrival signal at
-the lighthouse. Ione's jaw follows speech energy sampled from the final mix at
+The playback clock drives the highlighted paragraph and lighthouse signal
+during the conversation after landing. Ione's jaw follows speech energy sampled from the final mix at
 50 Hz. The rig adds gaze shifts, blinks, expression and hand gestures. It does
 not attempt to identify individual phonemes. With speech unavailable, the camera
 keeps the performance readable at a steady pace. Reduced motion holds shots still.

@@ -102,9 +102,15 @@ A second tap during a swing queues one follow-up. Holding the button does not at
 
 In Settings, adjust Voices, Music, Ambience and Effects separately. Mute audio keeps your mix for when you turn it back on. These preferences are saved in this browser.
 
-Listen for a chain pulling tight: a slam or a wave is coming, and you must dodge it. Strikes you can parry have a shorter growl. The ground markings still show the full reach of every attack with sound off.
+Each of the three memories has its own music. On the pier, listen for a warning before each surge, even while a caption is on screen. When you take hold of the chain, listen for the scrape of metal giving way to a strain and a final clunk.
 
-The cast uses AI-generated OpenAI voices. To listen without the transcript, switch **Subtitles** off in Settings, click **CC**, press **T**, or use **Y** on a controller during a conversation. Your preference carries over to the next scene and is saved in this browser. Choices stay visible. Muting or skipping the performance brings back the text so you can still read the scene.
+When Thessa growls, you can parry. A chain pulling tight warns you to dodge the slam. If you hear water pulling away with the chain, wait for the rushing wave to reach you before dodging. The ground markings still show the full reach of every attack with sound off.
+
+Listen for humming on the north road. A cantor is close. If you parry its bolt, you can hear the pitch climb as it flies back.
+
+The cast uses AI-generated OpenAI voices. Switch **Subtitles** off in Settings, or use **CC**, **T** or controller **Y** during a voiced conversation. This also hides subtitles for passing remarks. Muting or skipping a performance brings its text back.
+
+Choices always stay visible. The playable memories, harbor floor, Council conversations and calls from the ridge use captions even with subtitles off. Talk to a neighbor again after the Council to hear what they remember. The next morning, some have something new to say.
 
 Press **R** or **LB** to replay a conversation. Press **X** or **RB** to stop the voice without choosing a response. The journal pauses speech. With subtitles on, scrolling by hand stops the text following the speaker until you replay the scene.
 

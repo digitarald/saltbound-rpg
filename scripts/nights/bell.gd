@@ -54,7 +54,6 @@ func compose(which: String, scene: RefCounted) -> void:
 				node("kyra").play("swear", .5))
 			scene._cue(14.4, func() -> void:
 				world.mood.flash(.3 if scene.still else 1.0)
-				game.sound.emit_at("guardian_slam", bell)
 				Haptics.play("awaken")
 				for who in ["yanni", "irini", "petra", "dimos"]: node(who).play("cower", .12))
 			scene._cue(15.6, func() -> void: say("thunder"))
@@ -78,7 +77,7 @@ func compose(which: String, scene: RefCounted) -> void:
 			for i in 3: scene._cue(12.9 + i * 3.9, func() -> void: say("tongue_%d" % i))
 			scene._cue(21.6, func() -> void:
 				tongue.visible = false
-				game.sound.cue("sever"))
+				game.sound.emit_at("clapper", tongue.global_position))
 			scene._settle = func() -> void: hush()
 
 func start() -> void:
@@ -90,7 +89,7 @@ func _offer_rope() -> void: spot("ring", ground(14, -7.6), "Ring the bell", _rin
 func _ring() -> void:
 	drop("ring")
 	var bell := ground(14, -9) + Vector3.UP * 3.0
-	game.sound.cue("clue_bell")
+	game.sound.emit_at("bell_full", bell)
 	Haptics.play("parry")
 	_swing = 1.0
 	_beat = 0.0
