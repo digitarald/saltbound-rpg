@@ -2,6 +2,11 @@ extends CharacterBody3D
 ## Telegraph-driven encounter AI: three drowned fighters and a two-phase guardian.
 ## What each strike does lives in content/attacks.gd.
 signal defeated(enemy)
+## They have seen the hero, and feel the need to say something about it.
+signal noticed(enemy)
+## A shield did its job, or a singer did hers: worth explaining once.
+signal blocked(enemy)
+signal mended(enemy)
 ## The guardian has broken half her chains; the director may stage it.
 signal unbound(enemy)
 const Effects = preload("res://scripts/fx.gd")
@@ -12,6 +17,7 @@ const Attacks = preload("res://content/attacks.gd")
 const Topography = preload("res://content/topography.gd")
 const Trail = preload("res://scripts/nacre/blade_trail.gd")
 const Bolt = preload("res://scripts/salt_bolt.gd")
+const Spout = preload("res://scripts/spout.gd")
 const Undertow = preload("res://scripts/undertow.gd")
 const TELEGRAPH: Shader = preload("res://assets/shaders/telegraph.gdshader")
 ## Coral can be turned aside with a parry; gold can only be dodged.
@@ -42,6 +48,13 @@ var spec: Dictionary = {}
 var staged := false
 ## Chained and asleep. She can be seen from the Moonwell long before the hunt.
 var dormant := false
+## The idea this fighter brings to an encounter; see content/island.gd.
+var twist := ""
+## Waiting under the ground: not seen, not targeted, not yet here.
+var lurking := false
+var _song := 0.0
+const MEND := 7.0
+const EARSHOT := 9.0
 var _chain: Array = []
 var _jolt := Vector2.ZERO
 var _trail: MeshInstance3D
@@ -65,17 +78,25 @@ var _wake: MeshInstance3D
 var _motion_quiet: bool = false
 var _visual_settings_clock: float = 0.0
 var _avoid_side: float = 1.0
+## Seconds a fighter stands firm after their guard has been opened.
+const STEELED := 2.4
+var _poise := 0.0
+var _avoid_until := 0.0
+var _steeled_until := 0.0
 
-func configure(type: String, at: Vector3) -> void:
+func configure(type: String, at: Vector3, idea: String = "") -> void:
 	kind = type
+	twist = idea
 	position = at
 	_spawn_position = at
-	spec = Attacks.FIGHTERS.get(kind, Attacks.FIGHTERS.wraith)
+	spec = Attacks.FIGHTERS.get("captain" if twist == "captain" else kind, Attacks.FIGHTERS.wraith)
 	max_health = spec.health
 	health = max_health
+	_poise = float(spec.get("poise",0))
 	display_name = spec.name
 	if is_inside_tree():
 		_build()
+		if twist == "ambush": _lurk()
 	_configured = true
 
 func _ready() -> void:
@@ -86,6 +107,7 @@ func _ready() -> void:
 		configure(kind, position)
 	else:
 		_build()
+		if twist == "ambush": _lurk()
 
 func _build() -> void:
 	for child: Node in get_children():
@@ -108,6 +130,7 @@ func _build() -> void:
 		"lancer": _build_lancer()
 		"cantor": _build_cantor()
 		_: _build_wraith()
+	if twist == "captain": visual.scale = Vector3.ONE * 1.15
 	_telegraph = MeshInstance3D.new()
 	_telegraph.name = "Telegraph"
 	_telegraph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -145,7 +168,11 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target) or not bool(target.get("enabled")):
 		velocity = Vector3.ZERO
 		return
+	if lurking:
+		if target.global_position.distance_to(global_position) < 5.4: _rise()
+		return
 	_clock += delta
+	if twist == "mend": _sing(delta)
 	_strike_remaining = maxf(0.0,_strike_remaining-delta)
 	_state_time -= delta
 	var to_target: Vector3 = target.global_position - global_position
@@ -162,6 +189,7 @@ func _physics_process(delta: float) -> void:
 		return
 	match state:
 		"idle", "chase":
+			if state == "idle": noticed.emit(self)
 			state = "chase"
 			var next: Dictionary = Attacks.ATTACKS[_plan()[0]]
 			var toward := to_target.normalized()
@@ -211,7 +239,8 @@ func _physics_process(delta: float) -> void:
 			velocity.z = move_toward(velocity.z, 0, delta * 9)
 			if _state_time <= 0:
 				state = "chase"
-				_state_time = 0.45
+				# Whoever got back up answers before the next flurry lands.
+				_state_time = 0.45 if kind == "guardian" else 0.12
 	if not is_on_floor():
 		velocity.y -= delta * 22.0
 	else:
@@ -236,7 +265,7 @@ func _process(delta: float) -> void:
 ## The next combination, chosen by rhythm rather than chance: a fight can be learned.
 func _plan() -> Array:
 	if not _chain.is_empty(): return _chain
-	var patterns: Array = Attacks.PATTERNS.get("guardian_unbound" if phase == 2 else kind, Attacks.PATTERNS.wraith)
+	var patterns: Array = Attacks.PATTERNS.get("guardian_unbound" if phase == 2 else "captain" if twist == "captain" else kind, Attacks.PATTERNS.wraith)
 	return patterns[_attack_count % patterns.size()]
 
 ## One blade at a time. Singers may join in over a friend's shoulder.
@@ -263,6 +292,7 @@ func _begin_attack(direction: Vector3) -> void:
 	_tell.set_shader_parameter("progress", 0.0)
 	_telegraph.mesh = _telegraph_surface()
 	_telegraph.rotation.y = visual.rotation.y
+	_telegraph.position.y = float(get_meta("water", 0.0))
 	_telegraph.visible = true
 	_begin_swing()
 	_cue("windup" if attack.parry else "strain", _light.global_position, _state_time)
@@ -282,6 +312,7 @@ func _resolve_attack() -> void:
 	# reach, obstruction and invulnerability checks.
 	_cue("strike" if attack.parry else "slam", global_position if not attack.parry else _light.global_position + _facing)
 	match str(attack.shape):
+		"spout": Spout.chase(self, target, amount)
 		"circle":
 			Effects.gift(get_parent(), global_position, 0, _attack_radius)
 			Effects.burst(get_parent(), global_position + Vector3.UP * 0.3, HEAVY, 22)
@@ -308,7 +339,14 @@ func parried(from: Vector3) -> void:
 	if dead: return
 	_break_guard(1.35 if kind == "guardian" else 1.7, from, 1.0)
 
+## Called by her own name, she forgets for a moment what she was told to do.
+func hear_name(from: Vector3, seconds := 3.4) -> void:
+	if dead or dormant: return
+	_break_guard(seconds, from, 0.0)
+
 func _break_guard(seconds: float, source: Vector3, push: float) -> void:
+	_poise = float(spec.get("poise",0))
+	_steeled_until = _clock + seconds + STEELED
 	_strike_remaining = 0.0
 	_chain.clear()
 	_telegraph.visible = false
@@ -355,13 +393,16 @@ func _clear_approach(desired: Vector3, distance: float) -> Vector3:
 				break
 		if not clear: continue
 		if is_zero_approx(degrees): return desired
-		var score: float=direction.dot(desired)+(0.18 if signf(degrees)==_avoid_side else 0.0)
+		var score: float=direction.dot(desired)+((1.1 if _clock<_avoid_until else 0.18) if signf(degrees)==_avoid_side else 0.0)
 		if score>best_score:
 			best_score=score
 			best=direction
 	if best.length_squared()>0.1:
 		var turn:=desired.signed_angle_to(best,Vector3.UP)
-		if absf(turn)>0.1: _avoid_side=signf(turn)
+		if absf(turn)>0.1:
+			# Commit to one way round, or a long wall holds a pursuer forever.
+			if _clock>=_avoid_until: _avoid_until=_clock+2.2
+			_avoid_side=signf(turn)
 	return best
 
 func restore_defeated() -> void:
@@ -393,7 +434,7 @@ func restore_defeated() -> void:
 func _telegraph_surface() -> ArrayMesh:
 	var rows: Array = [] # each row: [position, edge, along, around]
 	var yaw := Basis(Vector3.UP, atan2(-_facing.x, -_facing.z))
-	var size: float = 2.4 if attack.shape == "wave" else _attack_radius
+	var size: float = 2.4 if attack.shape in ["wave", "spout"] else _attack_radius
 	if attack.shape == "lane":
 		var half: float = attack.width
 		for i in 26:
@@ -433,9 +474,63 @@ func _telegraph_surface() -> ArrayMesh:
 			for index: int in [q, q + 1, q + columns, q + 1, q + columns + 1, q + columns]: st.add_index(index)
 	return st.commit()
 
+## A shield answers light cuts from the front for as long as it is up: it comes
+## down to strike, and anything heavy, sideways or divine gets past it.
+func _shielded(source: Vector3, stagger: float) -> bool:
+	if twist != "shield" or stagger >= .3 or not state in ["idle", "chase"]: return false
+	var toward := (source - global_position) * Vector3(1, 0, 1)
+	return (-visual.global_basis.z).dot(toward.normalized()) > .35
+
+func _lurk() -> void:
+	lurking = true
+	visible = false
+	remove_from_group("enemies")
+	_collision.disabled = true
+
+func _rise() -> void:
+	lurking = false
+	visible = true
+	add_to_group("enemies")
+	_collision.disabled = false
+	state = "recover"
+	attack = Attacks.ATTACKS.cut
+	_state_time = 1.0
+	visual.rotation.y = atan2(global_position.x - target.global_position.x, global_position.z - target.global_position.z)
+	for i in 3: Effects.burst(get_parent(), global_position + Vector3.UP * (.2 + i * .5), Color("bff6ea"), 20)
+	Effects.ring(get_parent(), global_position, Color("8debd8"), 2.2)
+	if not Effects.reduced_motion(get_parent()):
+		visual.scale = Vector3(1.0, .05, 1.0)
+		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(visual, "scale", Vector3.ONE, .55)
+	_cue("strike", global_position)
+	noticed.emit(self)
+
+## Everyone in earshot is put back together, a little at a time.
+func _sing(delta: float) -> void:
+	if state == "stagger": return
+	_song -= delta
+	if _song > 0.0: return
+	_song = 1.0
+	for other: Node in get_tree().get_nodes_in_group("enemies"):
+		if other == self or bool(other.get("dead")) or other.get("kind") == "guardian" or global_position.distance_to(other.global_position) > EARSHOT: continue
+		other.mend(MEND, self)
+
+func mend(amount: float, singer: Node3D) -> void:
+	if dead or health >= max_health: return
+	health = minf(max_health, health + amount)
+	if is_instance_valid(_health_bar): _health_bar.scale.x = maxf(health / max_health, .001)
+	Effects.ring(get_parent(), global_position, Color("d8f7c4"), 1.3)
+	Effects.burst(get_parent(), global_position.lerp(singer.global_position, .5) + Vector3.UP * 1.5, Color("d8f7c4"), 6)
+	mended.emit(self)
+
 func receive_hit(amount: float, source: Vector3, stagger: float = 0.2) -> void:
-	if dead or not enabled:
+	if dead or not enabled or lurking:
 		return
+	if _shielded(source, stagger):
+		amount *= .2
+		stagger = 0.0
+		_poise -= .5
+		Effects.impact_sparks(get_parent(), global_position + Vector3.UP * 1.3 - visual.global_basis.z * .5, Color("ffd9a0"), 1.3)
+		blocked.emit(self)
 	health = maxf(0.0, health - amount)
 	var color: Color = Color("#d7f8d8") if kind == "guardian" else Color("#94eddb")
 	Effects.damage_number(get_parent(), global_position + Vector3.UP * (4.5 if kind == "guardian" else 2.2), int(amount), color)
@@ -449,7 +544,7 @@ func receive_hit(amount: float, source: Vector3, stagger: float = 0.2) -> void:
 	if amount > 0.0:
 		_cue("hit", global_position + Vector3.UP * 1.4, clampf(amount / 28.0, .25, 1.0))
 	# Guardian resists ordinary sword stagger; divine gifts interrupt it.
-	if kind != "guardian" or stagger >= 1.0:
+	if _yields(stagger):
 		# A guard already broken by a parry stays open for its full time.
 		var seconds: float = stagger * (0.55 if kind == "guardian" else 1.0)
 		_break_guard(maxf(seconds, _state_time if state == "stagger" else 0.0), source, 1.0)
@@ -457,6 +552,16 @@ func receive_hit(amount: float, source: Vector3, stagger: float = 0.2) -> void:
 		# Stone still feels it: rock away from the blow without losing the swing.
 		var local := visual.global_basis.inverse() * (global_position - source).normalized()
 		_jolt = Vector2(local.z, -local.x) * (0.085 if amount >= 28.0 else 0.05)
+
+## Trading blows with a mashed button has a price: light cuts chip at a guard
+## and only weight, a parry or a gift opens it. Once open, it steels itself.
+func _yields(stagger: float) -> bool:
+	if kind == "guardian": return stagger >= 1.0
+	if stagger >= .5: return true
+	# Reeling is not a trap: only a riposte or a gift can prolong it.
+	if state == "stagger" or _clock < _steeled_until: return false
+	_poise -= 2.0 if stagger >= .3 else 1.0
+	return _poise <= 0.0
 
 func _die() -> void:
 	dead = true
@@ -467,7 +572,10 @@ func _die() -> void:
 	_collision.set_deferred("disabled", true)
 	if is_instance_valid(_health_bar):
 		_health_bar.get_parent().visible = false
-	Effects.burst(get_parent(), global_position + Vector3.UP * 1.7, Color("#a0f1dd"), 32)
+	if kind == "guardian": Effects.burst(get_parent(), global_position + Vector3.UP * 1.7, Color("#a0f1dd"), 32)
+	else:
+		# Every camper knows this one: monsters end as gold dust, and it stains.
+		for i in 3: Effects.burst(get_parent(), global_position + Vector3.UP * (.5 + i * .65), Color("#ffcf6b"), 26)
 	_cue("death", global_position + Vector3.UP * 1.7)
 	if kind == "guardian":
 		# She has a last choice coming: the body kneels, it does not break.
@@ -511,7 +619,7 @@ func _idle_animation(delta: float) -> void:
 	_body.set_movement(visual.global_basis.inverse()*velocity)
 	_drive_swing(delta)
 	_body.animate(delta,moving/_body_scale)
-	if is_instance_valid(_trail): _trail.advance(delta, not _swing_clip.is_empty() and _swing_at > _swing_contact*.72 and _swing_at < _swing_contact*1.75 and not attack.get("bolt",false) and attack.get("shape","") != "wave")
+	if is_instance_valid(_trail): _trail.advance(delta, not _swing_clip.is_empty() and _swing_at > _swing_contact*.72 and _swing_at < _swing_contact*1.75 and not attack.get("bolt",false) and not attack.get("shape","") in ["wave","spout"])
 	regalia.set_travel(lerpf(regalia.travel,clampf(moving*.12,0.0,.35),1.0-exp(-delta*4.0)))
 	if kind == "guardian":
 		visual.position.y = 0.0

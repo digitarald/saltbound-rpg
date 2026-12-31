@@ -20,6 +20,10 @@ var _previous_health: float = 100.0
 var _last_position: Vector3
 var _restore_needed: bool = false
 
+var _stalled := 0
+var _detour := 0
+var _detour_side := 1.0
+
 func run(adventure: Node) -> void:
 	game = adventure
 	started_ms = Time.get_ticks_msec()
@@ -143,8 +147,8 @@ func _interact(expected: String) -> bool:
 
 func _tick(goal: Vector3) -> bool:
 	if finished: return false
-	if Time.get_ticks_msec()-started_ms>70000:
-		_record("70-second real-time route budget",false,"Timed out at "+str(game.hero.position))
+	if Time.get_ticks_msec()-started_ms>(20000 if OS.has_environment("ROUTE_DEBUG") else 70000):
+		_record("70-second real-time route budget",false,"Timed out at %s; nearest %s" % [game.hero.position,_describe(_nearest_enemy(11.5))])
 		_finish()
 		return false
 	if game.hero.health<=0 or game.mode=="dead":
@@ -199,6 +203,14 @@ func _tick(goal: Vector3) -> bool:
 		else:
 			Input.action_release("sprint")
 	if enemy!=null: Input.action_release("sprint")
+	# A wall between two fighters stops both; people walk round it.
+	if _stalled>45:
+		_stalled=0
+		_detour=80
+		_detour_side=-_detour_side
+	if _detour>0:
+		_detour-=1
+		destination=game.hero.position+((goal-game.hero.position)*Vector3(1,0,1)).normalized().cross(Vector3.UP)*_detour_side*4.0
 	_move_toward(destination)
 	# physics_frame is emitted BEFORE actor processing; wait through the idle
 	# boundary so the player has consumed each injected edge before release.
@@ -207,11 +219,17 @@ func _tick(goal: Vector3) -> bool:
 	telemetry.physics_frames=int(telemetry.physics_frames)+1
 	var displacement: float=_horizontal_distance(_last_position,game.hero.position)
 	telemetry.distance_walked=float(telemetry.distance_walked)+displacement
+	var pushing: bool=destination.distance_to(game.hero.position)>.2
+	_stalled=_stalled+1 if pushing and displacement<.008 else 0
 	_last_position=game.hero.position
 	if game.hero.health<_previous_health:
 		telemetry.damage_received=float(telemetry.damage_received)+(_previous_health-game.hero.health)
 	_previous_health=game.hero.health
 	return true
+
+func _describe(enemy: Variant) -> String:
+	if enemy==null: return "nobody"
+	return "%s %s at %s, %s for %.1f s, stamina %.0f, stalled %d, detour %d" % [enemy.kind,enemy.name,enemy.position,enemy.state,enemy._state_time,game.hero.stamina,_stalled,_detour]
 
 func _nearest_enemy(radius: float):
 	var nearest=null

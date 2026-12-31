@@ -14,6 +14,8 @@ uniform vec4 dye_b : source_color = vec4(0.22, 0.30, 0.36, 1.0);
 uniform vec4 iris : source_color = vec4(0.25, 0.16, 0.08, 1.0);
 uniform vec3 head_pivot = vec3(0.0, 1.6, -0.017);
 uniform float age : hint_range(0.0, 1.0) = 0.0;
+uniform float stone_line = -99.0; // everything below this world height is marble
+uniform float tide : hint_range(0.0, 1.0) = 0.0; // sea-light, for Thessa alone
 // Rows of the two clips being blended, and how far along the second one is.
 instance uniform vec4 pose = vec4(0.0, 0.0, 0.0, 1.0); // row from, row to, blend, visibility
 instance uniform vec4 gaze = vec4(0.0); // yaw, pitch, blink, wet line
@@ -160,6 +162,12 @@ void fragment() {
 		color = vec3(1.0, 0.62, 0.26);
 		EMISSION = vec3(1.0, 0.46, 0.13) * (2.6 + 0.5 * sin(TIME * 7.0) * sin(TIME * 3.1));
 	}
+	float marble = smoothstep(0.05, -0.05, kept.z - stone_line - (vnoise(UV * 22.0) - 0.5) * 0.28);
+	if (marble > 0.0) {
+		float vein = smoothstep(0.42, 0.50, vnoise(UV * 7.0 + vnoise(UV * 19.0))) * smoothstep(0.58, 0.50, vnoise(UV * 7.0 + vnoise(UV * 19.0)));
+		color = mix(color, vec3(0.60, 0.585, 0.54) * mix(0.82, 1.0, wear) - vein * 0.16, marble);
+		rough = mix(rough, 0.72, marble); spec = mix(spec, 0.35, marble); scatter *= 1.0 - marble; strand *= 1.0 - marble;
+	}
 	// Whatever has been in the sea is darker and shines.
 	float wet = smoothstep(0.05, -0.12, kept.z - gaze.w);
 	color *= mix(1.0, 0.52, wet);
@@ -169,6 +177,11 @@ void fragment() {
 	ROUGHNESS = rough;
 	SPECULAR = spec;
 	AO = mix(0.35, 1.0, shade);
+	if (tide > 0.0) {
+		float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.6);
+		float veins = smoothstep(0.60, 0.86, vnoise(vec2(UV.x * 13.0, UV.y * 13.0 - TIME * 0.7)) * 0.7 + vnoise(UV * 31.0 + TIME * 0.4) * 0.35);
+		EMISSION += (1.0 - marble) * vec3(0.03, 0.46, 0.44) * tide * (rim * 0.75 + (zone == EYE ? 1.6 : zone == SKIN ? 0.10 : veins * 0.30));
+	}
 	AO_LIGHT_AFFECT = 0.3;
 }
 float lobe(float ndh, float r) { float a = r * r; float q = ndh * ndh * (a * a - 1.0) + 1.0; return a * a / (PI * q * q); }

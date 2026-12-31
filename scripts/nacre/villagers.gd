@@ -37,6 +37,7 @@ class Person:
 	var debt := 0.0
 	var delay := 0.0
 	var waited := 0.0
+	var pace := 0.0          # overrides the plan while they are being sent
 
 var act := ""
 var people: Array[Person] = []
@@ -98,6 +99,7 @@ func setup(place: Node3D) -> void:
 func stage(next: String, at_once: bool) -> void:
 	if next == act: return
 	act = next
+	stagings += 1
 	_camp.visible = act in ["leaving", "hunt"]
 	_hull.visible = act == "spared"
 	for i in people.size():
@@ -109,11 +111,67 @@ func stage(next: String, at_once: bool) -> void:
 		p.fear = 0.0
 		p.greeted = false
 		p.rest = 0.0
-		if at_once:
+		p.pace = 0.0
+		if p.plan.is_empty():
+			_leave(p)
+		elif at_once or p.state == "away":
 			_settle(p, i)
 		else:
 			p.delay = fmod(i * 1.7, 6.0)
 			_walk_to_stop(p)
+
+## Somebody this chapter has no place for.
+func _leave(p: Person) -> void:
+	p.state = "away"
+	p.path = []
+	p.node.visible = false
+	p.body.collision_layer = 0
+	p.body.position = Vector3(0, -40, 0)
+
+func person(id: String) -> Person:
+	for p in people:
+		if p.id == id: return p
+	return null
+
+## A night that has already happened: only those who were there, where they were.
+func remember(plans: Dictionary) -> void:
+	act = "memory"
+	_camp.visible = false
+	_hull.visible = false
+	for i in people.size():
+		people[i].plan = {}
+		_leave(people[i])
+	for id: String in plans: place(id, plans[id])
+
+func place(id: String, plan: Dictionary) -> void:
+	var p := person(id)
+	p.plan = plan
+	p.stop = 0
+	p.line = 0
+	p.fear = 0.0
+	p.chat = 0.0
+	p.greeted = true
+	_settle(p, people.find(p))
+
+## Sends somebody along the footpaths to a new spot; `pace` over 2.4 is a run.
+func send(id: String, plan: Dictionary, pace := 1.3) -> void:
+	var p := person(id)
+	p.plan = plan
+	p.stop = 0
+	p.pace = pace
+	p.delay = 0.0
+	_walk_to_stop(p)
+
+func dismiss(id: String) -> void:
+	person(id).plan = {}
+	_leave(person(id))
+
+## Turns to whoever is speaking to them, and stays turned.
+func attend(id: String, where: Vector3) -> void:
+	var p := person(id)
+	p.yaw = _bearing(Vector2(where.x, where.z) - Vector2(p.node.position.x, p.node.position.z))
+	p.greeted = true
+	p.chat = 6.0
 
 func clear() -> void:
 	act = ""
@@ -160,13 +218,18 @@ func near(where: Vector3, reach: float) -> Person:
 	var best: Person = null
 	for p in people:
 		var d := p.node.position.distance_to(where)
-		if d < reach and p.fear <= 0.0 and p.plan.has("lines"):
+		if p.state != "away" and d < reach and p.fear <= 0.0 and p.plan.has("lines"):
 			reach = d
 			best = p
 	return best
 
+## Things a person only says because of what the hero once told them.
+var recalls := {}
+## How often the whole village has been put in its places.
+var stagings := 0
+
 func talk(p: Person) -> void:
-	var lines: Array = p.plan.lines
+	var lines: Array = (recalls.get(p.id, []) as Array) + (p.plan.lines as Array)
 	spoke.emit(p.id.capitalize(), lines[p.line % lines.size()])
 	p.line += 1
 	p.greeted = true
@@ -184,6 +247,7 @@ func update(delta: float, hero: CharacterBody3D, camera: Camera3D, enemies: Arra
 	var water: float = Topography.SEA_LEVEL + world.aftermath.level
 	_lamp.visible = false
 	for p in people:
+		if p.state == "away": continue
 		var away := p.node.position.distance_to(here) if hero.visible else INF
 		_mind(p, delta, here, away, threats, swinging, live)
 		_act(p, delta, here, away)
@@ -255,13 +319,14 @@ func _act(p: Person, delta: float, here: Vector3, away: float) -> void:
 				p.delay -= delta
 				return
 			var fleeing := p.state == "flee"
-			var pace := FLEE if fleeing else float(p.plan.get("pace", 1.3))
+			var pace := FLEE if fleeing else p.pace if p.pace > 0.0 else float(p.plan.get("pace", 1.3))
+			var running := fleeing or pace > 2.4
 			var tall := p.node.scale.x
 			var ahead := Vector2(here.x, here.z) - p.place
 			var heading := Vector2(sin(p.yaw), cos(p.yaw))
 			# Manners: wait for the hero to pass instead of walking into them.
 			p.waited = p.waited + delta if away < 1.7 else 0.0
-			if not fleeing and (p.chat > 0.0 or (away < 1.35 and p.waited < 1.6 and ahead.dot(heading) > -.1)):
+			if not running and (p.chat > 0.0 or (away < 1.35 and p.waited < 1.6 and ahead.dot(heading) > -.1)):
 				p.node.play(goal.do if p.plan.has("round") else "idle", .25)
 				p.node.speed = 1.0
 				if p.chat > 0.0: p.yaw = lerp_angle(p.yaw, _bearing(ahead), 1.0 - exp(-delta * 5.0))
@@ -279,8 +344,8 @@ func _act(p: Person, delta: float, here: Vector3, away: float) -> void:
 			var turn := _bearing(to)
 			p.yaw = lerp_angle(p.yaw, turn, 1.0 - exp(-delta * 7.0))
 			p.place += to.normalized() * minf(pace * delta, to.length()) * clampf(1.2 - absf(angle_difference(p.yaw, turn)), .25, 1.0)
-			p.node.play("run" if fleeing else p.plan.get("walk", "walk"), .25)
-			p.node.speed = pace / (tall * (BOUND / .9333 if fleeing else STRIDE / 1.3333))
+			p.node.play("run" if running else p.plan.get("walk", "walk"), .25)
+			p.node.speed = pace / (tall * (BOUND / .9333 if running else STRIDE / 1.3333))
 		"post":
 			p.node.speed = 1.0
 			var greeting := p.plan.has("greet") and away < 8.0 and away > 2.2
@@ -298,7 +363,7 @@ func _act(p: Person, delta: float, here: Vector3, away: float) -> void:
 func _stand(p: Person, _delta: float) -> void:
 	var y := Topography.surface(p.place.x, p.place.y)
 	if absf(p.place.x) < 2.3 and p.place.y > 21.8 and p.place.y < 34.0: y = maxf(y, world.PIER_Y)
-	p.node.position = Vector3(p.place.x, y, p.place.y)
+	p.node.position = Vector3(p.place.x, y + float(p.plan.get("lift", 0.0)), p.place.y)
 	p.node.rotation.y = p.yaw
 	p.body.position = p.node.position
 
@@ -311,4 +376,5 @@ func _watch(p: Person, delta: float, eyes: Vector3, away: float) -> void:
 		var side := angle_difference(p.yaw, atan2(to.x, to.z))
 		var shy := .45 if p.node.clip in ["mend", "sweep", "tend", "haul"] and p.chat <= 0.0 else .9
 		if absf(side) < 1.7: want = Vector2(clampf(side, -1.05, 1.05), clampf(-atan2(to.y, Vector2(to.x, to.z).length()), -.5, .4)) * shy
+	want.y -= float(p.plan.get("chin", 0.0))
 	p.node.look = p.node.look.lerp(want, 1.0 - exp(-delta * 4.5))

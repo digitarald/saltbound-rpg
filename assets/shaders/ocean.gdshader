@@ -80,16 +80,21 @@ void fragment() {
 	vec3 view_dir = normalize(world - eye);
 	float through = pow(max(dot(view_dir, normalize(sun_direction + n * 0.35)), 0.0), 3.0) * clamp(swell * 3.0 + 0.3, 0.0, 1.0);
 	scatter += vec3(0.03, 0.22, 0.17) * through;
+	// Daylight fills the water column; moonlight barely does.
+	scatter *= mix(1.0, 0.13, night);
 	vec3 body = bottom * transmit + scatter * (1.0 - transmit.g);
 
 	// Surf: breathing swash lines ride up the bed, laced by the foam texture.
 	float lace = texture(water_detail, world.xz / 3.3 + n.xz * 0.12 + vec2(TIME * 0.012)).a;
 	float lace2 = texture(water_detail, world.zx / 7.7 - vec2(TIME * 0.009)).a;
 	float breath = sin(TIME * 0.62 + vnoise(world.xz * 0.11) * 7.0) * 0.5 + 0.5;
-	float edge = 1.0 - smoothstep(0.0, 0.22 + breath * 0.34, column);
+	// Surf needs a shore. Over flat paving, standing water lies clear and still.
+	vec2 fall = vec2(seabed(world.xz + vec2(0.9, 0.0)) - seabed(world.xz - vec2(0.9, 0.0)), seabed(world.xz + vec2(0.0, 0.9)) - seabed(world.xz - vec2(0.0, 0.9))) / 1.8;
+	float shelving = smoothstep(0.035, 0.13, length(fall));
+	float edge = (1.0 - smoothstep(0.0, 0.22 + breath * 0.34, column)) * shelving;
 	float rolling = fract(column * 0.62 + TIME * 0.115 + vnoise(world.xz * 0.16) * 0.8);
-	float line = smoothstep(0.80, 0.97, rolling) * (1.0 - smoothstep(0.97, 1.0, rolling)) * (1.0 - smoothstep(0.5, 2.9, column));
-	float touch = 1.0 - smoothstep(0.0, 0.5, max(behind - surface, 0.0));
+	float line = smoothstep(0.80, 0.97, rolling) * (1.0 - smoothstep(0.97, 1.0, rolling)) * (1.0 - smoothstep(0.5, 2.9, column)) * mix(0.25, 1.0, shelving);
+	float touch = (1.0 - smoothstep(0.0, 0.5, max(behind - surface, 0.0))) * shelving;
 	float crest = smoothstep(0.17, 0.33, swell + (lace2 - 0.5) * 0.12) * calm;
 	float foam = max(max(edge * 1.25, line * 1.05), max(touch * 0.7, crest * 0.6));
 	foam = smoothstep(0.22, 0.75, foam * (0.35 + lace * 1.1 + lace2 * 0.35));
@@ -120,6 +125,8 @@ void fragment() {
 	RADIANCE = mirror;
 	ALBEDO = vec3(0.86, 0.90, 0.90) * foam;
 	EMISSION = body * (1.0 - foam) * (1.0 - fresnel);
+	// Whatever stirs a night sea sets it alight, very faintly.
+	EMISSION += vec3(0.010, 0.20, 0.19) * night * (foam * 0.55 + smoothstep(0.80, 0.98, lace) * smoothstep(0.04, 0.5, edge + line + crest * 0.6) * 0.9) * (1.0 - smoothstep(30.0, 110.0, dist));
 	ROUGHNESS = mix(mix(0.07, 0.22, smoothstep(30.0, 300.0, dist)), 0.75, foam);
 	SPECULAR = 0.5;
 	// The waterline dissolves over the last centimetres of sand.

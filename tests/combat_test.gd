@@ -74,6 +74,8 @@ func run() -> void:
 	await test_lock()
 	await test_reactions()
 	await test_turns()
+	await test_ideas()
+	await test_flood()
 	test_vibration()
 
 	game._clear_enemies()
@@ -129,10 +131,89 @@ func test_dodge() -> void:
 	hero.dodge_invulnerability_timer = .03
 	check(hero.take_damage(12.0, enemy.global_position, enemy, true) == "evaded" and not impacts.has("perfect"), "a lazy dodge is safe but earns nothing")
 
+## Each encounter's own rule, and the honest way around it.
+func test_ideas() -> void:
+	var shield := await reset(1.8)
+	shield.twist = "shield"
+	shield.state = "chase"
+	shield.visual.rotation.y = PI
+	var whole: float = shield.health
+	shield.receive_hit(20.0, hero.global_position, .2)
+	check(is_equal_approx(whole - shield.health, 4.0), "a raised shield turns most of a light cut", str(whole - shield.health))
+	shield.receive_hit(20.0, shield.global_position - Vector3(0, 0, 2), .2)
+	check(whole - shield.health >= 24.0, "but not one from behind")
+	shield.state = "recover"
+	shield.receive_hit(20.0, hero.global_position, .2)
+	check(whole - shield.health >= 44.0, "nor one that lands after its own swing")
+	shield.state = "chase"
+	shield.receive_hit(10.0, hero.global_position, .5)
+	check(shield.state == "stagger", "and weight opens it")
+
+	var singer := await reset(8.0, "cantor")
+	singer.twist = "mend"
+	var friend: CharacterBody3D = game._spawn_enemy("wraith", PIT + Vector3(2, 0, 0))
+	friend.health = 40.0
+	singer._sing(2.0)
+	check(is_equal_approx(friend.health, 40.0 + singer.MEND), "a singer mends her friends")
+	singer.state = "stagger"
+	singer._sing(2.0)
+	check(is_equal_approx(friend.health, 40.0 + singer.MEND), "until somebody interrupts")
+
+	await reset(12.0)
+	game._clear_enemies()
+	await ticks(2)
+	var hidden: CharacterBody3D = game._spawn_enemy("wraith", PIT, "ambush")
+	hidden.enabled = true
+	await ticks(3)
+	check(hidden.lurking and not hidden.visible and not hidden.is_in_group("enemies"), "an ambusher cannot be seen or locked onto")
+	hidden.receive_hit(50.0, hero.global_position)
+	check(is_equal_approx(hidden.health, hidden.max_health), "nor struck through the ground")
+	hero.position = game._surface_position(PIT + Vector3(0, 0, 4.5))
+	await ticks(3)
+	check(not hidden.lurking and hidden.visible and hidden.is_in_group("enemies"), "walking over it wakes it")
+	check(hidden.state != "windup" and hidden._state_time > .8, "and it gives a moment to react", hidden.state)
+
+	var captain: CharacterBody3D = game._spawn_enemy("lancer", PIT + Vector3(3, 0, 0), "captain")
+	check(captain.max_health > 180.0 and captain._plan() == Attacks.PATTERNS.captain[0], "a captain fights to his own pattern")
+
+func test_flood() -> void:
+	game._clear_enemies()
+	await ticks(2)
+	var tide: MeshInstance3D = game.world.court_tide
+	game.flags.hunt_started = true   # the road into the court is open
+	var middle: Vector3 = game._surface_position(Vector3(0, 0, -45))
+	check(tide.depth(middle) == 0.0 and not tide.visible, "the court starts dry")
+	tide.rise(0.0)
+	check(tide.depth(middle) > .3 and tide.depth(Vector3(0, 0, 10)) == 0.0, "the flood fills the court and nothing else")
+	var boss: CharacterBody3D = game._spawn_enemy("guardian", Vector3(0, 0, -45))
+	boss.enabled = true
+	hero.restore()
+	hero.hurt_timer = 0.0
+	hero.position = game._surface_position(Vector3(0, 0, -39))
+	hero.enabled = true
+	hero.velocity = Vector3.ZERO
+	boss.enabled = false
+	preload("res://scripts/spout.gd").chase(boss, hero, 15.0)
+	await until(func() -> bool: return get_nodes_in_group("waves").any(func(w: Node) -> bool: return w._age > .7), 400)
+	check(hero.health == 100.0, "a spout shows its circle before it breaks")
+	await until(func() -> bool: return hero.health < 100.0, 200)
+	check(hero.health < 100.0, "and hurts whoever stayed in it", str(hero.health))
+	await until(func() -> bool: return get_nodes_in_group("waves").is_empty(), 600)
+	hero.restore()
+	hero.hurt_timer = 0.0
+	preload("res://scripts/spout.gd").chase(boss, hero, 15.0)
+	for i in 200:
+		hero.position += Vector3(sin(i * .02), 0, cos(i * .02)) * .055
+		await physics_frame
+	check(hero.health == 100.0, "walking away beats every one of them", str(hero.health))
+	game.flags.erase("hunt_started")
+	game.world.unbind_guardian()
+	check(tide.depth(middle) == 0.0, "a new attempt starts dry")
+
 func test_telegraphs() -> void:
 	for id: String in Attacks.ATTACKS:
 		var move: Dictionary = Attacks.ATTACKS[id]
-		if move.shape == "wave" or move.get("bolt", false): continue
+		if move.shape in ["wave", "spout"] or move.get("bolt", false): continue
 		var big: bool = id in ["sweep", "backsweep", "lance", "slam"]
 		var enemy := await reset(2.0, "guardian" if big else "wraith")
 		begin(enemy, id)

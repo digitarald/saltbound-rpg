@@ -85,6 +85,29 @@ const CLIPS := {
 		[.00, {"arm_r": 1.0, "rh": Vector3(-.30,1.02,.40), "blade": Vector3(-.02,-.99,.10), "elbow_r": Vector3(-.5,0,-.3), "fist_r": 1.0, "lean": Vector3(11,0,0)}], [.5, {"rh": Vector3(-.30,.99,.12), "blade": Vector3(-.02,-.99,-.14)}], [.78, {"rh": Vector3(-.30,1.08,.30), "blade": Vector3(-.02,-.99,-.02)}], [1.0, "first"]]},
 	"pack_idle": {"on": "stand", "length": 2.5, "fps": 10, "prop": "back", "pose": {"arm_r": 1.0, "rh": Vector3(-.20,1.50,.10), "elbow_r": Vector3(-.8,-.6,.4), "fist_r": 1.0, "lean": Vector3(12,0,0), "look": Vector3(-2,0,0)}},
 	"pack_walk": {"on": "walk_0", "length": 1.3333, "fps": 24, "prop": "back", "pose": {"arm_r": 1.0, "rh": Vector3(-.20,1.50,.10), "elbow_r": Vector3(-.8,-.6,.4), "fist_r": 1.0, "lean": Vector3(14,0,0)}},
+	# What the sea remembers: scripts/nights/ plays these.
+	"hold": {"length": 2.4, "fps": 20, "keys": [
+		[.00, {"hips": Vector3(0,.84,.02), "hips_turn": Vector3(6,6,0), "chest": Vector3(4,4,0), "head": Vector3(-12,-4,0), "rh": Vector3(-.27,1.66,.40), "lh": Vector3(.25,1.72,.36), "elbow_r": Vector3(-.7,-.5,0), "elbow_l": Vector3(.7,-.5,0), "lf": Vector3(.14,.086,.30), "lf_turn": Vector3(0,8,0), "rf": Vector3(-.16,.10,-.34), "rf_turn": Vector3(12,-34,0)}],
+		[.22, {"rh": Vector3(-.28,1.64,.41), "chest": Vector3(6,4,1)}], [.40, {"rh": Vector3(-.26,1.67,.40), "lh": Vector3(.26,1.70,.37), "hips": Vector3(0,.82,.0)}],
+		[.62, {"chest": Vector3(3,5,-1), "lh": Vector3(.25,1.73,.36), "head": Vector3(-8,-2,2)}], [.80, {"rh": Vector3(-.28,1.65,.41)}], [1.0, "first"]]},
+	"falter": {"length": 2.0, "fps": 20, "keys": [
+		[.00, {"hips": Vector3(-.02,.62,-.06), "hips_turn": Vector3(12,10,0), "chest": Vector3(26,8,-6), "head": Vector3(8,-6,0), "rh": Vector3(-.30,1.18,.46), "lh": Vector3(.24,1.46,.40), "elbow_r": Vector3(-.7,-.2,0), "elbow_l": Vector3(.7,-.4,0), "lf": Vector3(.15,.086,.30), "rf": Vector3(-.14,.13,-.38), "rf_turn": Vector3(38,-14,0)}],
+		[.25, {"rh": Vector3(-.29,1.21,.45), "chest": Vector3(24,8,-4)}], [.55, {"lh": Vector3(.25,1.43,.41), "head": Vector3(12,-4,2)}], [.80, {"rh": Vector3(-.31,1.17,.46)}], [1.0, "first"]]},
+	"beckon": {"on": "stand", "length": 1.8, "fps": 20, "keys": [
+		[.00, {"arm_r": 1.0, "rh": Vector3(-.42,1.42,.42), "elbow_r": Vector3(-.7,-.3,0), "lean": Vector3(4,-10,0), "look": Vector3(-2,-6,0)}],
+		[.35, {"rh": Vector3(-.24,1.56,.12)}], [.50, {"rh": Vector3(-.23,1.55,.12)}], [1.0, "first"]]},
+	"swear": {"on": "stand", "length": 5.0, "fps": 12, "keys": [
+		[.00, {"arm_r": 1.0, "arm_l": 1.0, "rh": Vector3(-.33,1.70,.12), "lh": Vector3(.02,1.27,.18), "elbow_r": Vector3(-1,-.3,0), "elbow_l": Vector3(.7,-.3,.1), "look": Vector3(-6,0,0)}],
+		[.40, {"rh": Vector3(-.33,1.72,.12), "look": Vector3(-3,4,0)}], [.75, {"look": Vector3(-6,-3,0)}], [1.0, "first"]]},
+	"laugh": {"on": "stand", "length": 2.5, "fps": 18, "keys": [
+		[.00, {"arm_l": 1.0, "lh": Vector3(.06,1.12,.20), "elbow_l": Vector3(.7,0,-.1), "look": Vector3(-10,4,4), "lean": Vector3(-2,0,0)}],
+		[.18, {"lean": Vector3(5,0,0), "look": Vector3(-2,4,2)}], [.32, {"lean": Vector3(0,0,0), "look": Vector3(-14,2,4)}], [.48, {"lean": Vector3(6,0,0), "look": Vector3(4,6,2)}], [.70, {"lean": Vector3(1,0,0), "look": Vector3(-6,8,4)}], [1.0, "first"]]},
+	"strain": {"length": 1.8, "fps": 20, "keys": [
+		[.00, {"hips": Vector3(0,.86,.10), "hips_turn": Vector3(8,0,0), "chest": Vector3(20,3,0), "head": Vector3(-6,-6,0), "rh": Vector3(-.58,1.16,-.16), "lh": Vector3(.58,1.20,-.14), "fist_r": 1.0, "fist_l": 1.0, "elbow_r": Vector3(-.5,-.4,-.6), "elbow_l": Vector3(.5,-.4,-.6), "lf": Vector3(.15,.086,.32), "rf": Vector3(-.16,.10,-.20), "rf_turn": Vector3(10,-24,0)}],
+		[.30, {"hips": Vector3(.02,.84,.13), "chest": Vector3(24,-4,2), "rh": Vector3(-.57,1.19,-.18)}], [.50, {"chest": Vector3(22,-5,1), "lh": Vector3(.57,1.17,-.18), "head": Vector3(2,6,0)}], [.78, {"chest": Vector3(18,4,-1)}], [1.0, "first"]]},
+	"bound": {"length": 4.0, "fps": 12, "keys": [
+		[.00, {"hips": Vector3(0,.50,-.02), "hips_turn": Vector3(6,0,0), "chest": Vector3(16,0,0), "head": Vector3(34,4,0), "rh": Vector3(-.60,1.04,-.12), "lh": Vector3(.60,1.05,-.12), "fist_r": .7, "fist_l": .7, "elbow_r": Vector3(-.4,-.5,-.6), "elbow_l": Vector3(.4,-.5,-.6), "lf": Vector3(.13,.11,-.42), "rf": Vector3(-.13,.11,-.42), "lf_turn": Vector3(74,4,0), "rf_turn": Vector3(74,-4,0)}],
+		[.45, {"chest": Vector3(20,0,0), "head": Vector3(38,2,1)}], [1.0, "first"]]},
 	# Fear
 	"cower": {"length": 2.0, "fps": 15, "keys": [
 		[.00, {"hips": Vector3(0,.60,-.12), "hips_turn": Vector3(14,0,0), "chest": Vector3(44,6,0), "head": Vector3(50,8,0), "rh": Vector3(-.10,1.18,.40), "lh": Vector3(.10,1.22,.36), "elbow_r": Vector3(-.7,.4,.6), "elbow_l": Vector3(.7,.4,.6), "lf": Vector3(.15,.086,.16), "rf": Vector3(-.15,.10,-.12), "rf_turn": Vector3(14,-14,0)}],

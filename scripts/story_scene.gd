@@ -54,6 +54,7 @@ func play(which: String, director: Node3D, quiet: bool) -> void:
 		"unbound": _unbound()
 		"spared": _spared()
 		"severed": _severed()
+		"night": game.night.compose(game.night_part, self)
 	_cues.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	update(0.0)
 
@@ -188,6 +189,7 @@ func _unbound() -> void:
 	_cue(1.7, func() -> void:
 		boss.perform("undertow", 3.6)
 		game.world.mood.set_mood("unbound", 1.4))
+	_cue(3.28, func() -> void: game.world.court_tide.rise(1.8))
 	_cue(3.28, func() -> void:
 		game.sound.emit_at("guardian_slam", at)
 		Effects.gift(game, at, 0, 5.4)
@@ -200,6 +202,7 @@ func _unbound() -> void:
 		boss.regalia.set_flash(0.0)
 		if is_instance_valid(game.world.tethers): game.world.tethers.snap_all()
 		game.world.mood.set_mood("unbound", 0.0)
+		game.world.court_tide.rise(0.0)
 		boss.staged = false
 
 # --------------------------------------------------------------- the endings

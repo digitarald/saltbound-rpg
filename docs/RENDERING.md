@@ -50,6 +50,7 @@ Seeds are fixed. Open the project once afterwards so Godot reimports changed ima
 - **Fused outfits.** Each separately skinned piece costs its own skinning pass per frame. `character_visual.gd` merges pieces that share a material and bind pose at load. Keep new outfit parts on shared materials.
 - **Shader warm-up.** On the web, `warmup.gd` compiles every shader variant behind the loading page. Shaders used only by enemies or effects must be added to its `LATER` list, or they will stutter on first use. Each new shader adds roughly half a second or more to a first visit, so reuse existing ones.
 - **One sky, several weathers.** Global shader parameters (`storm`, `haze_far`, `haze_sun`, `sea_level`) move sky, sea and land together. `mood.gd` owns the weather and `aftermath.gd` the sea level; nothing is re-baked.
+- **Night.** `night` and `star_turn` are global shader parameters: `sky.gdshader` draws stars, the Milky Way and the moon from them, and the ocean dims to match. `mood.gd` picks the hour. `sea_wall.gdshader` is the held wave; three lights behind it throw its color on the quay.
 - **Pixel budget.** `main.gd` scales the 3D view down on high-density screens; the interface is not scaled.
 - **Lens fade.** Leaves, trunks and stair treads dissolve as they reach the camera. Only `surface_lens.gdshader` pays for `discard`.
 

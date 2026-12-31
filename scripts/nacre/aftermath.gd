@@ -28,21 +28,32 @@ func apply(what: String, amount: float) -> void:
 	if kind == "reef" and _reef.is_empty(): _grow()
 	_shape()
 
+## A sea held at a height nobody chose: the first night. `level` follows at once.
+var held := 0.0
+func hold(rise: float) -> void:
+	held = rise
+	kind = "held" if rise != 0.0 else ""
+	progress = 1.0
+	_shape()
+
 func _process(delta: float) -> void:
 	_clock += delta
-	if kind == "flood": _shape()
+	if kind in ["flood", "held"]: _shape()
 
 func _shape() -> void:
 	level = 0.0
 	if kind == "flood":
 		# In fast, over the top, and slowly back to where it means to stay.
 		level = CREST * smoothstep(0.0, .55, progress) - (CREST - STANDING) * smoothstep(.62, 1.0, progress)
+	elif kind == "held": level = held
 	RenderingServer.global_shader_parameter_set("sea_level", Topography.SEA_LEVEL + level)
 	var surface := Topography.SEA_LEVEL + level
 	for i in _belongings.size():
 		var node: Node3D = _belongings[i][0]
 		var home: Transform3D = _belongings[i][1]
-		var reach := clampf((surface - home.origin.y) / .30, 0.0, 1.0) if kind == "flood" else 0.0
+		var reach := clampf((surface - home.origin.y) / .30, 0.0, 1.0) if kind in ["flood", "held"] else 0.0
+		# The first night only sets things afloat; the last one breaks them.
+		if kind == "held" and str(_belongings[i][2]) != "float": reach = 0.0
 		var settled := smoothstep(0.0, 1.0, progress) * reach
 		node.transform = home
 		if reach <= 0.0: continue

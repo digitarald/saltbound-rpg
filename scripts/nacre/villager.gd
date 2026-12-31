@@ -18,6 +18,7 @@ var _lods: Array[Mesh] = []
 var _from := 0.0
 var _blend := 1.0
 var _blend_time := .3
+var _material: ShaderMaterial
 
 func setup(who: String) -> void:
 	id = who
@@ -38,6 +39,8 @@ func setup(who: String) -> void:
 	material.set_shader_parameter("dye_a", Color(person.a))
 	material.set_shader_parameter("dye_b", Color(person.b))
 	material.set_shader_parameter("age", person.age)
+	if person.has("iris"): material.set_shader_parameter("iris", Color(person.iris))
+	_material = material
 	material_override = material
 	scale = Vector3.ONE * float(person.scale)
 	set_level(0)
@@ -47,6 +50,12 @@ func set_level(next: int) -> void:
 	level = next
 	mesh = _lods[next]
 	cast_shadow = SHADOW_CASTING_SETTING_ON if next < 2 else SHADOW_CASTING_SETTING_OFF
+
+## How strongly the sea answers through her: 0 for everyone else, always.
+func set_tide(amount: float) -> void: _material.set_shader_parameter("tide", amount)
+
+## Marble climbs a person from the ground up; `line` is how high it has got.
+func set_stone(line: float) -> void: _material.set_shader_parameter("stone_line", line)
 
 func has_clip(which: String) -> bool: return _clips.has(which)
 func length() -> float: return _clips[clip][1] / _clips[clip][2]

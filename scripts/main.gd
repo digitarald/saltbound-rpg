@@ -20,6 +20,12 @@ const Topography = preload("res://content/topography.gd")
 const StoryScene = preload("res://scripts/story_scene.gd")
 const Townsfolk = preload("res://content/villagers.gd")
 const Haptics = preload("res://scripts/haptics.gd")
+const Effects = preload("res://scripts/fx.gd")
+const Nights = preload("res://content/nights.gd")
+const Council = preload("res://content/council.gd")
+const LowRoad = preload("res://content/low_road.gd")
+const Wit = preload("res://content/wit.gd")
+const NIGHTS := {"net":preload("res://scripts/nights/net.gd"),"bell":preload("res://scripts/nights/bell.gd"),"chain":preload("res://scripts/nights/chain.gd"),"low":preload("res://scripts/nights/low_road.gd")}
 const MOONWELL_CHECKPOINT = Island.MOONWELL_CHECKPOINT
 var save_path := "user://saltbound-save.json"
 var settings_path := "user://saltbound-settings.json"
@@ -69,6 +75,20 @@ var _web_orbit_drag := false
 var scene := StoryScene.new()
 var _after_scene := Callable()
 var _ending_clock := 0.0
+## The memory being lived through, if any, and the present waiting behind it.
+var night: RefCounted
+var night_part := ""
+## A talk with a neighbor: who, how it was opened, and where the lens stands.
+var _hearing := {}
+var _talk_view: Array = []
+var _voices: Array = []
+var _voice_count := 0
+var _talk_light: OmniLight3D
+var _cast_stamp := ""
+var _present: Dictionary = {}
+var _quips := {}
+var _quip_after := 0.0
+var _name_said := false
 
 func _ready() -> void:
 	if "--smoketest" in OS.get_cmdline_user_args():
@@ -98,6 +118,7 @@ func _ready() -> void:
 	hero.enabled = false
 	hero.visible = false
 	hero.died.connect(_on_death)
+	hero.caught.connect(_on_caught)
 	hero.feedback.connect(_on_feedback)
 	hero.impact.connect(_on_impact)
 	camera = Camera3D.new()
@@ -149,6 +170,13 @@ func _ready() -> void:
 	ui.craft_requested.connect(craft_oil)
 	ui.retry_requested.connect(retry)
 	ui.title_requested.connect(return_title)
+	_talk_light = OmniLight3D.new()
+	_talk_light.light_color = Color("ffcf9a")
+	_talk_light.light_energy = 1.5
+	_talk_light.omni_range = 3.6
+	_talk_light.visible = false
+	add_child(_talk_light)
+	ui.wake_requested.connect(func() -> void: leave_night(false))
 	ui.settings_changed.connect(_on_settings)
 	sound = Soundscape.new()
 	add_child(sound)
@@ -271,12 +299,13 @@ func _process(delta: float) -> void:
 		var p: Vector3 = hero.position
 		var ellipse := Vector2(p.x/27.8,(p.z+13)/41.5)
 		var boundary_moved := false
-		if ellipse.length()>1:
+		if night != null and night.waking: hero.position = night.bounds(p)
+		elif ellipse.length()>1:
 			ellipse = ellipse.normalized()
 			hero.position.x = ellipse.x*27.8
 			hero.position.z = ellipse.y*41.5-13
 			boundary_moved = true
-		if not flags.get("hunt_started",false) and hero.position.z < -34.5:
+		if night == null and not flags.get("hunt_started",false) and hero.position.z < -34.5:
 			hero.position.z = -34.5
 			boundary_moved = true
 			if toast_cooldown<=0:
@@ -288,7 +317,7 @@ func _process(delta: float) -> void:
 			checkpoint = _surface_position(checkpoint)
 			hero.position = checkpoint
 			hero.velocity = Vector3.ZERO
-		if autosave_timer>25 and not _near_enemy():
+		if night == null and autosave_timer>25 and not _near_enemy():
 			save_game()
 			autosave_timer = 0
 		if settings.story_mode:
@@ -298,7 +327,15 @@ func _process(delta: float) -> void:
 		_update_camera(delta)
 		_update_interactions()
 		ui.set_combat_marks(_chest(hero.lock_target),_chest(hero.opening if hero.opening_timer > 0.0 else null))
-		if hero.position.z < -30 and flags.get("truth",false) and not flags.get("banter_northgate",false):
+		hero.wading = world.court_tide.depth(hero.position)
+		hero.gift_cost = 25.0 if flags.get("night_low",false) else 35.0
+		if is_instance_valid(boss): boss.set_meta("water",world.court_tide.level)
+		_hear_the_ridge()
+		if night == null and not flags.get("council_hint",false) and hero.position.z < -19.0 and Council.open_to("kyra",flags):
+			flags.council_hint = true
+			ui.toast("Everyone's up by the fire, west of the Moonwell\nThe elders too. You could have a word. Thessa could use some friends.")
+		if night != null: night.update(delta)
+		elif hero.position.z < -30 and flags.get("truth",false) and not flags.get("banter_northgate",false):
 			_road_banter("northgate")
 	elif mode=="title":
 		var t := float(Time.get_ticks_msec())*.00005
@@ -311,6 +348,7 @@ func _process(delta: float) -> void:
 	elif mode=="dialogue":
 		_update_dialogue_camera(delta)
 	elif mode=="scene":
+		if night != null: night.update(delta)
 		scene.update(delta)
 		if scene.finished: _close_scene()
 	elif mode=="ending":
@@ -338,9 +376,11 @@ func _direct_villagers(delta: float) -> void:
 	var act := "evening" if mode in ["title","creator"] else Townsfolk.act_for(flags)
 	# Nobody stands in the harbor while the sea comes back or the reef rises.
 	if mode == "scene" and scene.id in ["spared","severed"] and scene.elapsed < scene.morning: act = "hunt"
-	world.villagers.stage(act,not (act == "leaving" and mode in ["dialogue","play"] and world.villagers.act == "evening"))
-	world.villagers.foreground = {"creator":5.2,"dialogue":2.6}.get(mode,.95)
-	world.villagers.update(delta,hero,camera,enemies,mode == "play")
+	if night == null:
+		world.villagers.stage(act,not (act == "leaving" and mode in ["dialogue","play"] and world.villagers.act == "evening"))
+		_recast(act)
+	world.villagers.foreground = .6 if (night != null or not _talk_view.is_empty()) and mode == "dialogue" else {"creator":5.2,"dialogue":2.6}.get(mode,.95)
+	world.villagers.update(delta,hero,camera,enemies,mode == "play" and night == null)
 
 ## The score follows a scene as if it were the conversation or fight around it.
 func _score_mode() -> String:
@@ -370,6 +410,32 @@ func _close_scene() -> void:
 	_after_scene = Callable()
 	if then.is_valid(): then.call()
 
+## What the hero decided shows in who stands where, and what they say first.
+func _recast(act: String) -> void:
+	if act == "leaving" and flags.get("elders_exile",false):
+		for who: String in ["kyra","leandros"]:
+			var leaver: RefCounted = world.villagers.person(who)
+			if leaver.state == "post" and leaver.plan.get("near","") == "steps": world.villagers.dismiss(who)
+	var stamp := "%d %d" % [world.villagers.stagings,flags.hash()]
+	if stamp == _cast_stamp: return
+	var turned := _cast_stamp.get_slice(" ",0) == str(world.villagers.stagings)
+	_cast_stamp = stamp
+	var said := Council.recalls(act,flags)
+	for word: String in Townsfolk.THESSA_REMEMBERS:
+		if act == "spared" and flags.get(word,false): said.thessa = [Townsfolk.THESSA_REMEMBERS[word]] + (said.get("thessa",[]) as Array)
+	world.villagers.recalls = said
+	var plans := Council.recast(act,flags)
+	for who: String in plans:
+		var plan: Dictionary = plans[who]
+		if turned and world.villagers.person(who).plan == plan: continue
+		if plan.is_empty():
+			# Off down the road, if anybody is there to see them go.
+			if turned and mode in ["dialogue","play"]:
+				if world.villagers.person(who).plan.get("near","") != "steps": world.villagers.send(who,{"at":Vector2(-.6,-14.0),"face":Vector2(0,20),"near":"steps","do":"idle"},1.1)
+			else: world.villagers.dismiss(who)
+		elif turned and mode in ["dialogue","play"]: world.villagers.send(who,plan,1.1)
+		else: world.villagers.place(who,plan)
+
 func _update_camera(delta: float, snap: bool = false) -> void:
 	camera_rig.update(delta,snap)
 	if not settings.get("reduced_motion",false) and camera_impulse > .001:
@@ -387,6 +453,16 @@ func _update_portrait(delta: float) -> void:
 	camera.look_at(PORTRAIT+Vector3(-.98,1.10,0).lerp(Vector3(-.39,head-.075,0),near))
 
 func _update_dialogue_camera(delta: float) -> void:
+	if not _talk_view.is_empty():
+		camera.global_position = _talk_view[0]
+		camera.look_at(_talk_view[1])
+		camera.fov = _talk_view[2]
+		return
+	if night != null and not night.portrait.is_empty():
+		camera.global_position = night.portrait[0]
+		camera.look_at(night.portrait[1])
+		camera.fov = night.portrait[2]
+		return
 	if current_dialogue == "arrival":
 		_dialogue_camera.cue(world, dialogue_voice.segment, dialogue_voice.segment_time, dialogue_voice.segment_duration,
 			dialogue_voice.speaking, settings.get("reduced_motion", false))
@@ -394,6 +470,9 @@ func _update_dialogue_camera(delta: float) -> void:
 
 func _on_impact(kind: String, strength: float, _at: Vector3) -> void:
 	if not is_instance_valid(ui) or mode != "play": return
+	if kind == "power" and not flags.get("gift_used",false):
+		flags.gift_used = true
+		ui.toast(Wit.pick(Wit.GIFTS,profile))
 	ui.impact_feedback(kind,strength)
 	Haptics.play(kind,clampf(strength*1.2,.4,1.0))
 	if settings.get("reduced_motion",false): return
@@ -474,7 +553,7 @@ func start_new(value: Dictionary) -> void:
 	hero.configure(profile)
 	hero.restore()
 	hero.oil_active=false
-	hero.potions=3
+	hero.potions=_rations()
 	hero.position=checkpoint
 	hero.visual.rotation.y = 0.0
 	camera_rig.reset_behind_character()
@@ -500,7 +579,9 @@ func _fit_resolution() -> void:
 	get_viewport().scaling_3d_scale = clampf(sqrt(budget/maxf(pixels.x*pixels.y,1.0)),.5,1.0)
 
 func return_title() -> void:
-	if mode not in ["title","creator"] and not profile.is_empty(): save_game()
+	if mode not in ["title","creator"] and not profile.is_empty():
+		_wake()
+		save_game()
 	_reset_transients()
 	world.reset_story()
 	_clear_enemies()
@@ -530,7 +611,7 @@ func pause_game() -> void:
 	if mode!="play": return
 	_set_mode("pause")
 	save_game()
-	ui.show_pause()
+	ui.show_pause("" if night == null else "Ask the sea to put you back" if night.waking else "Let go of the memory")
 
 func open_journal() -> void:
 	if mode in ["title","creator","ending","dead"]: return
@@ -554,7 +635,10 @@ func _present_dialogue(id: String, data: Dictionary, resume_voice: bool = false)
 	_dialogue_data = data.duplicate(true)
 	_journal_return.clear()
 	_set_mode("dialogue")
-	if not resume_voice:
+	if id != "council":
+		_talk_view = []
+		_talk_light.visible = false
+	if not resume_voice and night == null and _talk_view.is_empty():
 		var shot: String = "companion" if id == "keeper" and flags.get("truth", false) else data.get("shot", id)
 		_dialogue_camera.begin(shot, camera, hero, keeper, boss, settings.get("reduced_motion", false))
 	ui.show_dialogue(data.speaker,data.body,data.choices)
@@ -577,6 +661,8 @@ func _reset_transients() -> void:
 	_journal_return.clear()
 	_dialogue_data.clear()
 	current_dialogue = ""
+	_talk_view = []
+	_talk_light.visible = false
 	camera_impulse = 0.0
 	autosave_timer = 0.0
 	sight = false
@@ -584,7 +670,17 @@ func _reset_transients() -> void:
 
 func _on_choice(id: String) -> void:
 	var previous := current_dialogue
+	if night != null:
+		resume_game()
+		night.answer(id)
+		return
+	if previous == "council":
+		_answer_council(id)
+		return
 	match id:
+		"remember":
+			enter_night(Nights.OF[str(_dialogue_data.get("shot","clue_net"))])
+			return
 		"read_letter":
 			_read_lore("camp_letter")
 		"hear_echo":
@@ -601,8 +697,8 @@ func _on_choice(id: String) -> void:
 			flags.contract=true
 			_spawn_wraiths()
 			resume_game()
-			ui.chapter_card("I · THE CONTRACT","What the tide remembers")
-			ui.toast("Hunt accepted · The Ninth Tide\nQ reveals traces. E investigates. Tab opens your journal.")
+			Wit.card(ui,"contract")
+			ui.toast("Q reveals traces. E investigates. Tab opens your journal.\nThe stabbing is optional. Everyone will tell you otherwise.")
 			save_game()
 		"ask_keeper":
 			if clue_count()==3:
@@ -621,16 +717,16 @@ func _on_choice(id: String) -> void:
 			else:
 				flags.charm=true
 				resume_game()
-				ui.chapter_card("II · THE NAME BENEATH THE MONSTER","A name returned")
-				ui.toast("Ione's lantern · a gift without a promise")
+				Wit.card(ui,"truth")
+				ui.toast("Ione's lantern, no strings attached\nWhich, on this island, makes it unique.")
 				save_game()
 		"vow_friendship","vow_flirt":
 			flags.charm=true
 			flags.companion=true
 			flags.romance=id=="vow_flirt"
 			resume_game()
-			ui.chapter_card("II · THE NAME BENEATH THE MONSTER","A promise freely given")
-			ui.toast("A small promise remembered")
+			Wit.card(ui,"promise")
+			ui.toast("Ione's lantern\nLike a phone, but it works, and monsters can't hear it ring.")
 			save_game()
 		"prepare":
 			open_journal()
@@ -641,6 +737,10 @@ func _on_choice(id: String) -> void:
 				begin_hunt()
 		"spare","sever":
 			complete_story(id=="spare")
+		"epilogue":
+			dialogue_voice.stop()
+			ui.show_ending("What became of everyone",Council.epilogue(flags.get("spared",false),flags),"")
+			return
 		"finish":
 			# The dawn scene follows the credits. Don't restart the entire
 			# ending narration when the player closes the chapter.
@@ -650,7 +750,7 @@ func _on_choice(id: String) -> void:
 			resume_game()
 			if previous in ["arrival","camp_letter"] and not flags.get("arrival_done",false) and not flags.get("contract",false):
 				flags.arrival_done = true
-				ui.chapter_card("AN UNOFFICIAL CAMP HALF-BLOOD ADVENTURE","Nacre · The borrowed shore")
+				Wit.card(ui,"arrival")
 				ui.toast("WASD move · E talk · Q divine sight\nChiron's letter is beside your travel bag on the dock.")
 			if previous=="clues_complete": _road_banter("third_clue")
 	_refresh_hud()
@@ -658,10 +758,16 @@ func _on_choice(id: String) -> void:
 func _update_interactions() -> void:
 	nearest_id=""
 	nearest_distance=INF
+	if night != null:
+		ui.set_prompt(night.hint())
+		return
+	if _can_say_her_name():
+		ui.set_prompt("E  ·  Say her name")
+		return
 	for id in World.POINTS:
-		if str(id).begins_with("clue") and (not flags.get("contract",false) or flags.get(id,false)): continue
+		if str(id).begins_with("clue") and (not flags.get("contract",false) or flags.get(id,false)) and not _still_humming(id): continue
 		if str(id).begins_with("herb") and flags.get(id,false): continue
-		if id=="gate": continue
+		if id=="gate" or id=="tide_ring" and (not flags.get("contract",false) or flags.get("night_low",false)): continue
 		var distance: float = hero.position.distance_to(World.POINTS[id])
 		if distance<nearest_distance:
 			nearest_distance=distance
@@ -675,23 +781,32 @@ func _update_interactions() -> void:
 	if neighbour != null:
 		nearest_id = "villager"
 		nearest_distance = hero.position.distance_to(neighbour.node.position)
-		ui.set_prompt("E  ·  Talk to "+str(neighbour.id).capitalize())
+		ui.set_prompt("E  ·  "+("Confront " if neighbour.id in ["kyra","leandros"] and Council.open_to(neighbour.id,flags) else "Talk to ")+str(neighbour.id).capitalize())
 	elif nearest_distance<3.2:
-		var names := {"keeper":"Talk to Ione","clue_net":"Examine the salt-stiff net","clue_bell":"Read the drowned bell","clue_memorial":"Uncover the memorial","altar":"Rest at the Moonwell","guardian":"Decide the last promise","herb_a":"Gather moonwort","herb_b":"Gather moonwort","herb_c":"Gather moonwort","camp_letter":"Read Chiron's letter","iris_message":"Offer a drachma to Iris","prophecy":"Read the oracle's prophecy"}
-		ui.set_prompt("E  ·  "+str(names.get(nearest_id,"Investigate")))
+		var names := {"keeper":"Talk to Ione","clue_net":"Examine the salt-stiff net","clue_bell":"Read the drowned bell","clue_memorial":"Uncover the memorial","altar":"Rest at the Moonwell","guardian":"Decide the last promise","herb_a":"Gather moonwort","herb_b":"Gather moonwort","herb_c":"Gather moonwort","camp_letter":"Read Chiron's letter","iris_message":"Offer a drachma to Iris","prophecy":"Read the oracle's prophecy","tide_ring":"Ask the sea to step back" if tide_ready() else "Touch the mooring ring"}
+		ui.set_prompt("E  ·  "+(str(Nights.NIGHTS[Nights.OF[nearest_id]]["take"][0]) if _still_humming(nearest_id) else str(names.get(nearest_id,"Investigate"))))
 	else:
 		ui.set_prompt("Q  ·  Divine sight active" if sight else "")
+	world.sea_listens = tide_ready()
 	world.update_markers(hero.position,flags.get("contract",false),clue_count()==3)
 
 func interact() -> void:
+	if night != null and mode=="play":
+		night.interact()
+		return
+	if mode=="play" and _can_say_her_name():
+		_say_her_name()
+		return
 	if mode!="play" or nearest_distance>3.2: return
 	if _near_enemy(4.5):
-		ui.toast("Create some distance before investigating.")
+		ui.toast("Something with a sword would like a word first.")
 		return
 	match nearest_id:
 		"villager":
 			var neighbour: RefCounted = world.villagers.near(hero.position,2.6)
-			if neighbour != null: world.villagers.talk(neighbour)
+			if neighbour == null: return
+			if Council.open_to(neighbour.id,flags): _hear(neighbour.id)
+			else: world.villagers.talk(neighbour)
 		"camp_letter","iris_message","prophecy":
 			_read_lore(nearest_id)
 		"keeper":
@@ -699,17 +814,21 @@ func interact() -> void:
 			elif clue_count()==3 and not flags.get("truth",false): _show_dialogue("keeper_truth")
 			else: _show_dialogue("keeper")
 		"clue_net","clue_bell","clue_memorial":
-			discover_clue(nearest_id)
+			if _still_humming(nearest_id): enter_night(Nights.OF[nearest_id])
+			else: discover_clue(nearest_id)
+		"tide_ring":
+			if tide_ready(): enter_night("low")
+			else: ui.toast(LowRoad.TEXT.late if flags.get("hunt_started",false) else LowRoad.TEXT.early)
 		"herb_a","herb_b","herb_c":
 			flags[nearest_id]=true
 			herbs+=1
 			world.mark_collected(nearest_id)
 			sound.cue("herb")
-			ui.toast("Moonwort gathered · "+str(herbs)+" sprigs\nTwo sprigs make a binding oil.")
+			ui.toast("Moonwort gathered · "+str(herbs)+" sprigs\nTwo make a binding oil. None make a salad. You checked.")
 			save_game()
 		"altar":
 			hero.restore()
-			hero.potions=3
+			hero.potions=_rations()
 			checkpoint=_surface_position(MOONWELL_CHECKPOINT)
 			save_game()
 			if flags.get("boss_defeated",false):
@@ -721,10 +840,70 @@ func interact() -> void:
 		"guardian":
 			_show_dialogue("guardian_choice")
 
+## Somebody by the fire has something on their mind.
+func _hear(who: String) -> void:
+	_hearing = {"who":who}
+	var face: Vector3 = world.villagers.person(who).node.position + Vector3.UP * (.95 if who == "lia" else 1.5)
+	var toward: Vector3 = (hero.position - face) * Vector3(1,0,1)
+	toward = toward.normalized() if toward.length() > .3 else Vector3.BACK
+	var side := toward.cross(Vector3.UP)
+	# Look past the hero's shoulder, with room below for what is being said.
+	_talk_view = [face + toward*1.75 + side*.62 + Vector3.UP*.10, face + side*.12 - Vector3.UP*.26, 42.0]
+	world.villagers.attend(who,hero.position)
+	_talk_light.position = face + toward*1.3 - side*.8 + Vector3.UP*.45
+	_talk_light.visible = true
+	_present_dialogue("council",Council.ask(who,flags))
+	sound.cue("interact")
+
+func _answer_council(id: String) -> void:
+	var who: String = _hearing.get("who","")
+	if who in ["kyra","leandros"] and Council.OPENED.has(id):
+		_present_dialogue("council",Council.demand(id,flags))
+		return
+	resume_game()
+	_talk_view = []
+	_talk_light.visible = false
+	if Council.ANSWERED.has(id):
+		flags[id] = true
+		if id == "elders_exile": hero.potions = maxi(hero.potions,_rations())
+		var said: Array = Council.ANSWERED[id]
+		ui.caption(said[0],said[1],7.0)
+		ui.toast(said[2])
+		sound.cue("clue_bell" if id == "elders_confess" else "journal")
+		save_game()
+	elif Council.VOICES.has(who):
+		var voice: Dictionary = Council.VOICES[who]
+		if id == "win":
+			flags["voice_"+who] = true
+			ui.caption(who.capitalize(),voice.won,3.0+voice.won.length()*.045)
+			ui.toast("Lia's left mitten\nDry-clean only. Do not lose." if who == "lia" else who.capitalize()+" will speak up\nWhen Thessa needs to hear it, she will.")
+			sound.cue("journal")
+			save_game()
+		elif id == "other": ui.caption(who.capitalize(),voice.lost,3.0+voice.lost.length()*.045)
+	_refresh_hud()
+
+## The elders packed for a long night, and then didn't need it.
+func _rations() -> int: return 5 if flags.get("elders_exile",false) else 3
+
+## People on the ridge, each with one thing to say and the lungs to say it.
+func _hear_the_ridge() -> void:
+	if _voices.is_empty() or not is_instance_valid(boss) or boss.dead or boss.dormant or not boss.enabled or boss.state == "stagger": return
+	var said: int = _voice_count - _voices.size()
+	if boss.health/boss.max_health > 1.0-.88*(said+1)/(_voice_count+1.0): return
+	var who: String = _voices.pop_front()
+	ui.caption("" if who == "lia" else who.capitalize()+", from the ridge",Council.VOICES[who].shout,4.6)
+	boss.hear_name(hero.position,1.7)
+	Effects.gift(self,boss.position,0,3.4)
+	sound.cue("signal")
+
+## The sea will move for somebody it knows, and only before the court wakes.
+func tide_ready() -> bool:
+	return clue_count() > 0 and not flags.get("night_low",false) and not flags.get("hunt_started",false) and not flags.get("boss_defeated",false)
+
 func discover_clue(id: String) -> void:
 	if flags.get(id,false): return
 	flags[id]=true
-	world.mark_collected(id)
+	_set_the_hour(9.0)
 	sound.cue("clue_bell" if id == "clue_bell" else "clue")
 	save_game()
 	for item: Dictionary in Story.CLUES:
@@ -734,8 +913,106 @@ func discover_clue(id: String) -> void:
 				choices=[{"id":"clues_reveal","text":"Put the pieces together","detail":"The hunt is about to change."}]
 			elif clue_count()==2:
 				choices.append({"id":"hear_echo","text":"Listen to the water","detail":"Someone is trying to speak through the waves."})
+			var take: Array = Nights.NIGHTS[Nights.OF[id]]["take"]
+			choices.push_front({"id":"remember","text":take[0],"detail":take[1]})
 			_present_dialogue("clue",{"shot":id,"speaker":"TRACE "+str(clue_count())+" OF 3 · "+str(item.title).to_upper(),"body":item.body,"choices":choices,"voice_key":str(item.body).sha256_text()})
 			break
+
+func _still_humming(id: String) -> bool:
+	return Nights.OF.has(id) and flags.get(id,false) and not flags.get("night_"+Nights.OF[id],false) and not flags.get("hunt_started",false) and not flags.get("boss_defeated",false)
+
+## Evening goes on without anybody noticing: every trace costs an hour of it.
+func hour() -> String:
+	return ["evening","gloaming","nightfall","night"][clue_count()]
+
+func _set_the_hour(seconds: float) -> void:
+	if night == null and not flags.get("hunt_started",false) and not flags.has("spared"): world.mood.set_mood(hour(),seconds)
+
+# ------------------------------------------------------- nights the sea kept
+func enter_night(id: String) -> void:
+	if night != null or mode == "scene": return
+	current_dialogue = ""
+	_dialogue_data.clear()
+	ui.close_dialogue()
+	_set_mode("scene")
+	save_game()
+	_present = {"position":hero.position,"yaw":hero.visual.rotation.y,"stamina":hero.stamina}
+	sight = false
+	world.set_sight(false)
+	_still_the_field()
+	for e in enemies:
+		if not is_instance_valid(e): continue
+		e.visible = false
+		e.remove_from_group("enemies")
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+	hero.lock_target = null
+	night = NIGHTS[id].new()
+	if not night.waking:
+		hero.pacified = true
+		hero.invulnerable = true
+		hero.visual.set_weapon_visible(false)
+		keeper.visible = false
+	night.open(id,self)
+	for marker in world.markers.values(): marker.visible = false
+	sound.cue("sight")
+	play_night("open",func() -> void:
+		camera_rig.reset_behind_character()
+		_enter_fight()
+		night.start())
+
+## One of the open night's own short cuts.
+func play_night(part: String, then: Callable) -> void:
+	night_part = part
+	play_scene("night",then)
+
+## The night has said what it came to say.
+func close_night() -> void:
+	play_night("close",func() -> void: leave_night(true))
+
+## The present, exactly as it was left. Safe to call when there is no night.
+func _wake() -> void:
+	if night == null: return
+	scene.release()
+	night.close()
+	night = null
+	for e in enemies:
+		if not is_instance_valid(e): continue
+		# Whoever was hiding is still hiding.
+		e.visible = not e.lurking
+		if not e.lurking: e.add_to_group("enemies")
+		e.process_mode = Node.PROCESS_MODE_INHERIT
+	world.aftermath.clear()
+	world.villagers.act = ""
+	world.villagers.stage(Townsfolk.act_for(flags),true)
+	_set_the_hour(0.0)
+	hero.pacified = false
+	hero.invulnerable = false
+	hero.velocity = Vector3.ZERO
+	hero.visual.set_weapon_visible(true)
+	keeper.visible = true
+	hero.position = _surface_position(_present.position)
+	hero.visual.rotation.y = _present.yaw
+	hero.stamina = _present.stamina
+	camera_rig.reset_behind_character()
+
+func leave_night(finished: bool) -> void:
+	if night == null: return
+	var id: String = night.id
+	var told: Dictionary = night.text
+	_wake()
+	if finished:
+		flags["night_"+id] = true
+		world.mark_collected("tide_ring" if id == "low" else Nights.OF.find_key(id))
+	_enter_fight()
+	save_game()
+	if not finished: return
+	ui.caption("",str(told.lines.after[1]),5.5)
+	ui.toast(str(told.boon))
+	if clue_count() == 3 and not flags.get("truth",false) and not flags.get("clues_told",false):
+		flags.clues_told = true
+		var generation := _adventure_generation
+		await get_tree().create_timer(5.6).timeout
+		if generation == _adventure_generation and mode == "play" and night == null: _show_dialogue("clues_complete")
 
 func clue_count() -> int:
 	var count:=0
@@ -745,7 +1022,7 @@ func clue_count() -> int:
 
 func craft_oil() -> void:
 	if flags.get("oil",false):
-		ui.toast("Your blade is already prepared.")
+		ui.toast("Your blade is as oily as it gets.")
 		return
 	if clue_count()<3 or herbs<2:
 		ui.toast("Moonwort oil requires all three traces and two sprigs.")
@@ -756,7 +1033,7 @@ func craft_oil() -> void:
 	sound.cue("oil")
 	save_game()
 	open_journal()
-	ui.toast("Moonwort oil applied\nYour blade deals greater damage to the bound.")
+	ui.toast("Moonwort oil applied\nYour blade bites deeper into chains. It also smells of mint.")
 
 func begin_hunt() -> void:
 	if flags.get("boss_defeated",false):
@@ -766,12 +1043,14 @@ func begin_hunt() -> void:
 	checkpoint=_surface_position(Island.HUNT_CHECKPOINT)
 	hero.position=checkpoint
 	hero.restore()
+	hero.potions=_rations()
 	# Asking twice must not restart the scene that is already playing.
 	if mode == "scene": return
 	if not is_instance_valid(boss) or boss.dead: _chain_guardian()
 	hero.visual.rotation.y = 0.0
 	camera_rig.reset_behind_character()
 	save_game()
+	_collect_favors()
 	play_scene("awakening",_face_guardian)
 
 func _face_guardian() -> void:
@@ -796,26 +1075,35 @@ func _chain_guardian() -> void:
 ## Back into a fight already begun: no scene, the same storm.
 func _resume_hunt() -> void:
 	_chain_guardian()
+	_collect_favors()
 	boss.wake()
 	world.mood.set_mood("storm",0.0)
 
 func _on_unbound(_guardian: Node) -> void:
 	if mode != "play":
 		world.tethers.snap_all()
+		world.court_tide.rise(1.5)
 		return
 	var held: Node3D = hero.lock_target
 	boss.staged = true
 	play_scene("unbound",func() -> void:
 		_enter_fight()
-		hero.lock_target = held if is_instance_valid(held) else null)
+		hero.lock_target = held if is_instance_valid(held) else null
+		if flags.get("elders_help",false):
+			boss.hear_name(hero.position,4.5)
+			ui.caption("Kyra, from the ridge","PULL, Leandros! With your LEGS!",4.0)
+			ui.toast("The elders have the anchor\nShe's held, for a moment. By people, this time."))
 
-func _spawn_enemy(kind: String, at: Vector3) -> CharacterBody3D:
+func _spawn_enemy(kind: String, at: Vector3, twist: String = "") -> CharacterBody3D:
 	var e := Enemy.new()
 	add_child(e)
-	e.configure(kind,_surface_position(at))
+	e.configure(kind,_surface_position(at),twist)
 	e.target=hero
 	e.enabled=mode=="play"
 	e.defeated.connect(_on_enemy_defeated)
+	e.noticed.connect(_on_noticed)
+	e.blocked.connect(_explain.bind("shield"))
+	e.mended.connect(_explain.bind("mend"))
 	enemies.append(e)
 	return e
 
@@ -823,12 +1111,15 @@ func _spawn_wraiths() -> void:
 	if not enemies.is_empty(): return
 	for encounter: Dictionary in Island.ENCOUNTERS:
 		if not flags.get(encounter.id,false):
-			var e := _spawn_enemy(encounter.kind,encounter.position)
+			var e := _spawn_enemy(encounter.kind,encounter.position,encounter.get("twist",""))
 			e.set_meta("quest_id",encounter.id)
+			for friend: Array in encounter.get("with",[]):
+				_spawn_enemy(friend[0],encounter.position+friend[1],friend[2] if friend.size() > 2 else "").set_meta("quest_id",encounter.id)
 
 func _on_enemy_defeated(enemy: Node) -> void:
 	if enemy==boss:
 		_still_the_field()
+		world.court_tide.drain(3.5)
 		flags.boss_defeated=true
 		hero.health=maxf(hero.health,55)
 		save_game()
@@ -840,9 +1131,11 @@ func _on_enemy_defeated(enemy: Node) -> void:
 		transition_busy=false
 		if mode=="play": _show_dialogue("guardian_choice")
 	else:
-		if enemy.has_meta("quest_id"): flags[str(enemy.get_meta("quest_id"))]=true
+		if enemy.has_meta("quest_id"):
+			var id := str(enemy.get_meta("quest_id"))
+			if not enemies.any(func(e: Variant) -> bool: return is_instance_valid(e) and not e.dead and str(e.get_meta("quest_id","")) == id): flags[id]=true
 		hero.focus=minf(100,hero.focus+22)
-		ui.toast("A drowned echo released · divine focus restored")
+		_after_the_dust()
 		_road_banter("first_combat")
 		save_game()
 
@@ -868,11 +1161,80 @@ func _clear_enemies() -> void:
 func _on_death() -> void:
 	if mode=="dead": return
 	_set_mode("dead")
-	ui.show_death()
+	var by := "water"
+	var nearest := 14.0
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and e.position.distance_to(hero.position) < nearest:
+			nearest = e.position.distance_to(hero.position)
+			by = e.kind
+	var count: int = _quips.get("deaths",0)
+	_quips["deaths"] = count + 1
+	var said: Array = Wit.death(by,count,profile)
+	ui.show_death(said[0],said[1])
+
+## She lent a stranger the sea once. It turns out that goes both ways.
+func _on_caught() -> void:
+	Effects.gift(self,hero.position,0,6.0)
+	Haptics.play("awaken")
+	sound.cue("signal")
+	if is_instance_valid(boss) and not boss.dead: boss.hear_name(hero.position)
+	ui.toast(Wit.SAVED.wave)
+
+func _can_say_her_name() -> bool:
+	return night == null and flags.get("night_bell",false) and not _name_said and is_instance_valid(boss) and not boss.dead and not boss.dormant and boss.enabled and boss.position.distance_to(hero.position) < 9.0
+
+func _say_her_name() -> void:
+	_name_said = true
+	boss.hear_name(hero.position)
+	sound.cue("clue_bell")
+	Effects.gift(self,boss.position,0,4.5)
+	ui.overheard(str(profile.get("name","Rowan")),"Thessa!")
+	ui.toast(Wit.SAVED.name)
+
+## What the three nights are worth once the court is awake. Fresh each attempt.
+func _collect_favors() -> void:
+	_name_said = false
+	hero.safety_net = flags.get("night_net",false)
+	hero.knows_the_link = flags.get("night_chain",false)
+	_voices = Council.voices(flags)
+	_voice_count = _voices.size()
+	# Half of what held her was nobody saying so.
+	if flags.get("elders_confess",false) and is_instance_valid(boss) and not boss.dead: boss.health = minf(boss.health,boss.max_health*.88)
+
+## The drowned always have something to say. So do you.
+func _on_noticed(enemy: Node) -> void:
+	if mode != "play" or not Wit.BANTER.has(enemy.kind) or Time.get_ticks_msec()*.001 < _quip_after: return
+	_quip_after = Time.get_ticks_msec()*.001 + 18.0
+	var voice: String = "captain" if enemy.twist == "captain" else enemy.kind
+	var turn: int = _quips.get(voice,0)
+	_quips[voice] = turn + 1
+	var pair: Array = Wit.BANTER[voice][turn % Wit.BANTER[voice].size()]
+	ui.overheard(enemy.display_name,pair[0])
+	var generation := _adventure_generation
+	await get_tree().create_timer(2.5).timeout
+	if generation == _adventure_generation and mode == "play": ui.overheard(str(profile.get("name","Rowan")),Wit.pick(pair[1],profile))
+
+## A new idea in a fight gets one plain sentence, the first time it matters.
+func _explain(_enemy: Node, lesson: String) -> void:
+	if flags.get("lesson_"+lesson,false): return
+	flags["lesson_"+lesson] = true
+	ui.toast(Wit.LESSONS[lesson])
+
+func _after_the_dust() -> void:
+	var turn: int = _quips.get("dust",0)
+	_quips["dust"] = turn + 1
+	ui.toast("Divine focus restored\n" + Wit.DUST[turn % Wit.DUST.size()])
 
 func retry() -> void:
 	hero.restore()
-	hero.potions=3
+	hero.potions=_rations()
+	if night != null:
+		# Beaten on the harbor floor: the sea returns you to the ring.
+		_wake()
+		resume_game_from_death()
+		_update_camera(.01,true)
+		ui.toast("Returned to sender\nThe ring still hums. You can ask again.")
+		return
 	checkpoint=_surface_position(checkpoint)
 	hero.position=checkpoint
 	hero.visual.rotation.y = 0.0
@@ -884,7 +1246,7 @@ func retry() -> void:
 		_resume_hunt()
 	resume_game_from_death()
 	_update_camera(.01,true)
-	ui.toast("The tide returns you · your discoveries remain")
+	ui.toast("The tide spits you out\nYour discoveries, and most of your dignity, remain.")
 
 func resume_game_from_death() -> void:
 	ui.show_hud(profile)
@@ -906,7 +1268,7 @@ func show_ending() -> void:
 	_ending_clock = 0.0
 	_set_mode("ending")
 	var ending: Dictionary=Story.ending(flags.get("spared",false),profile,flags)
-	ui.show_ending(ending.title,ending.body)
+	ui.show_ending(ending.title,ending.body,"What became of everyone")
 	dialogue_voice.present(ending.voice_key)
 
 func _update_voice_controls() -> void:
@@ -966,12 +1328,13 @@ func _apply_camera_settings() -> void:
 		_fit_resolution()
 
 func save_game() -> void:
-	if profile.is_empty() or mode in ["title","creator"]: return
+	# A memory is never saved: the file keeps the moment before it began.
+	if night != null or profile.is_empty() or mode in ["title","creator"]: return
 	var p:Vector3=hero.position
 	if hero.health<=0: p=checkpoint
 	p=_surface_position(p)
 	checkpoint=_surface_position(checkpoint)
-	var data:Dictionary={"version":1,"profile":profile,"flags":flags,"herbs":herbs,"elapsed":elapsed,"position":[p.x,p.y,p.z],"checkpoint":[checkpoint.x,checkpoint.y,checkpoint.z],"health":100.0 if hero.health<=0 else hero.health,"potions":3 if hero.health<=0 else hero.potions}
+	var data:Dictionary={"version":1,"profile":profile,"flags":flags,"herbs":herbs,"elapsed":elapsed,"position":[p.x,p.y,p.z],"checkpoint":[checkpoint.x,checkpoint.y,checkpoint.z],"health":100.0 if hero.health<=0 else hero.health,"potions":_rations() if hero.health<=0 else hero.potions}
 	# Write a temporary file first; replace only when the complete JSON is flushed.
 	var f:=FileAccess.open(save_path+".tmp",FileAccess.WRITE)
 	if f:
@@ -993,8 +1356,11 @@ func load_game() -> void:
 	_clear_enemies()
 	world.reset_markers()
 	world.reset_story()
+	# They made that walk before the save: whoever comes back finds them there.
+	world.villagers.stage(Townsfolk.act_for(flags),true)
+	if flags.get("night_low",false): world.mark_collected("tide_ring")
 	for id in flags:
-		if flags[id] and world.markers.has(id): world.mark_collected(id)
+		if flags[id] and world.markers.has(id) and not _still_humming(id): world.mark_collected(id)
 		if str(id).begins_with("lore_") and flags[id]: world.mark_collected(str(id).trim_prefix("lore_"))
 	var p:Array=data.get("position",[0,0,18])
 	var cp:Array=data.get("checkpoint",[0,0,18])
@@ -1023,6 +1389,7 @@ func load_game() -> void:
 		# An interrupted hunt restarts the encounter, just like Retry. Restore
 		# both combatants rather than keeping only the player's spent resources.
 		hero.restore()
+		hero.potions=_rations()
 		hero.position=checkpoint
 		_resume_hunt()
 		restarted_hunt = true
@@ -1034,21 +1401,23 @@ func load_game() -> void:
 		boss.restore_defeated()
 		world.bind_guardian(boss._body,true)
 		world.mood.set_mood("storm",0.0)
+	if not is_instance_valid(boss): _set_the_hour(0.0)
 	_set_mode("play")
 	_update_camera(.01,true)
 	ui.show_hud(profile)
 	if flags.has("spared"): show_ending()
 	elif restarted_hunt: ui.toast("Hunt restored at the checkpoint · health and ambrosia replenished")
-	else: ui.toast("Journey restored · the lighthouse is still lit")
+	else: ui.toast("Welcome back · the lighthouse is still lit")
 
 func objective() -> Dictionary:
+	if night != null: return {"title":night.aim.title,"detail":night.aim.detail,"target":night.target()}
 	if flags.has("spared"): return {"title":"The tenth morning","detail":"Your promise is fulfilled.","target":World.POINTS.keeper}
 	if flags.get("boss_defeated",false):
 		if not flags.get("truth",false):
-			return {"title":"One truth still missing","detail":"Thessa can wait. Bring the evidence back to Ione.","target":World.POINTS.keeper}
+			return {"title":"You skipped a page","detail":"Thessa can wait. Bring the evidence back to Ione.","target":World.POINTS.keeper}
 		return {"title":"The last promise","detail":"Return to Thessa in the sanctuary.","target":Island.GUARDIAN+Vector3(0,0,1)}
 	if flags.get("hunt_started",false): return {"title":"Break the guardian's strength","detail":"Parry coral marks, dodge gold ones, then answer.","target":Island.GUARDIAN+Vector3(0,0,1)}
-	if not flags.get("contract",false): return {"title":"A light in the harbor","detail":"Speak to Ione, the lighthouse keeper.","target":World.POINTS.keeper}
+	if not flags.get("contract",false): return {"title":"Somebody left the light on","detail":"Speak to Ione, the lighthouse keeper.","target":World.POINTS.keeper}
 	if clue_count()<3:
 		var available:Array[String]=[]
 		for id in ["clue_net","clue_bell","clue_memorial"]:
@@ -1056,7 +1425,7 @@ func objective() -> Dictionary:
 		available.sort_custom(func(a:String,b:String)->bool:return hero.position.distance_to(World.POINTS[a])<hero.position.distance_to(World.POINTS[b]))
 		var names:Dictionary={"clue_net":"the nets west of the harbor","clue_bell":"the bell to the east","clue_memorial":"the northern memorial"}
 		return {"title":"What the tide remembers","detail":str(clue_count())+"/3 traces · investigate "+str(names[available[0]])+".","target":World.POINTS[available[0]]}
-	if not flags.get("truth",false): return {"title":"A name they tried to bury","detail":"Bring the evidence back to Ione.","target":World.POINTS.keeper}
+	if not flags.get("truth",false): return {"title":"Awkward family questions","detail":"Bring the evidence back to Ione.","target":World.POINTS.keeper}
 	if not flags.get("oil",false):
 		if herbs < 2:
 			var available_herbs: Array[String] = []
@@ -1076,8 +1445,9 @@ func _refresh_hud() -> void:
 	if hero.position.z < -33: location="THE PROMISE COURT"
 	elif hero.position.z < -17: location="THE WITNESS GROVE"
 	elif hero.position.z < 2: location="THE SALT MARSH"
+	if night != null: location = night.text.place
 	var points:Array=[]
-	for id in ["keeper","clue_net","clue_bell","clue_memorial","altar"]:
+	for id in [] if night != null else ["keeper","clue_net","clue_bell","clue_memorial","altar"]:
 		points.append({"position":World.POINTS[id],"kind":"clue" if str(id).begins_with("clue") else id,"done":flags.get(id,false)})
 	ui.update_hud({"health":hero.health,"stamina":hero.stamina,"focus":hero.focus,"potions":hero.potions,"objective":obj.title,"objective_detail":obj.detail+"  ·  "+str(int(hero.position.distance_to(target)))+"m","location":location,"clues":clue_count(),"herbs":herbs,"oil":flags.get("oil",false),"boss_name":boss.display_name if is_instance_valid(boss) and not boss.dead and not boss.dormant else "","boss_health":boss.health if is_instance_valid(boss) else 0,"boss_max":boss.max_health if is_instance_valid(boss) else 1,"time":elapsed,"player_position":hero.position,"target_position":target,"map_points":points})
 

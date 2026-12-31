@@ -10,6 +10,32 @@ Three physical clues separate two promises. Thessa, a daughter of Poseidon, offe
 
 Learning Thessa's name and the truth from Ione enables release from the local binding. Freeing her allows the tide to flood the lower harbor; Ione evacuates the residents, but rebuilding remains their responsibility. Ending her life releases her stored strength as a sheltering reef. In either ending, the elders still answer for their broken oath. The branching decision concerns Thessa's life and the village's future, not divine absolution.
 
+## The three nights
+
+Each trace can be lived through as well as read. Take hold of the net, the bell or the memorial and the island becomes the night it remembers. The words are in `content/nights.gd`.
+
+| Night | What the player does | What it gives back |
+| --- | --- | --- |
+| **I lose an argument with a net** | Stands in Ione's boots. Sends three neighbors uphill through the surges, cuts a child out of a net and runs, while a stranger holds up the sea | The sea catches the hero once in the final fight |
+| **Everybody swears at the meeting** | Rings the bell to call the village, talks with the guest of honor, witnesses the Styx oath, and sees the bell lose its clapper | Her name can be called once in the final fight, and she stops to listen |
+| **The worst going-away party ever** | Follows the elders to the court and tries to hold four chains that cannot be held | Ripostes cut deeper against her |
+
+In the first two nights the hero stands where Ione stood. In the third nobody stood there, which is the point. Thessa stays unnamed until the memorial has been found. The nights are optional: skipping them costs their favors, never an ending. What the hero tells her at the bell comes back on the last morning if she lives.
+
+Evening turns to night as the traces add up, one step for each.
+
+## The harbor floor
+
+`content/low_road.gd` and `scripts/nights/low_road.gd`. Thessa joked that the thunder was her receipt. There was a real one, and the elders sank it. Psamathe, a Nereid who keeps the records, talks from inside the standing sea. The Stygian receipt reads PAID IN FULL over the elders' names, so "we did it for Nacre" is no longer an answer.
+
+## Answering for it
+
+`content/council.gd` holds the elders, the six neighbors and the epilogue. Three rules: evidence is offered only if the hero gathered it, no wrong answer is final, and none of it decides the last choice. `elders_confess`, `elders_help` and `elders_exile` exclude each other. The recorded endings are untouched; consequences appear on their own page and in what people say the next morning.
+
+## Tone
+
+The hero narrates in the first person and undercuts the grand moments; the grand moments then land anyway. Jokes belong to the hero, the neighbors, Thessa and the drowned. Nobody jokes about what was done to her, except her. `content/wit.gd` holds chapter titles, banter and death screens. All of it is original: nothing is quoted or adapted from the novels.
+
 ## Belonging and identity
 
 The three gifts have explicit divine parentage: Poseidon/Tide, Apollo/Ember, and Hecate/Veil. Their particular combat manifestations are this game's interpretations, not a claim that every child of those gods has identical powers.

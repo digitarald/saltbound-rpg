@@ -5,7 +5,7 @@ const Topography = preload("res://content/topography.gd")
 const CHUNK := 32
 const N := Topography.SIZE
 const CELL := Topography.CELL
-const PLAY := Rect2(-33.0, -60.0, 66.0, 94.0)
+const PLAY := Rect2(-33.0, -60.0, 66.0, 110.0)
 
 static func build(parent: Node3D, surface_a: Texture2DArray, surface_b: Texture2DArray) -> ShaderMaterial:
 	var h := Topography.samples()

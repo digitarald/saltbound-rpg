@@ -140,6 +140,15 @@ def hair(G, c):
     q = p[idx]; idx = idx[~((q[:, :, 1].min(1) < B.F.eye[1] + .046) & (np.abs(q[:, :, 0]).min(1) < .058) & (q[:, :, 2].max(1) > .055))]
     n = normals(p, idx); s = np.clip((p[:, 1] - p[:, 1].min()) / max(np.ptp(p[:, 1]), .01), 0, 1); G.add(p, n, h['uv'][used], idx, HAIR, B.one(len(p), 'Head'), shade=.55 + .45 * s**.6, hue=np.sin(p[:, 0] * 160) * .2 + .5)
 
+def locks(G, c):
+    """Loose hair to the small of the back: ropes of it, never a sheet."""
+    B = G.B; g = G.g; rng = np.random.default_rng(9); back = B.names.index('spine_03'); skull = B.names.index('Head'); top = B.neck + .095
+    def bind(p): W = np.zeros((len(p), 65)); t = smoothstep(B.neck + .06, B.neck - .05, p[:, 1]); W[:, skull] = 1 - t; W[:, back] = t; return W
+    for k in range(38):
+        a = math.pi + (k / 37 - .5) * 3.3 + rng.normal() * .03; end = B.neck - .20 - .15 * max(math.cos((a - math.pi) * .8), 0) - rng.random() * .07; y = np.linspace(top, end, 15); t = np.linspace(0, 1, 15)
+        b = a + .13 * t * np.sin(rng.uniform(0, TAU) + y * 24); low = smoothstep(B.neck + .03, B.neck - .05, y); r = (.076 + .012 * t) * (1 - low) + (g.r(np.minimum(y, B.neck - .02), b) + .011) * low + (k * 7 % 3) * .006
+        path = np.stack([np.sin(b) * r, y, B.zc + np.cos(b) * r - .008 * (1 - low)], -1); G.solid(sweep(path, np.interp(t, [0, .2, .75, 1], [.012, .0155, .012, .002]), 'x', 7, squash=.7), HAIR, bind, smooth=80, shade=.62 + .38 * rng.random(), hue=rng.random())
+
 def brows(G, c):
     B = G.B; f = B.parts['Eyebrows']; pos = f['pos'].astype(float); P, U, X, I = thin(pos, f['uv'], B.one(len(pos), 'Head'), f['idx'], None, .10); young = c.get('head', 1.) > 1.1; m = P[:, 1].mean() + (np.abs(P[:, 0]) - .03) * -.12; P[:, 1] = m + (P[:, 1] - m) * (.45 if young else .62 if B.i else .85) + .005 * young; P = reshape(B.F, P, c) + [0, 0, .0012]; G.add(P, normals(P, I), np.c_[P[:, 0] * 14, P[:, 1] * 5], I, HAIR, X, shade=.8)
 
@@ -237,6 +246,14 @@ def shawl(G, c):
     B = G.B; g = G.g; A = np.linspace(.32, TAU - .32, 45); back = np.clip(-np.cos(A), 0, 1); y1 = B.neck - .20 - .15 * back**2; v = np.linspace(0, 1, 9); Y = (g.top(A) + .004)[None] * (1 - v[:, None]) + y1[None] * v[:, None]; f = np.sin(A[None] * 8 + v[:, None] * 3) * v[:, None]; P = g.at(Y, np.broadcast_to(A, Y.shape), .014 + .010 * f + .016 * np.sin(v[:, None] * 3)); G.sheet(P, c['shawl'], B.bind, np.array([0, 0, B.zc]) + P * [0, 1, 0], shade=np.clip(.9 + .18 * f, .5, 1), tile=1.)
     for sd in (-1, 1): yy = np.linspace(B.neck - .08, B.hip + .10, 10); q = np.stack([g.at(yy, np.full(10, sd * (.30 + w)), .016 + .008 * np.sin(yy * 30 + w * 20)) for w in (-.13, -.04, .05, .14)], 1); G.sheet(q, c['shawl'], B.bind, np.array([0, 0, B.zc]) + q * [0, 1, 0], shade=.95, loose=np.repeat(np.linspace(0, .5, 10), 4))
 
+def beads(G):
+    """A leather cord and one clay bead for every summer at camp."""
+    B = G.B; chest = B.names.index('spine_03'); cord = []
+    for a in np.linspace(0, TAU, 33)[:-1]: y = B.neck - .030 - .040 * math.cos(a); r = float(np.ravel(B.torso(np.array([y]), np.array([a]), .022, .25))[0]) + .007; cord.append((math.sin(a) * r, y, B.zc + math.cos(a) * r))
+    G.solid(sweep(cord, .0028, 'x', 5, True), LEATHER, chest)
+    for k in range(-3, 4):
+        x, y, z = cord[k % 32]; G.solid(lathe([(.001, .0085), (.0075, .007), (.0100, 0), (.0075, -.007), (.001, -.0085)], 'x', 9, at=(x, y - .003, z + .003)), (CLAY, CLOTH_B, LINEN, CLOTH_A)[k % 4], chest)
+
 # ---------------------------------------------------------------- headwear
 def skull_radius(G, dirs, center, soft=.20):
     B = G.B; p = B.pos[B.skull > .7]; p = p[p[:, 1] > B.F.chin + .03]; d = p - center; r = np.linalg.norm(d, axis=1); u = d / r[:, None]; w = np.exp((dirs.reshape(-1, 3) @ u.T - 1) / soft**2 * 2); return ((w * r).sum(1) / w.sum(1)).reshape(dirs.shape[:-1])
@@ -306,6 +323,8 @@ def forge(name):
     hair(G, c); brows(G, c); beard(G, c)
     if c.get('scarf') is not None: scarf(G, c)
     if c.get('hat'): hat(G, c)
+    if c.get('beads'): beads(G)
+    if c.get('locks'): locks(G, c)
     for p in c.get('props', []): props(G, p)
     full = join(G.parts)
     if grown != 1.:   # children carry bigger heads on the same frame

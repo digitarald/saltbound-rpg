@@ -103,7 +103,7 @@ func run(adventure: Node) -> void:
 	_record("keeper interaction", game.mode == "dialogue" and game.current_dialogue == "keeper", str(game.current_dialogue))
 	game.ui.choice_selected.emit("accept_contract")
 	await _frames(2)
-	_record("contract spawns investigation encounters", bool(game.flags.get("contract", false)) and game.enemies.size() == load("res://content/island.gd").ENCOUNTERS.size(), str(game.enemies.size()))
+	_record("contract spawns investigation encounters", bool(game.flags.get("contract", false)) and game.enemies.size() == load("res://content/island.gd").ENCOUNTERS.reduce(func(sum: int, e: Dictionary) -> int: return sum + 1 + e.get("with",[]).size(), 0), str(game.enemies.size()))
 	game.hero.invulnerable = true
 	var first = game.enemies[0]
 	_place(first.position + Vector3(0, 0, 2.0))

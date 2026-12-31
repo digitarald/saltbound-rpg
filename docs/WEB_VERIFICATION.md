@@ -2,6 +2,24 @@
 
 Checked December 30, 2026 with Godot 4.7.2 stable, its official single-threaded web template (checksum matched `.github/godot-release.json`) and embedded Chromium 156 on an Apple M4 Pro. The [1.5 review](history/WEB_VERIFICATION_V1_5.md) is kept for comparison.
 
+## The three nights
+
+`tests/nights_test.gd` enters, abandons and finishes each memory, returns to the title from inside one, and compares the present before and after: position, health, enemies, hour, water level and neighbours. It also checks that nothing inside a memory is saved, that each favor works once per attempt, and that saves made before the memories existed still open and finish. A walking bot played all three from start to end in native runs.
+
+In the browser: the title, a new journey, continuing a save, the death screen, entering the first night, its opening scene, its first moments of play, and leaving through the pause menu. No engine, script or shader errors were logged. The embedded pane refuses mouse capture, which the game reports and works around. The second and third nights were not opened in the browser.
+
+First night in play, 1368 × 1670 canvas: median 8.3 ms, 95th percentile 9.1 ms, over 240 frames.
+
+First-visit loading was not measured reliably: the window was throttled in the background for part of each load. Two shaders were added to the warm-up, so expect it to be slightly longer than before.
+
+## Fights, the harbor floor and the elders
+
+`tests/low_road_test.gd` walks the harbor floor on foot with each gift, start to finish, and takes every wrong turn: defeat, the wrong post, waking the sleepers, missing the boat, leaving early and returning to the title. `tests/council_test.gd` checks that evidence is offered only when it was found, that each decision survives saving and loading, that every neighbor can be reached, and that the endings differ. `tests/combat_test.gd` covers the encounter ideas, the waterspouts and the flood. All 25 suites pass.
+
+The three scripted routes finish without dying, taking between 52 and 109 damage.
+
+In the browser: continuing a save beside the ring, the sea stepping back, the first moments on the harbor floor and casting a gift there, and confronting the elders. Harbor floor in play, 1368 × 1670 canvas: median 8.3 ms, 95th percentile 9.9 ms, over 199 frames. The flooded court, the ride home and the epilogue have only been seen in the native build.
+
 ## Villagers
 
 Checked in the same browser with the villagers added: title, creator, arrival scene, opening dialogue and standing in the harbor while people work, walk past and speak. No engine, script or shader errors were logged. The refuge, both mornings after, and people fleeing a fight were checked in native captures and by the suite, not in the browser.

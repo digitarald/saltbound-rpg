@@ -34,6 +34,8 @@ The three gifts are individualized action-game expressions of divine heritage. A
 
 Camp beads serve as a personal memory rather than a precise timeline of canonical summer events. The adventure does not copy specific bead designs from official art.
 
+Psamathe is a Nereid in Hesiod, and her name means sand. Her job in records is ours, as is the Stygian receipt.
+
 ## Primary references consulted
 
 The implementation uses setting facts from official Rick Riordan and Read Riordan sources. These pages informed the background; their prose, dialogue, images, and jokes were not copied into the game.
@@ -46,4 +48,4 @@ The implementation uses setting facts from official Rick Riordan and Read Riorda
 - [4 Things You May Not Know about Sally Jackson — Read Riordan](https://www.readriordan.com/2017/12/18/4-things-may-not-know-sally-jackson/): the Mist conceals supernatural beings from most mortals, with clear-sighted exceptions.
 - [Underworld Tour: The River Styx — Read Riordan](https://www.readriordan.com/2026/09/18/ut-rs/): solemn oaths on the Styx and consequences for breaking them.
 
-No published novel passages, official illustration files, commercial game assets, soundtrack recordings, or author-voice imitation were used.
+No published novel passages, prophecies or jokes, official illustration files, commercial game assets or soundtrack recordings were used. The first-person asides and wry chapter titles are a deliberate nod to the tone Percy Jackson readers know. Every line was written for this game.

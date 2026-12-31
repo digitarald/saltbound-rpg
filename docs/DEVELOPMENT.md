@@ -18,9 +18,21 @@ The director creates it when the investigation begins, connects defeat, and reco
 
 `content/attacks.gd` lists every strike with its shape, reach, timing, damage and whether it can be parried. `PATTERNS` puts strikes in order for each kind of fighter and `FIGHTERS` holds health, speed and sight. The ground mark and the hit test both read these numbers, so there is no second place to update. A new motion needs a clip in `tools/forge/moves_data.gd`. Run `tests/combat_test.gd` and all three routes afterwards.
 
+An encounter's `twist` in `content/island.gd` gives a fighter one extra rule (`shield`, `mend`, `ambush`, `captain`), implemented in `enemy.gd`. Keep it to one idea per encounter, and give a new rule one sentence in `Wit.LESSONS`.
+
 ## Change a story scene
 
 Each scene in `scripts/story_scene.gd` is a list of shots, cues and ramps with times in seconds. Put lasting changes where skipping also reaches them, and run `tests/scenes_test.gd`, which compares the watched and skipped results.
+
+## Change or add a memory
+
+`content/nights.gd` holds each night's title, goals, lines and reward text. `scripts/nights/` holds one script per night, built on `night.gd`: `_stage` sets the island, `compose` directs its short scenes, `start` and `_tick` run the playable part. Put anything you add to the world through `keep()` so it leaves with the memory. Villagers are borrowed with `town.remember()` and go home by themselves.
+
+`main.gd` owns the way in and out (`enter_night`, `leave_night`, `_wake`). Nothing is saved while a night is open. Run `tests/nights_test.gd`: it enters, finishes and abandons each one and compares the present before and after. Lines have captions only; do not add voices without asking, because recording costs money.
+
+A place in the present, like the harbor floor, uses the same base with `waking = true`: the hero stays armed and can be hurt, `bounds()` says where they may walk, and defeat returns them to where they came in.
+
+To add a neighbor who can be won over, add them to `Council.VOICES`, and give them a line in `recalls()`. `tests/council_test.gd` checks that they can be reached.
 
 ## Add dialogue or a consequence
 

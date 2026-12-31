@@ -12,6 +12,10 @@ Godot 4.7.2 Standard, GDScript, desktop browsers. One Compatibility renderer in 
 | `content/controls.gd` | Input bindings, installed idempotently |
 | `content/attacks.gd` | Every enemy strike and fighter: reach, timing, damage, and whether it can be parried |
 | `content/villagers.gd` | Who lives in Nacre, the footpaths, and where each person is, what they do and what they say in every chapter |
+| `content/nights.gd`, `content/wit.gd` | Words for the three memories; chapter titles, banter and death screens. None of it is voiced |
+| `scripts/nights/` | The three playable memories, the harbor floor and the held sea |
+| `content/low_road.gd`, `content/council.gd` | Words for the harbor floor; the elders, the neighbors who speak up and the epilogue |
+| `scripts/spout.gd`, `scripts/nacre/court_tide.gd` | Thessa's waterspouts and the flooded court |
 | `scripts/main.gd` | State, mode transitions, interactions and save/load orchestration |
 | `scripts/save_data.gd` | Validate saves before changing the adventure |
 | `scripts/browser_session.gd` | Pointer-lock loss, storage availability and loading progress |
@@ -43,6 +47,8 @@ Gameplay owns displacement, contact timing, costs and invulnerability. Animation
 Telegraphs are drawn from the same `content/attacks.gd` numbers that decide the hit. Coral means the strike can be parried, gold means it must be dodged; do not mark one as the other. Lock-on uses a sight line, not melee reach, so targets on higher ground stay selectable. Bolts and waves end with the fight that launched them.
 
 A story scene must leave the same world behind whether it is watched or skipped. Save before starting one, because it moves the hero.
+
+A memory borrows the island and gives it back. While one is open nothing is saved, the present's enemies are suspended, and the hero cannot fight or be hurt. Finishing, leaving, returning to the title or loading must all restore the same present.
 
 Villagers are never saved: story flags decide where everyone is, so loading, skipping and walking there all end the same. They cannot be hurt and never gate progress. Only people who sit are solid, and only to the hero; everyone else steps aside. Keep them out of the foreground of portraits.
 

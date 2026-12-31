@@ -12,6 +12,9 @@ const HOLDS := [
 ]
 var captive: Node3D
 var strain := 0.0
+## In a memory the prisoner has no skeleton to hold: ends(bone) says where.
+var ends := Callable()
+var _loose := false   # held by points rather than by a skeleton
 var _chains: Array[Dictionary] = []
 var _clock := 0.0
 var _heat: ShaderMaterial
@@ -22,6 +25,21 @@ static func bind(world: Node3D, body: Node3D, floor_y: float, only_last := false
 	world.add_child(tethers)
 	tethers._build(floor_y, only_last)
 	return tethers
+
+static func bind_points(world: Node3D, floor_y: float, where: Callable) -> Node3D:
+	var tethers: Node3D = new()
+	tethers.captive = world
+	tethers.ends = where
+	tethers._loose = true
+	world.add_child(tethers)
+	tethers._build(floor_y, false)
+	for chain in tethers._chains: chain.reach = 0.0
+	return tethers
+
+func reach(index: int, amount: float) -> void: _chains[index].reach = amount
+## A place along a chain's way, for hands that mean to stop it.
+func along(index: int, share: float) -> Vector3:
+	return (_chains[index].from as Vector3).lerp(ends.call(_chains[index].bone), share)
 
 func _build(floor_y: float, only_last: bool) -> void:
 	name = "Tethers"
@@ -45,7 +63,7 @@ func _build(floor_y: float, only_last: bool) -> void:
 		node.material_override = _heat
 		node.custom_aabb = AABB(Vector3(-16, -2, -66), Vector3(32, 16, 34))
 		add_child(node)
-		_chains.append({"node":node, "from":hold[0] + Vector3(0, floor_y, 0), "bone":hold[1], "last":hold[2], "broken":-1.0, "end":Vector3.ZERO})
+		_chains.append({"node":node, "from":hold[0] + Vector3(0, floor_y, 0), "bone":hold[1], "last":hold[2], "broken":-1.0, "reach":1.0, "end":Vector3.ZERO})
 	_process(0.0)
 
 func intact() -> int: return _chains.filter(func(c: Dictionary) -> bool: return c.broken < 0.0).size()
@@ -65,10 +83,14 @@ func set_strain(value: float) -> void: strain = value
 func _process(delta: float) -> void:
 	_clock += delta
 	if not is_instance_valid(captive) or not captive.is_inside_tree(): queue_free(); return
-	var rig: Skeleton3D = captive.skeleton
+	if _loose and not ends.is_valid(): return
+	var rig: Skeleton3D = null if ends.is_valid() else captive.skeleton
 	for chain in _chains:
 		var node: MultiMeshInstance3D = chain.node
-		if chain.broken < 0.0: chain.end = rig.global_transform * rig.get_bone_global_pose(rig.find_bone(chain.bone)).origin
+		if ends.is_valid():
+			node.visible = chain.reach > .01
+			chain.end = (chain.from as Vector3).lerp(ends.call(chain.bone), chain.reach)
+		elif chain.broken < 0.0: chain.end = rig.global_transform * rig.get_bone_global_pose(rig.find_bone(chain.bone)).origin
 		else:
 			chain.broken += delta
 			if chain.broken > 1.5:

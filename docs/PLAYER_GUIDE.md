@@ -51,6 +51,12 @@ There are three important traces: a fishing net, a warning bell, and a memorial.
 
 After your second trace, choose **Listen to the water** to hear the other side of the story. After either ending, **Meet Ione at dawn** opens a final conversation that remembers what you promised each other. You can close the chapter or walk the shore again.
 
+When you examine a trace you can also **take hold of it** and live through the night it remembers. Press E on it again if you would rather come back later, any time before the final hunt. You carry no weapon in a memory and cannot be hurt. Pause and choose **Let go of the memory** to leave; you return to the moment before. Each night you finish leaves you something for the last fight:
+
+- **The net:** if you fall, the sea puts you back on your feet once per attempt.
+- **The bell:** press E near Thessa to say her name once per attempt. She stops, and you have an opening.
+- **The memorial:** your ripostes against her cut deeper.
+
 Moonwort grows beside the paths. Gather two sprigs with E. Once you have found all three clues, open the journal to make moonwort oil. It is applied immediately and strengthens your blade for the rest of the adventure.
 
 Oil is optional preparation. The Moonwell lets you proceed after finding all three traces even if you have not crafted it; speaking to Ione first gives you the full truth. A useful pre-encounter check:
@@ -68,11 +74,25 @@ Pause settings offer Story mode, larger text, reduced motion, controller vibrati
 
 Progress saves automatically in this browser on this website. Use the same browser and address to continue; clearing site data removes the save. Private browsing may keep progress only for the current session. Desktop app saves do not transfer automatically. There is one adventure slot, and starting a new character replaces it. Continue restores the current adventure, including a completed epilogue. An interrupted guardian fight restarts at its checkpoint with your health, focus, stamina and three ambrosia charges restored; the guardian also starts fresh.
 
+## Two chapters you could miss
+
+**The harbor floor.** Find one trace, then use the mooring ring on the west quay, near the nets. Use your gift close to each of the three moorings and see what it does. The night shift can be woken, fought or left asleep. If you are beaten you return to the ring; once you have read the stone, get to the boat. Finishing makes your gift cheaper for good.
+
+**The refuge.** After Ione tells you the truth, everyone is by the fire west of the Moonwell. Kyra and Leandros sit apart. What you can say to them depends on which memories you have lived through and whether you have the receipt. Dimos and Orestis only open up to somebody who was there. The wrong thing to say is never final. All of this ends when you enter the court.
+
 ## Gentle hints
 
 If the hunt seems to have stalled, check the objective, toggle divine sight, and open the journal. An already discovered trace will not need investigating again. If you have all three traces, return to the lighthouse before heading north.
 
 The final encounter is not the end of your agency. What you learned affects which choices you can make. Read their consequences before deciding.
+
+## Who you are up against
+
+- **Shieldbearers** turn light cuts from the front. Parry, get behind them, land the third hit of a combo, or use your gift. The shield drops when they swing.
+- **Singers** throw notes you can parry back. One of them heals everybody near her, so start there.
+- **Ambushers** wait under the ground. You get a moment to react when they rise.
+- **The captain** links his blows. Wait for the end of the string.
+- **Thessa, once her chains break,** floods the court. Running through the water is slower; diving is not. When gold circles appear under you, keep walking.
 
 ## Attack rhythm
 

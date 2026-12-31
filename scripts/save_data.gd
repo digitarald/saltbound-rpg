@@ -34,7 +34,7 @@ static func read_text(text: String, default_profile: Dictionary) -> Dictionary:
 		"herbs":clampi(int(decoded.get("herbs",0)),0,3),
 		"elapsed":maxf(0.0,float(decoded.get("elapsed",0.0))),
 		"health":clampf(float(decoded.get("health",100.0)),1.0,100.0),
-		"potions":clampi(int(decoded.get("potions",3)),0,3)
+		"potions":clampi(int(decoded.get("potions",3)),0,5 if flags.get("elders_exile",false) else 3)
 	}
 
 static func _number(value: Variant) -> bool:

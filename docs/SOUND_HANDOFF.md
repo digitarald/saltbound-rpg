@@ -67,6 +67,39 @@ These are the logged cues for each of Thessa's attacks:
 
 Keep the current split: strikes that must be dodged warn with a chain, and strikes that can be parried warn with a growl. It matches the gold and coral ground marks in [CONTRACT.md](CONTRACT.md).
 
+### 4b. The three nights are nearly silent
+
+New since this document was first written. `scripts/nights/` plays three memories using only borrowed cues.
+
+| Moment | Where | Plays now | Needs |
+| --- | --- | --- | --- |
+| A nine-metre wave held over the harbor | `sea_wall.gd`, all of night one | The normal harbor ambience | A continuous, huge, muffled water wall that strains as `strength` drops |
+| A surge breaking loose | `net.gd` `_surge` | `guardian_slam` | A rush with a clear lead-in; the player dives by it |
+| Cutting the net | `net.gd` `_cut` | `sever` | Wet rope parting |
+| Ringing the bell with its clapper | `bell.gd` `_ring` | `clue_bell` | The bell as it was: full and bright |
+| Thunder on the Styx oath | `bell.gd`, scene `oath` | `guardian_slam` | Real thunder, one second after the flash |
+| Removing the clapper | `bell.gd`, scene `close` | `sever` | Iron leaving bronze, then nothing at all |
+| A chain crawling, held, then closing | `chain.gd` `_tick`, `_close_link` | `guardian_windup`, `guardian_hit` | Links dragging, straining under hands, locking |
+| Flesh turning to marble | `chain.gd`, scene `close` | Nothing until the last beat | Stone settling, very quiet |
+| Being caught by the sea; saying her name | `main.gd` `_on_caught`, `_say_her_name` | `signal`, `clue_bell` | Two warm, unmistakable accents |
+
+Each night also needs its own score state. Today they use whatever the present was playing.
+
+### 4c. The harbor floor, the flooded court and the ridge
+
+Also new, also on borrowed cues.
+
+| Moment | Where | Plays now | Needs |
+| --- | --- | --- | --- |
+| The sea stepping back | `low_road.gd`, scene `open` | `guardian_slam` | A long drain, then a strange quiet with the water wall behind it |
+| Freeing a mooring | `low_road.gd` `_loose` | `sever` | A sunken chain letting go |
+| Hull shoved, burned or turned to mist | `low_road.gd` `_gift_wreck` | The gift alone | Wood dragging, burning, or hushed |
+| The harbor filling under the boat | `low_road.gd`, scene `close` | `guardian_slam` | The biggest rush of water in the game |
+| The court flooding; wading in it | `court_tide.gd` | Nothing | Water arriving over stone, and wet footsteps |
+| A waterspout | `spout.gd` | Nothing | A gurgle for one second, then a burst. Players dodge by it |
+| An ambusher rising; a singer mending | `enemy.gd` `_rise`, `_sing` | `wraith_strike`; nothing | Earth breaking; a sung note that marks who to stop |
+| A neighbor shouting from the ridge | `main.gd` `_hear_the_ridge` | `signal` | A distant crowd reaction. No recorded words without asking first |
+
 ## Priority 2
 
 ### 5. The two endings have no event sounds

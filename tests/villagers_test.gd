@@ -61,6 +61,8 @@ func run() -> void:
 		var taken: Array = []
 		for who: String in Cast.PEOPLE:
 			var plan := Cast.entry(act, who)
+			if who == "thessa": check(plan.is_empty() == (act != "spared"), act + ": Thessa is a neighbour only once she is free")
+			if plan.is_empty() and who == "thessa": continue
 			var faults: Array[String] = []
 			for stop: Dictionary in stops(plan):
 				var hit := blocked(stop.at, .20)
@@ -171,7 +173,7 @@ func run() -> void:
 	game._process(STEP)
 	check(town.act == "leaving" and town.people.any(func(p: RefCounted) -> bool: return p.node.position.z > 10.0), "the truth sends people uphill on foot", town.act)
 	var arrived := 0.0
-	while arrived < 140.0 and town.people.any(func(p: RefCounted) -> bool: return p.node.position.z > -21.0):
+	while arrived < 140.0 and town.people.any(func(p: RefCounted) -> bool: return p.state != "away" and p.node.position.z > -21.0):
 		pass_time(2.0)
 		arrived += 2.0
 	check(arrived < 140.0, "and the lower village is empty in good time", "%.0f s" % arrived)
@@ -197,7 +199,7 @@ func run() -> void:
 			check(town.act == "hunt", "everyone is at the refuge while the guardian stands", town.act)
 			game.complete_story(spared)
 			game._process(STEP)
-			check(town.act == "hunt" and town.people.all(func(p: RefCounted) -> bool: return p.node.position.z < -20.0), "nobody stands in the harbor as it changes")
+			check(town.act == "hunt" and town.people.all(func(p: RefCounted) -> bool: return p.state == "away" or p.node.position.z < -20.0), "nobody stands in the harbor as it changes")
 			if skipped: game.skip_scene()
 			else:
 				for i in 400:

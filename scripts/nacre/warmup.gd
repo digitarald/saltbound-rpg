@@ -6,7 +6,7 @@ const FX = preload("res://scripts/fx.gd")
 ## Only this layer is drawn, and only it casts shadows, while warming up.
 const LAYER := 1 << 19
 ## Used by enemies and effects that do not exist yet on the title screen.
-const LATER := ["statue", "relic", "drape", "fx_surge", "fx_blade", "telegraph", "beacon"]
+const LATER := ["statue", "relic", "drape", "fx_surge", "fx_blade", "telegraph", "beacon", "net", "sea_wall", "court_water"]
 signal progressed(fraction: float)
 
 func run(game: Node3D, camera: Camera3D, sun: DirectionalLight3D) -> void:

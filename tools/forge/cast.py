@@ -19,6 +19,8 @@ CAST = {
     'orestis':dict(body=0, face=dict(jaw=1., brow=.9, wide_nose=.6, hump=.6), hair=None, beard=.6, hem=.56, flare=.10, girth=.020, sleeve=.20, sleeve_wide=.014, hose=CLOTH_B, boots=.34, apron='bib', apron_zone=LEATHER, sash=LEATHER, props=['stool']),
     # The girl from the tide
     'lia':    dict(body=1, face=dict(cheek=1., nose=-.9, jaw=-.5, chin=-.7, bone=-.6), head=1.26, hair=2, hem=.36, flare=.26, folds=9, sleeve=.80, sleeve_wide=.018, boots=.14, sash=CLOTH_B, trim=CLOTH_B, mittens=True),
+    # A daughter of Poseidon, before the stone. The sash was a camp shirt once.
+    'thessa': dict(body=1, face=dict(jaw=.35, bone=.7, brow=.45, nose=.2, lips=.4), hair=1, locks=True, hem=.13, flare=.24, folds=12, deep=.15, sleeve=.14, sleeve_wide=.028, trim=LINEN, sash=CLOTH_B, beads=True),
     # Anyone, when the village has to leave
     'eleni':  dict(body=1, face=dict(long=.5, lips=.3, brow=.2), hair=0, hem=.22, flare=.20, folds=10, sleeve=.88, sleeve_wide=.02, sash=LEATHER, shawl=LINEN, props=['bundle']),
 }

@@ -9,6 +9,9 @@ global uniform vec3 haze_sun;
 global uniform float storm;
 global uniform float storm_clock;
 global uniform float sea_level;
+// 0 by day, 1 when only the moon is up. star_turn wheels the heavens.
+global uniform float night;
+global uniform float star_turn;
 
 float hash12(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);

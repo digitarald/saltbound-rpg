@@ -9,6 +9,7 @@ signal journal_requested
 signal craft_requested
 signal retry_requested
 signal title_requested
+signal wake_requested
 signal settings_changed(settings: Dictionary)
 signal preview_changed(profile: Dictionary)
 signal voice_replay_requested
@@ -984,6 +985,11 @@ func show_scene() -> void:
 
 var navigation_map: NavigationMap
 var _overheard_panel: PanelContainer
+var _caption_layer: Control
+var _caption_panel: PanelContainer
+var _caption_name: Label
+var _caption_line: Label
+var _caption_tween: Tween
 var _overheard_name: Label
 var _overheard_line: Label
 var _overheard_tween: Tween
@@ -1585,7 +1591,7 @@ func _settings_scroll(parent: Node) -> VBoxContainer:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return content
 
-func show_pause() -> void:
+func show_pause(way_out: String = "") -> void:
 	current_screen = "pause"
 	var c := _bounded_modal(550)
 	c.add_child(_eyebrow("A moment between waves"))
@@ -1593,7 +1599,8 @@ func show_pause() -> void:
 	c.add_child(_body("Your journey is safe. Take your time.",15,MUTED))
 	var resume := _button("Return to the shore  [Esc]",func() -> void: resume_requested.emit(),true)
 	c.add_child(resume)
-	c.add_child(_button("Open your journal",func() -> void: journal_requested.emit()))
+	if not way_out.is_empty(): c.add_child(_button(way_out,func() -> void: wake_requested.emit()))
+	else: c.add_child(_button("Open your journal",func() -> void: journal_requested.emit()))
 	_line(c)
 	var settings_content := _settings_scroll(c)
 	_add_settings(settings_content)
@@ -1786,7 +1793,7 @@ func show_journal(data: Dictionary) -> void:
 	scroll.set_deferred("scroll_vertical", _journal_scroll)
 	_fade_in(p)
 
-func show_ending(title: String, body: String) -> void:
+func show_ending(title: String, body: String, more: String = "") -> void:
 	_reset_screen("ending")
 	_manual_scroll = false
 	_reading_offset = 0
@@ -1822,19 +1829,21 @@ func show_ending(title: String, body: String) -> void:
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	var morning := _button("Meet Ione at dawn", func() -> void: choice_selected.emit("farewell"))
 	var return_button := _button("Return to the beginning", func() -> void: title_requested.emit(), true)
-	for button: Button in [morning, return_button]:
-		button.custom_minimum_size.x = 266
+	var row: Array[Button] = [morning, return_button]
+	if not more.is_empty(): row.push_front(_button(more, func() -> void: choice_selected.emit("epilogue")))
+	for button: Button in row:
+		button.custom_minimum_size.x = minf(266, (p.offset_right * 2.0 - 36.0) / row.size())
 		button.focus_entered.connect(func() -> void: _response_focus = button)
 		actions.add_child(button)
 	return_button.grab_focus()
 	_fade_in(c)
 
-func show_death() -> void:
+func show_death(headline: String = "Rise with the tide.", small_print: String = "A defeat is not the end of your story.") -> void:
 	current_screen = "death"
 	var c := _center_panel(530,.65)
 	c.add_child(_eyebrow("The sea has not finished with you"))
-	c.add_child(_label("Rise with the tide.",42,PAPER,true))
-	c.add_child(_body("A defeat is not the end of your story. Your discoveries remain with you.",17,MUTED))
+	c.add_child(_label(headline,38,PAPER,true))
+	c.add_child(_body(small_print+" Your discoveries stay with you.",17,PAPER))
 	_spacer(c,8)
 	var retry_button := _button("Try again  →",func() -> void: retry_requested.emit(),true)
 	c.add_child(retry_button)
@@ -1978,6 +1987,47 @@ func impact_feedback(kind: String, strength: float) -> void:
 		_impact_tween = create_tween()
 		_impact_tween.tween_property(_impact_border, "modulate:a", 0.0, 0.24)
 		_impact_cooldown = 0.18
+
+## Words spoken in a memory, on the same strip of screen in play and in scenes.
+func caption(speaker: String, line: String, seconds: float) -> void:
+	if not is_instance_valid(_caption_panel): _build_caption()
+	if _caption_tween != null and _caption_tween.is_valid(): _caption_tween.kill()
+	_caption_name.text = speaker
+	_caption_name.visible = not speaker.is_empty()
+	_caption_line.text = line
+	_caption_line.add_theme_color_override("font_color", PAPER if not speaker.is_empty() else Color("bfeee6"))
+	root.move_child(_caption_layer, root.get_child_count() - 1)
+	_apply_text_scale(_caption_layer)
+	_caption_panel.visible = true
+	_caption_panel.modulate.a = 1.0
+	_caption_tween = create_tween()
+	_caption_tween.tween_interval(maxf(seconds, .1))
+	_caption_tween.tween_property(_caption_panel, "modulate:a", 0.0, .0 if bool(settings.get("reduced_motion", false)) else .3)
+	_caption_tween.tween_callback(func() -> void: _caption_panel.visible = false)
+
+func hush() -> void:
+	if _caption_tween != null and _caption_tween.is_valid(): _caption_tween.kill()
+	if is_instance_valid(_caption_panel): _caption_panel.visible = false
+
+func _build_caption() -> void:
+	_caption_layer = _full(root)
+	var strip := CenterContainer.new()
+	_caption_layer.add_child(strip)
+	strip.anchor_left = .14
+	strip.anchor_right = .86
+	strip.anchor_top = .765
+	strip.anchor_bottom = .895
+	_caption_panel = PanelContainer.new()
+	_caption_panel.add_theme_stylebox_override("panel", _style(Color(.006, .022, .032, .74), Color.TRANSPARENT, 4, 14))
+	strip.add_child(_caption_panel)
+	var lines := _vbox(_caption_panel, 2)
+	_caption_name = _label("", 14, GOLD)
+	_caption_line = _body("", 21, PAPER)
+	_caption_line.custom_minimum_size.x = 640
+	for label: Label in [_caption_name, _caption_line]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lines.add_child(label)
+	_ignore_mouse(_caption_layer)
 
 func chapter_card(kicker: String, title: String) -> void:
 	if not is_instance_valid(_chapter_panel):

@@ -5,6 +5,9 @@ extends RefCounted
 
 const TITLE: String = "SALTBOUND"
 const SUBTITLE: String = "THE NINTH TIDE"
+const Council = preload("res://content/council.gd")
+const LowRoad = preload("res://content/low_road.gd")
+const Nights = preload("res://content/nights.gd")
 const PROPHECY: String = "Nine tides shall hold a borrowed shore.\nThe debtless heart shall owe no more.\nUnmask the name the bronze has chained;\nChoose what is lost, and what is gained."
 const LORE_ENTRIES: Dictionary = {
 	"camp_letter": "A LETTER FROM CHIRON — The field kit smells faintly of cedar and Camp Half-Blood's strawberry fields. There's a polishing cloth, a spare cord for my beads, and a letter in Chiron's careful hand. Nacre asked him for a weapon. Apparently my talent for asking inconvenient questions has made it into my permanent record. I read the last line three times. “Do come home.” I can almost see my place at the campfire.",
@@ -254,12 +257,20 @@ static func journal_entries(flags: Dictionary, profile: Dictionary = {}) -> Arra
 		entries[2] = "MY GIFT — "+str(heritage.epithet)+". "+str(heritage.description)+" My parentage does not decide whom I love or who I become."
 	if bool(flags.get("contract", false)):
 		entries.append("THE HUNT — The elders want the creature dead. Ione saw it pull a little girl from the sea, then go back for her mitten. I promised to check the nets, the warning bell and the memorial before I draw my sword.")
+	for night: String in Nights.NIGHTS:
+		if bool(flags.get("night_"+night, false)): entries.append(Nights.NIGHTS[night].journal)
+	if bool(flags.get("night_low", false)): entries.append(LowRoad.TEXT.journal)
 	# Exact evidence lives in the journal's Collected Traces section, once.
 	var complete: bool = bool(flags.get("clue_net", false)) and bool(flags.get("clue_bell", false)) and bool(flags.get("clue_memorial", false))
 	if complete:
 		entries.append("A HUNTER'S PREPARATION — Moonwort disrupts divine bindings. Two sprigs will make an oil for my bronze blade. The bright leaves grow beside the paths.")
 	if bool(flags.get("truth", false)):
 		entries.append("THE TRUTH — Thessa kept her nine-tide promise. The elders broke their Styx oath to release her. Ione's uncle forged the bronze chains the night before she was due to go free. I can cut the bronze. The Styx will remember who broke the oath. Ione is getting everyone uphill.")
+	if bool(flags.get("elders_confess", false)): entries.append("THE ELDERS — I asked them to say it out loud, to everyone, and they did. The sky did not fall in. I think they were a bit disappointed.")
+	elif bool(flags.get("elders_help", false)): entries.append("THE ELDERS — I asked them to help undo it. They're a hundred and eighty between them. They're limbering up.")
+	elif bool(flags.get("elders_exile", false)): entries.append("THE ELDERS — I asked them to be gone when she wakes. They left their supplies, and one thing about honey cake.")
+	var speaking: Array = Council.voices(flags)
+	if not speaking.is_empty(): entries.append("ON THE RIDGE — They'll call to her when it matters: "+", ".join(speaking.map(func(who: String) -> String: return who.capitalize()))+". I've told them to be loud. I regret not saying how loud.")
 	if bool(flags.get("oil", false)):
 		entries.append("MOONWORT OIL — Applied to my blade. The binding will be vulnerable for the rest of this hunt.")
 	if bool(flags.get("romance", false)):

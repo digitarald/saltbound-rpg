@@ -13,10 +13,11 @@ const Kit = preload("res://scripts/nacre/kit.gd")
 const Life = preload("res://scripts/nacre/life.gd")
 const Mood = preload("res://scripts/nacre/mood.gd")
 const Tethers = preload("res://scripts/nacre/tethers.gd")
+const CourtTide = preload("res://scripts/nacre/court_tide.gd")
 const Aftermath = preload("res://scripts/nacre/aftermath.gd")
 const Villagers = preload("res://scripts/nacre/villagers.gd")
 const POINTS = Island.POINTS
-const NAMES := {"keeper":"Ione","clue_net":"Salt-stiff net","clue_bell":"The drowned bell","clue_memorial":"A name erased","altar":"Moonwell","gate":"Tidal sanctuary","camp_letter":"Camp Half-Blood letter","iris_message":"Iris fountain","prophecy":"The ninth prophecy","herb_a":"Moonwort","herb_b":"Moonwort","herb_c":"Moonwort"}
+const NAMES := {"keeper":"Ione","clue_net":"Salt-stiff net","clue_bell":"The drowned bell","clue_memorial":"A name erased","altar":"Moonwell","gate":"Tidal sanctuary","camp_letter":"Camp Half-Blood letter","iris_message":"Iris fountain","tide_ring":"Mooring ring","prophecy":"The ninth prophecy","herb_a":"Moonwort","herb_b":"Moonwort","herb_c":"Moonwort"}
 const PIER_Y := -0.035
 # The road climbs on two flights; treads follow this centre line.
 const ROAD := [Vector2(0, 21.4), Vector2(0, 12), Vector2(-1, 2), Vector2(1, -9), Vector2(-2, -21), Vector2(2, -31), Vector2(0, -44)]
@@ -35,6 +36,10 @@ var mood: Node
 var aftermath: Node3D
 var villagers: Node3D
 var tethers: Node3D
+var court_tide: MeshInstance3D
+## Whether the mooring ring on the quay has anything to say tonight.
+var sea_listens := false
+var _ship: Node3D
 var _ocean: MeshInstance3D
 var _flora: Dictionary = {}
 var _beacons: Dictionary = {}
@@ -122,6 +127,7 @@ func _harbor() -> void:
 	Kit.place(self, "kit/jars", Transform3D(Basis(Vector3.UP, 1.2), Vector3(1.0, PIER_Y, 29.4)), [30.0])
 	var ship := Kit.place(self, "kit/ship", Transform3D(Basis(Vector3.UP, PI), Vector3(5.6, -1.2, 33.5)), [60.0])
 	ship.set_meta("float", [ship.position.y, .05, .7])
+	_ship = ship
 	var skiff := Kit.place(self, "kit/boat", Transform3D(Basis(Vector3.UP, .5), Vector3(-6.4, -1.27, 31)), [30.0])
 	skiff.set_meta("float", [skiff.position.y, .07, 1.1])
 	var beached := put("boat", 11.5, 26.6, 1.15, 1.0, -.42)
@@ -131,9 +137,35 @@ func _harbor() -> void:
 	aftermath.adopt(put("crates", -5.2, 21.6, -.5), "float")
 	_block("crates", -5.2, 21.6, Vector3(2.4, 1.2, 1.0), -.5)
 	aftermath.adopt(put("jars", 4.6, 21.4, .4), "float")
+	_mooring_ring()
 	# Far anchorage gives the horizon a human scale.
 	var far_ship := Kit.place(self, "kit/ship", Transform3D(Basis(Vector3.UP, 2.2), Vector3(44, -1.2, 4)), [60.0], {}, false)
 	far_ship.set_meta("float", [far_ship.position.y, .06, 1.9])
+
+## Older than the pier: a bronze ring on a stone that was here before the town.
+func _mooring_ring() -> void:
+	var at_ := at(POINTS.tide_ring.x, POINTS.tide_ring.z)
+	var post := MeshInstance3D.new()
+	var stone := CylinderMesh.new()
+	stone.top_radius = .25
+	stone.bottom_radius = .33
+	stone.height = 1.0
+	stone.radial_segments = 18
+	post.mesh = stone
+	post.material_override = Kit.material("limestone")
+	post.position = at_ + Vector3.UP * .42
+	add_child(post)
+	for piece: Array in [[.27, .33, Vector3(0, .78, 0), Vector3.ZERO], [.20, .275, Vector3(0, .52, .33), Vector3(1.35, 0, 0)]]:
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = piece[0]
+		torus.outer_radius = piece[1]
+		ring.mesh = torus
+		ring.material_override = Kit.material("bronze")
+		ring.position = at_ + piece[2]
+		ring.rotation = piece[3]
+		add_child(ring)
+	solid_cylinder(at_ + Vector3.UP * .5, .34, 1.0, "MooringPost")
 
 func _block(_id: String, x: float, z: float, size: Vector3, yaw := 0.0) -> void:
 	solid_box(at(x, z, size.y * .5), size, yaw, "Prop")
@@ -294,6 +326,8 @@ func _ruins() -> void:
 
 func _sanctuary() -> void:
 	var floor_y := Topography.surface(0, -45)
+	court_tide = CourtTide.new()
+	add_child(court_tide)
 	Kit.place(self, "kit/temple", Transform3D(Basis.IDENTITY, Vector3(0, floor_y - .03, -60)), [58.0])
 	var steps := solid_box(Vector3(0, floor_y + .5, -60), Vector3(19.4, 1.05, 15.4), 0.0, "MuralBacking")
 	steps.set_meta("temple", true)
@@ -590,6 +624,9 @@ func _moonwort(root: Node3D) -> void:
 	light.omni_range = 2.4
 	root.add_child(light)
 
+## A trace whose night has not been lived through yet can still be touched.
+func uncollect(id: String) -> void: collected.erase(id)
+
 func mark_collected(id: String) -> void:
 	collected[id] = true
 	if markers.has(id): markers[id].visible = false
@@ -610,6 +647,7 @@ func update_markers(player_pos: Vector3, contract: bool, all_clues: bool) -> voi
 			root.visible = false
 			continue
 		if id == "gate": root.visible = all_clues
+		elif id == "tide_ring": root.visible = sea_listens
 		elif id.begins_with("clue"): root.visible = contract
 		else: root.visible = true
 		var distance := root.position.distance_to(player_pos)
@@ -637,6 +675,7 @@ func bind_guardian(body: Node3D, only_last := false) -> void:
 	tethers = Tethers.bind(self, body, Topography.surface(0, -45), only_last)
 
 func unbind_guardian() -> void:
+	court_tide.drain(0.0)
 	if is_instance_valid(tethers): tethers.queue_free()
 	tethers = null
 
@@ -652,11 +691,12 @@ func _process(delta: float) -> void:
 	_ocean.rise = aftermath.level
 	for i in _flame_lights.size():
 		var light := _flame_lights[i]
-		light.light_energy = float(light.get_meta("energy")) * (.86 + .10 * sin(_clock * 9.0 + i * 2.1) + .07 * sin(_clock * 17.0 + i * 5.0))
+		light.light_energy = float(light.get_meta("energy")) * (1.0 + mood.dark() * .75) * (.86 + .10 * sin(_clock * 9.0 + i * 2.1) + .07 * sin(_clock * 17.0 + i * 5.0))
 	for child in get_children():
 		if child.has_meta("float"):
 			var f: Array = child.get_meta("float")
-			child.position.y = f[0] + aftermath.level + sin(_clock * f[2]) * f[1]
+			# When the sea steps out, boats sit down.
+			child.position.y = maxf(f[0] + aftermath.level + sin(_clock * f[2]) * f[1], Topography.surface(child.position.x, child.position.z) + (1.65 if child == _ship else .66))
 			child.rotation.z = sin(_clock * f[2] * .8 + 1.0) * f[1] * .45
 			child.rotation.x = cos(_clock * f[2] * .6) * f[1] * .22
 	for id: String in _beacons:

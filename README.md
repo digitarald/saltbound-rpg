@@ -1,6 +1,6 @@
 # Saltbound · The Ninth Tide
 
-A complete short action RPG for desktop browsers, built with **Godot 4.7.2 Standard and GDScript**. Create an adult demigod, investigate Nacre, prepare for a monster hunt, and choose between two endings. Name, pronouns, appearance, divine gift, friendship and romance are independent choices.
+A complete short action RPG for desktop browsers, built with **Godot 4.7.2 Standard and GDScript**. Create an adult demigod, investigate Nacre, live through the nights it would rather forget, prepare for a monster hunt, and choose between two endings. Name, pronouns, appearance, divine gift, friendship and romance are independent choices.
 
 This is an unofficial Percy Jackson fan adventure. Chiron's letter, an Iris Message, camp beads and celestial bronze connect an original coastal mystery to Camp Half-Blood. All named relationship characters are adults. See [credits and licenses](docs/CREDITS.md).
 
@@ -36,6 +36,10 @@ Import `project.godot` in Godot for the quickest edit/run loop. The editor uses 
 | Want to change… | Start here |
 | --- | --- |
 | Dialogue, gifts, clues, lore or endings | `content/story.gd` |
+| The three playable memories | `content/nights.gd`, `scripts/nights/` |
+| The harbor floor | `content/low_road.gd`, `scripts/nights/low_road.gd` |
+| Elders, neighbors and consequences | `content/council.gd` |
+| Banter, chapter titles and death screens | `content/wit.gd` |
 | Dialogue staging and facial animation | `scripts/dialogue_camera.gd`, `scripts/dialogue_performance.gd` |
 | Casting, recording and playback | `tools/voice/record.py`, `scripts/dialogue_voice.gd` |
 | Music, ambience and effects | `content/sound_bank.gd`, `scripts/soundscape.gd`, `scripts/nacre/acoustics.gd` |

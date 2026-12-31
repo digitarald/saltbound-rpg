@@ -2,7 +2,29 @@
 
 The story and your saves are the ones you know. Everything you see has been replaced, and combat has been rebuilt around reading and answering your opponent.
 
+## Three nights you can live through
+
+The net, the bell and the memorial no longer just tell you what happened. Take hold of one and you are there: running neighbors uphill while a stranger holds back a nine-metre wave, ringing the village to a meeting it will regret, and trying to stop four chains from closing. You meet Thessa as a person before you meet her as a monster, and what you tell her comes back at the end.
+
+Each night leaves you a favor for the final fight. The island grows darker with every trace, under a new night sky. The nights are optional, can be left at any time, and have captions but no voices.
+
+## Walk on the bottom of the harbor
+
+Once you have found your first trace, the bronze ring on the west quay is listening. Ask the sea to step back and it does, all of it, and stands there while you look around. Three moorings hold something under the sand. Tide, Ember and Veil each free all three, and no two gifts do it the same way. Then the sea wants its harbor back.
+
+## Make them answer for it
+
+After the truth comes out, find the village at the refuge west of the Moonwell. Confront the elders with whatever you have really found: the more you know, the more you can ask of them. Talk six neighbors into speaking up, and they will shout for Thessa from the ridge when it matters. The last fight, the morning after and a new page, **What became of everyone**, all remember.
+
+These chapters are optional and have captions but no voices.
+
+The drowned now have opinions, the chapters have better titles, and dying has commentary.
+
 ## Combat
+
+- **Fights last.** Ordinary enemies take several exchanges, keep their footing through light cuts and answer when they recover.
+- **Every encounter has an idea.** A shield wall you have to get around. A singer who puts her friends back together until you silence her. Something waiting under the grass. A captain who went down with his ship and is still sore about it.
+- **The court floods.** When Thessa breaks her chains the sea comes in with her: wading slows you, and columns of water come up wherever you stand still.
 
 - **Three different swings.** Each strike in the combo has its own motion, and the wake follows the edge of the blade. Enemies recoil away from the direction they were hit.
 - **Parry and perfect dodge.** Turn a coral-marked strike aside to stagger the attacker and open a heavy riposte. Dodge at the last moment to slow time. Gold marks must be dodged.

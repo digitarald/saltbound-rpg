@@ -2,6 +2,8 @@ extends CharacterBody3D
 ## Camera-relative action controller. Combat is independent of narrative state.
 
 signal died
+## The sea has put the hero back on their feet instead.
+signal caught
 signal stats_changed
 signal feedback(text: String)
 ## Optional presentation hook. Strength is normalized; this never changes simulation time.
@@ -29,6 +31,8 @@ const ACTION_BUFFERS: Dictionary = {"attack":0.18, "dodge":0.16, "power":0.16, "
 const LOCK_RANGE: float = 17.0
 ## Damage and stagger for the strike that answers an opening.
 const RIPOSTE_DAMAGE: float = 46.0
+## What moonwort oil adds against the bound.
+const OIL_EDGE: float = 1.4
 
 var profile: Dictionary = {}
 var health: float = 100.0
@@ -43,6 +47,15 @@ var enabled: bool = false:
 		# The click that dismissed a menu must not become an attack on resume.
 		_input_guard_frames = 2 if value else 0
 var invulnerable: bool = false
+## In a memory there is nobody to fight and nothing in the hand.
+var pacified: bool = false
+## The sea gives a discount to people it owes.
+var gift_cost: float = 35.0
+## Metres of water around the shins; wading is slower, diving is not.
+var wading: float = 0.0
+## What the nights left behind: one catch from the sea, and a brittle link.
+var safety_net: bool = false
+var knows_the_link: bool = false
 var oil_active: bool = false
 var potions: int = 3
 var camera: Camera3D
@@ -185,6 +198,7 @@ func _physics_process(delta: float) -> void:
 			speed *= 0.35
 		elif is_instance_valid(lock_target) and not _sprinting:
 			speed *= 0.80
+		speed *= 1.0 - clampf(wading, 0.0, .5) * .42
 		var horizontal_velocity: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
 		var acceleration: float = ACCELERATION if move_direction.length_squared() > 0.001 else BRAKING
 		horizontal_velocity = horizontal_velocity.move_toward(move_direction * speed, acceleration * delta)
@@ -246,6 +260,7 @@ func _on_footstep(side: float) -> void:
 		_cue("step", foot, _visual_speed)
 
 func perform_attack() -> void:
+	if pacified: return
 	if not enabled or health <= 0.0 or attack_timer > ATTACK_CHAIN_WINDOW or dodge_timer > 0.0 or recovery_timer > 0.0:
 		return
 	if opening_timer > 0.0 and is_instance_valid(opening) and not bool(opening.get("dead")) and global_position.distance_to(opening.global_position) < 5.0:
@@ -273,10 +288,10 @@ func perform_attack() -> void:
 func _resolve_attack() -> void:
 	if not enabled or health <= 0.0:
 		return
-	var amount: float = (RIPOSTE_DAMAGE if riposting else 29.0 if attack_combo == 3 else 18.0) * damage_multiplier
+	var amount: float = (RIPOSTE_DAMAGE * (1.4 if knows_the_link and is_instance_valid(opening) and opening.kind == "guardian" else 1.0) if riposting else 29.0 if attack_combo == 3 else 18.0) * damage_multiplier
 	var heavy: bool = riposting or attack_combo == 3
 	if oil_active:
-		amount *= 1.65
+		amount *= OIL_EDGE
 	var forward: Vector3 = -visual.global_basis.z
 	var hit_registered: bool = false
 	for candidate: Node in get_tree().get_nodes_in_group("enemies"):
@@ -309,6 +324,7 @@ func _riposte() -> void:
 	stats_changed.emit()
 
 func perform_parry() -> void:
+	if pacified: return
 	if not enabled or health <= 0.0 or attack_timer > ATTACK_CHAIN_WINDOW or dodge_timer > 0.0 or recovery_timer > 0.0 or parry_timer > 0.0:
 		return
 	if stamina < 8.0:
@@ -415,12 +431,13 @@ func perform_dodge() -> void:
 	stats_changed.emit()
 
 func cast_power() -> void:
+	if pacified: return
 	if not enabled or health <= 0.0 or power_timer > 0.0 or attack_timer>0.0 or dodge_timer>0.0 or recovery_timer>0.0:
 		return
-	if focus < 35.0:
-		feedback.emit("Your gift needs 35 divine focus.")
+	if focus < gift_cost:
+		feedback.emit("Your gift needs %d divine focus." % int(gift_cost))
 		return
-	focus -= 35.0
+	focus -= gift_cost
 	power_timer = 1.3
 	recovery_timer = Timing.duration("power")
 	var affinity: int = int(profile.get("affinity", 0))
@@ -480,6 +497,11 @@ func take_damage(amount: float, from_position: Vector3, attacker: Node3D = null,
 			return "parried"
 	if invulnerable or hurt_timer > 0.0: return "ignored"
 	health = maxf(0.0, health - amount * damage_received_multiplier)
+	if health <= 0.0 and safety_net:
+		safety_net = false
+		health = 45.0
+		stamina = 100.0
+		caught.emit()
 	hurt_timer = 0.65
 	combo_timeout = 0.0
 	parry_timer = 0.0
@@ -514,6 +536,7 @@ func take_damage(amount: float, from_position: Vector3, attacker: Node3D = null,
 	return "hit"
 
 func heal() -> void:
+	if pacified: return
 	if not enabled or health <= 0.0 or attack_timer>0.0 or dodge_timer>0.0 or recovery_timer>0.0:
 		return
 	if potions <= 0:
